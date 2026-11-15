@@ -1,0 +1,63 @@
+# ExtraLytro
+
+Tools for doing more with a **first-generation Lytro** (the stick/tube camera,
+model **F01**), building on the Wi-Fi unlock from
+[ea/lytro_unlock](https://github.com/ea/lytro_unlock).
+
+See [FINDINGS.md](FINDINGS.md) for the hardware notes and the firmware analysis
+(including the verified Lua 5.1.4 interpreter and how to run code without
+flashing).
+
+## Layout
+
+- `extralytro/` — the client package
+  - `protocol.py` — message framing and command IDs
+  - `safety.py` — blocks brick/wipe commands (`format`, `nanderase`, …)
+  - `client.py` — `LytroClient`: unlock, shell, Lua, file download, keep-alive
+  - `capture.py` — shoot (`rficapture`), list/pull files, calibration
+  - `rawfmt.py` — unpack the 12-bit packed sensor frame (exact inverse packer)
+  - `decode.py` — demosaic → sub-aperture views → shift-and-add refocus
+- `scripts/probe.py` — safe first-contact probe for the real camera
+- `scripts/capture_decode.py` — capture (or decode a `.raw`) → center + refocus PNGs
+- `tests/` — offline tests + a fake camera (no hardware needed)
+
+`capture.py`/`protocol.py`/`safety.py`/`client.py` are stdlib-only. The decode
+side (`rawfmt.py`, `decode.py`, `scripts/capture_decode.py`) needs numpy + Pillow;
+a project venv at `.venv/` already has them.
+- `firmware/stock/1.0a208-u.bin` — stock v1.2.2 firmware, kept for offline
+  analysis only (never flashed)
+- `vendor/` — upstream `lytro_unlock` and `lytroctrl` clones for reference
+
+## Quick start
+
+Offline (no camera):
+
+```bash
+python -I tests/test_client.py
+```
+
+```bash
+.venv/Scripts/python tests/test_decode.py
+```
+
+With the camera on and this PC joined to its Wi-Fi (default `10.100.1.1`):
+
+```bash
+python scripts/probe.py
+```
+
+```python
+from extralytro import LytroClient
+with LytroClient() as cam:
+    cam.unlock()
+    print(cam.info())
+    print(cam.shell("ver"))
+    print(cam.lua('print(_VERSION)'))   # -> "Lua 5.1"
+```
+
+## Safety
+
+The first-gen Lytro has **no known recovery that does not need JTAG**. The client
+refuses destructive monitor commands unless you pass `allow_dangerous=True`, and
+logs every command to `extralytro.log`. Do not flash firmware before the backup +
+re-flash-stock checks in FINDINGS.md.

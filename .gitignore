@@ -1,0 +1,9 @@
+extralytro.log
+__pycache__/
+*.pyc
+firmware/stock/*.bin
+vendor/
+.venv/
+decoded/
+captures/
+out/
