@@ -17,8 +17,10 @@ flashing).
   - `capture.py` — shoot (`rficapture`), list/pull files, calibration
   - `rawfmt.py` — unpack the 12-bit packed sensor frame (exact inverse packer)
   - `decode.py` — demosaic → sub-aperture views → shift-and-add refocus
+  - `depth.py` — light-field disparity, and affine fusion with a mono depth model
 - `scripts/probe.py` — safe first-contact probe for the real camera
 - `scripts/capture_decode.py` — capture (or decode a `.raw`) → center + refocus PNGs
+- `scripts/depth.py` — raw → disparity/depth map, optional fuse with a mono depth
 - `tests/` — offline tests + a fake camera (no hardware needed)
 
 `capture.py`/`protocol.py`/`safety.py`/`client.py` are stdlib-only. The decode
@@ -38,6 +40,10 @@ python -I tests/test_client.py
 
 ```bash
 .venv/Scripts/python tests/test_decode.py
+```
+
+```bash
+.venv/Scripts/python tests/test_depth.py
 ```
 
 With the camera on and this PC joined to its Wi-Fi (default `10.100.1.1`):
