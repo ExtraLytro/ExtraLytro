@@ -62,6 +62,9 @@ def main():
     ap.add_argument("--ox", type=float, default=0.0)
     ap.add_argument("--samples", type=int, default=9)
     ap.add_argument("--mono", help="monocular depth map (.npy or image)")
+    ap.add_argument("--mono-model", choices=["small", "base", "large"],
+                    help="run Depth Anything v2 on the centre view instead of "
+                         "loading --mono (downloads weights on first use)")
     ap.add_argument("--dmax", type=float, default=4.0, help="disparity search +/-")
     args = ap.parse_args()
 
@@ -80,8 +83,20 @@ def main():
     save_gray(conf, os.path.join(args.out, "confidence.png"), normalize=False)
     np.save(os.path.join(args.out, "lf_depth.npy"), lf_depth)
 
-    if args.mono:
+    mono = None
+    if args.mono_model:
+        from extralytro.monodepth import DepthAnythingV2
+        center = decode.center_view(L)
+        print(f"running Depth Anything v2 ({args.mono_model})...")
+        mono = DepthAnythingV2(size=args.mono_model).predict(center)
+        save_gray(mono, os.path.join(args.out, "mono_depth.png"))
+    elif args.mono:
         mono = load_mono(args.mono, disp.shape)
+
+    if mono is not None:
+        if mono.shape != disp.shape:
+            mono = np.asarray(Image.fromarray(mono).resize(
+                (disp.shape[1], disp.shape[0])), dtype=np.float32)
         fused, (a, b) = depth.fuse_metric(mono, lf_depth, conf)
         print(f"fused: depth = {a:.4g} * mono + {b:.4g}")
         save_gray(fused, os.path.join(args.out, "fused_depth.png"))

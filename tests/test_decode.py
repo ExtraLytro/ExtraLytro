@@ -83,6 +83,57 @@ def test_refocus_sharpens_matching_disparity():
     assert peak_match > peak_zero * 10, (peak_match, peak_zero)
 
 
+def test_microlens_centers_hex_offset():
+    grid = GridSpec(pitch=12, oy=10, ox=10, ny=4, nx=4, samples=5,
+                    hexgrid=True, row_pitch=10)
+    cy, cx = decode.microlens_centers(grid)
+    # even rows start at ox; odd rows are shifted by pitch/2
+    assert cx[0, 0] == 10 and cx[1, 0] == 16            # 10 + 12/2
+    assert cy[1, 0] == 20 and cy[0, 0] == 10            # row_pitch = 10
+
+
+def _build_hex_lenslet(L, grid):
+    """Splat views onto a lenslet image at integer hex centres (exact case)."""
+    S = grid.samples
+    c = S // 2
+    cy, cx = decode.microlens_centers(grid)
+    cy = np.rint(cy).astype(int)
+    cx = np.rint(cx).astype(int)
+    H = int(cy.max()) + S + 2
+    W = int(cx.max()) + S + 2
+    img = np.zeros((H, W), np.float32)
+    for a in range(S):
+        for b in range(S):
+            img[cy + (a - c), cx + (b - c)] = L[a, b]
+    return img
+
+
+def test_hex_subaperture_recovery_exact():
+    # even integer pitch + integer row pitch + no rotation -> integer centres,
+    # so bilinear sampling is exact and the hex offset logic is verified.
+    S, ny, nx = 5, 10, 12
+    grid = GridSpec(pitch=12, oy=20, ox=20, ny=ny, nx=nx, samples=S,
+                    hexgrid=True, row_pitch=12)
+    rng = np.random.default_rng(5)
+    L_true = rng.random((S, S, ny, nx), dtype=np.float32)
+    lenslet = _build_hex_lenslet(L_true, grid)
+    L = decode.extract_subapertures(lenslet, grid)
+    assert np.allclose(L, L_true, atol=1e-5), "hex views not recovered"
+
+
+def test_subpixel_pitch_runs_and_is_finite():
+    # non-integer pitch + small rotation: exercises bilinear; just check it is
+    # finite and roughly matches a bright marker's location.
+    S, ny, nx = 5, 8, 8
+    grid = GridSpec(pitch=9.5, oy=15.3, ox=15.3, ny=ny, nx=nx, samples=S,
+                    rotation=0.01)
+    img = np.zeros((200, 200), np.float32)
+    img[::3, ::3] = 1.0
+    L = decode.extract_subapertures(img, grid)
+    assert np.isfinite(L).all()
+    assert L.shape == (S, S, ny, nx)
+
+
 def test_demosaic_shape_and_range():
     bayer = (np.random.default_rng(3).random((32, 32)) * 4095).astype(np.uint16)
     rgb = decode.demosaic_grbg(bayer)

@@ -18,14 +18,28 @@ flashing).
   - `rawfmt.py` — unpack the 12-bit packed sensor frame (exact inverse packer)
   - `decode.py` — demosaic → sub-aperture views → shift-and-add refocus
   - `depth.py` — light-field disparity, and affine fusion with a mono depth model
+  - `monodepth.py` — Depth Anything v2 wrapper (lazy torch) + an offline stub
 - `scripts/probe.py` — safe first-contact probe for the real camera
 - `scripts/capture_decode.py` — capture (or decode a `.raw`) → center + refocus PNGs
 - `scripts/depth.py` — raw → disparity/depth map, optional fuse with a mono depth
 - `tests/` — offline tests + a fake camera (no hardware needed)
 
-`capture.py`/`protocol.py`/`safety.py`/`client.py` are stdlib-only. The decode
-side (`rawfmt.py`, `decode.py`, `scripts/capture_decode.py`) needs numpy + Pillow;
-a project venv at `.venv/` already has them.
+`capture.py`/`protocol.py`/`safety.py`/`client.py` are stdlib-only. The decode and
+depth side (`rawfmt.py`, `decode.py`, `depth.py`) needs numpy + Pillow; the
+Depth Anything fusion (`monodepth.py`) also needs torch + transformers. A project
+venv at `.venv/` already has them all.
+
+### Depth and metric fusion
+
+```bash
+.venv/Scripts/python scripts/depth.py --raw captures/IMG_0001.RAW --mono-model small --out out/
+```
+
+`--mono-model` runs Depth Anything v2 on the decoded centre view and fuses its
+sharp (but relative) depth onto the light field's real scale; weights download
+from the Hugging Face hub on first use. The microlens grid is configurable for the
+real hexagonal array via `GridSpec(pitch, oy, ox, ny, nx, samples, rotation=,
+hexgrid=True, row_pitch=)` — feed measured calibration once pulled from the camera.
 - `firmware/stock/1.0a208-u.bin` — stock v1.2.2 firmware, kept for offline
   analysis only (never flashed)
 - `vendor/` — upstream `lytro_unlock` and `lytroctrl` clones for reference
@@ -44,6 +58,10 @@ python -I tests/test_client.py
 
 ```bash
 .venv/Scripts/python tests/test_depth.py
+```
+
+```bash
+.venv/Scripts/python tests/test_monodepth.py
 ```
 
 With the camera on and this PC joined to its Wi-Fi (default `10.100.1.1`):

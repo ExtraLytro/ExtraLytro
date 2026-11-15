@@ -62,44 +62,83 @@ def demosaic_grbg(bayer: np.ndarray) -> np.ndarray:
 
 @dataclass
 class GridSpec:
-    """Rectangular microlens grid. (Hex/rotation go here when calibrated.)"""
-    pitch: float          # spacing between microlens centres, in pixels
-    oy: float             # y of the first microlens centre
-    ox: float             # x of the first microlens centre
-    ny: int               # microlenses down
-    nx: int               # microlenses across
-    samples: int          # angular samples per side (S); views = S x S
+    """Microlens grid geometry.
+
+    Rectangular by default; set hexgrid=True and/or rotation for the real F01
+    array. All of pitch/oy/ox/rotation are sub-pixel floats so measured
+    calibration (from the camera's white image) plugs straight in.
+    """
+    pitch: float             # centre spacing within a row, pixels
+    oy: float                # y of microlens (0,0) centre
+    ox: float                # x of microlens (0,0) centre
+    ny: int                  # rows of microlenses
+    nx: int                  # columns of microlenses
+    samples: int             # angular samples per side (S); views = S x S
+    rotation: float = 0.0    # grid rotation about (oy,ox), radians
+    hexgrid: bool = False    # odd rows offset by pitch/2 (hexagonal packing)
+    row_pitch: float | None = None   # row spacing; default pitch*sqrt(3)/2 (hex)
+
+
+def microlens_centers(grid: GridSpec):
+    """Return (cy, cx), each (ny, nx), the sub-pixel centre of every microlens."""
+    i = np.arange(grid.ny)[:, None].astype(np.float64)
+    j = np.arange(grid.nx)[None, :].astype(np.float64)
+    rp = grid.row_pitch
+    if rp is None:
+        rp = grid.pitch * (np.sqrt(3) / 2) if grid.hexgrid else grid.pitch
+    hoff = (grid.pitch / 2.0) if grid.hexgrid else 0.0
+    x = j * grid.pitch + hoff * (i % 2)       # broadcast to (ny, nx)
+    y = i * rp + 0.0 * j
+    if grid.rotation:
+        ct, st = np.cos(grid.rotation), np.sin(grid.rotation)
+        xr = ct * x - st * y
+        yr = st * x + ct * y
+        x, y = xr, yr
+    return grid.oy + np.broadcast_to(y, (grid.ny, grid.nx)).copy(), \
+        grid.ox + np.broadcast_to(x, (grid.ny, grid.nx)).copy()
+
+
+def _bilinear(img: np.ndarray, y: np.ndarray, x: np.ndarray) -> np.ndarray:
+    """Bilinear sample img at float coords (edge-clamped). Keeps a channel axis."""
+    H, W = img.shape[:2]
+    mc = img.ndim == 3
+    x0 = np.floor(x).astype(int)
+    y0 = np.floor(y).astype(int)
+    wx = x - x0
+    wy = y - y0
+
+    def g(yy, xx):
+        return img[np.clip(yy, 0, H - 1), np.clip(xx, 0, W - 1)]
+
+    if mc:
+        wx = wx[..., None]
+        wy = wy[..., None]
+    v00 = g(y0, x0); v01 = g(y0, x0 + 1)
+    v10 = g(y0 + 1, x0); v11 = g(y0 + 1, x0 + 1)
+    top = v00 * (1 - wx) + v01 * wx
+    bot = v10 * (1 - wx) + v11 * wx
+    return top * (1 - wy) + bot * wy
 
 
 def extract_subapertures(img: np.ndarray, grid: GridSpec) -> np.ndarray:
     """Slice an (H,W[,C]) lenslet image into views L[S,S,ny,nx[,C]].
 
-    View (a,b) takes, from under each microlens, the sample offset (a-c, b-c)
-    from the microlens centre, where c = S//2. Nearest-sample for an integer
-    pitch (exact); set up for bilinear later for sub-pixel calibration.
+    View (a,b) samples, from under each microlens, the angular offset (a-c, b-c)
+    from the microlens centre (c = S//2), in sensor axes. Uses sub-pixel bilinear
+    sampling, so hexagonal/rotated grids with non-integer pitch work; for a
+    rectangular integer grid it reduces to exact nearest sampling.
     """
     S = grid.samples
     c = S // 2
     multichannel = img.ndim == 3
-    C = img.shape[2] if multichannel else 1
-    work = img if multichannel else img[:, :, None]
-    H, W = work.shape[:2]
-
-    iy = (grid.oy + np.arange(grid.ny) * grid.pitch)
-    ix = (grid.ox + np.arange(grid.nx) * grid.pitch)
-    out = np.zeros((S, S, grid.ny, grid.nx, C), dtype=work.dtype)
+    work = (img if multichannel else img[:, :, None]).astype(np.float64)
+    cy, cx = microlens_centers(grid)
+    C = work.shape[2]
+    out = np.zeros((S, S, grid.ny, grid.nx, C), dtype=np.float64)
     for a in range(S):
-        yy = np.rint(iy + (a - c)).astype(int)
-        vy = (yy >= 0) & (yy < H)
         for b in range(S):
-            xx = np.rint(ix + (b - c)).astype(int)
-            vx = (xx >= 0) & (xx < W)
-            yk = np.clip(yy, 0, H - 1)
-            xk = np.clip(xx, 0, W - 1)
-            tile = work[np.ix_(yk, xk)]
-            tile[~vy, :, :] = 0
-            tile[:, ~vx, :] = 0
-            out[a, b] = tile
+            out[a, b] = _bilinear(work, cy + (a - c), cx + (b - c))
+    out = out.astype(img.dtype if img.dtype.kind == "f" else np.float32)
     return out if multichannel else out[..., 0]
 
 
