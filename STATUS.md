@@ -64,7 +64,11 @@ Common commands (always the venv Python):
   `einops` installed. The model takes the central **5x5** Y channel, SR's it,
   bicubic-upscales Cb/Cr. Denoise views first (chroma; weights are bicubic-trained
   and amplify sensor noise) — the all-in-focus of the SR light field is clean +
-  sharp (~3.5x the detail of bicubic). CPU ~7 min/frame here; seconds on a GPU.
+  sharp (~3.5x the detail of bicubic). **x2 is the keeper** (clean, matches the
+  camera JPG); x4 adds resolution but amplifies grain — use it only to "go big".
+  Recommended run (9070XT, x2):
+  `.venv-dml/Scripts/python scripts/upscale.py --raw captures/<IMG>.RAW --out out/ --prefer directml`
+  CPU ~7 min/frame; the 9070XT did a full x4 frame in 100s (x2 is faster still).
   Re-get weights from
   github.com/ZhengyuLiang24/BasicLFSR/releases/download/v1.0/DistgSSR_2xSR_5x5.pth.tar
   Device selection is handled by `extralytro/device.py` — `get_device()` picks
