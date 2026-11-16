@@ -92,22 +92,36 @@ def _view_bilinear(L, ay, ax):
 _LW = np.array([0.2126, 0.7152, 0.0722])
 
 
-def lock_chroma(frames, ref=None):
-    """Give every frame the same (static) colour, carrying the parallax in luma
-    only. This eliminates the red/green flashing of a wiggle — the sub-aperture
-    views have lateral chromatic differences, so letting colour move makes edges
-    flash; locking colour and moving only brightness keeps the 3D motion without
-    it. `ref` colour defaults to the frame-average. Frames are float [0,1].
+def lock_chroma(frames, ref=None, flatten_luma=True, luma_blur=31):
+    """Stabilise a wiggle so only the parallax moves — no colour or brightness flash.
+
+    Two sources of flashing in a sub-aperture wiggle, both removed here:
+      * colour: the views have lateral chromatic differences -> edges flash
+        red/green. Fix: give every frame the same (static) colour.
+      * brightness: the views have different lens vignetting -> the frame pulses
+        dark/light and a bright blob drifts. Fix: replace each frame's
+        low-frequency brightness envelope with a common one, keeping its
+        high-frequency detail (the actual parallax).
+    `ref` defaults to the frame-average. Frames are float [0,1].
     """
     arr = [np.asarray(f, dtype=np.float64) for f in frames]
-    if np.ndim(arr[0]) != 3:                      # grayscale: nothing to lock
-        return [a.astype(np.float32) for a in arr]
+    if np.ndim(arr[0]) != 3:                      # grayscale
+        if not flatten_luma:
+            return [a.astype(np.float32) for a in arr]
+        ref_l = np.mean(arr, axis=0)
+        ref_low = _boxblur(ref_l, luma_blur)
+        return [np.clip(ref_low + (a - _boxblur(a, luma_blur)), 0, 1).astype(np.float32)
+                for a in arr]
     ref = np.mean(arr, axis=0) if ref is None else np.asarray(ref, float)
-    ref_chroma = ref - (ref @ _LW)[..., None]
+    ref_luma = ref @ _LW
+    ref_chroma = ref - ref_luma[..., None]
+    ref_low = _boxblur(ref_luma, luma_blur) if flatten_luma else None
     out = []
     for a in arr:
-        luma = (a @ _LW)[..., None]
-        out.append(np.clip(ref_chroma + luma, 0, 1).astype(np.float32))
+        luma = a @ _LW
+        if flatten_luma:
+            luma = ref_low + (luma - _boxblur(luma, luma_blur))
+        out.append(np.clip(ref_chroma + luma[..., None], 0, 1).astype(np.float32))
     return out
 
 
