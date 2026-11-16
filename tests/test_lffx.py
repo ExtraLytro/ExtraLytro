@@ -42,6 +42,24 @@ def test_wiggle_frame_count_and_shape():
     assert frames[0].shape == (20, 20, 3)
 
 
+def test_view_bilinear_blends_neighbors():
+    L = np.zeros((7, 7, 4, 4, 3), np.float32)
+    L[3, 3] = 0.0
+    L[3, 4] = 1.0
+    mid = lffx._view_bilinear(L, 3.0, 3.5)       # halfway between the two views
+    assert np.allclose(mid, 0.5, atol=1e-6)
+
+
+def test_wiggle_is_smooth_between_frames():
+    # bilinear sub-view sampling -> small change between consecutive frames
+    rng = np.random.default_rng(3)
+    L = rng.random((7, 7, 24, 24, 3)).astype(np.float32)
+    frames = lffx.wiggle_frames(L, n=24)
+    diffs = [np.abs(frames[i + 1] - frames[i]).mean() for i in range(len(frames) - 1)]
+    # no single step dominates (would mean a jarring jump)
+    assert max(diffs) < 3 * (np.mean(diffs) + 1e-6)
+
+
 def test_anaglyph_combines_views():
     L = np.random.default_rng(1).random((7, 7, 16, 16, 3)).astype(np.float32)
     out = lffx.anaglyph(L)

@@ -77,5 +77,38 @@ def denoise_chroma(rgb: np.ndarray, k: int = 5) -> np.ndarray:
     return np.clip(luma[..., None] + blur, 0, 1).astype(np.float32)
 
 
+def _boxblur3(a, k):
+    pad = k // 2
+    ap = np.pad(a, ((pad, pad), (pad, pad), (0, 0)), mode="reflect")
+    cs = np.cumsum(np.cumsum(ap, 0), 1)
+    cs = np.pad(cs, ((1, 0), (1, 0), (0, 0)))
+    H, W = a.shape[:2]
+    return (cs[k:k + H, k:k + W] - cs[:H, k:k + W]
+            - cs[k:k + H, :W] + cs[:H, :W]) / (k * k)
+
+
+def unsharp_mask(rgb: np.ndarray, amount: float = 1.0, radius: int = 5) -> np.ndarray:
+    """Sharpen by adding back the high-pass. Recovers detail a soft decode loses."""
+    a = np.asarray(rgb, dtype=np.float64)
+    if a.ndim != 3:
+        a = a[..., None]
+    out = np.clip(a + amount * (a - _boxblur3(a, radius)), 0, 1)
+    return out[..., 0] if rgb.ndim == 2 else out.astype(np.float32)
+
+
+def match_reference(rgb: np.ndarray, ref: np.ndarray) -> np.ndarray:
+    """Per-channel mean/std colour transfer to a reference image (e.g. the camera
+    JPG). Use when a reference render is available as the colour baseline."""
+    a = np.asarray(rgb, dtype=np.float64).copy()
+    r = np.asarray(ref, dtype=np.float64)
+    if r.max() > 1.5:
+        r = r / 255.0
+    for ch in range(3):
+        s = a[..., ch]
+        d = r[..., ch]
+        a[..., ch] = (s - s.mean()) / (s.std() + 1e-6) * d.std() + d.mean()
+    return np.clip(a, 0, 1).astype(np.float32)
+
+
 def to8(img01: np.ndarray) -> np.ndarray:
     return (np.clip(img01, 0, 1) * 255).astype(np.uint8)

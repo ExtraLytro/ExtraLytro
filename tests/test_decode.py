@@ -47,6 +47,26 @@ def test_color_denoise_chroma_preserves_luma():
     assert co.var() < ci.var()
 
 
+def test_unsharp_mask_increases_edge_contrast():
+    img = np.zeros((20, 20, 3), np.float32)
+    img[:, 10:] = 0.6                             # a soft edge
+    img = color._boxblur3(img.astype(np.float64), 3).astype(np.float32)
+    sharp = color.unsharp_mask(img, amount=1.5, radius=3)
+    # gradient across the edge is stronger after sharpening
+    g0 = np.abs(np.diff(img[10, :, 0])).max()
+    g1 = np.abs(np.diff(sharp[10, :, 0])).max()
+    assert g1 > g0
+
+
+def test_match_reference_matches_channel_means():
+    rng = np.random.default_rng(6)
+    src = np.clip(rng.normal(0.4, 0.1, (16, 16, 3)), 0, 1)
+    ref = np.clip(rng.normal(0.6, 0.2, (16, 16, 3)), 0, 1)
+    out = color.match_reference(src, ref)
+    for ch in range(3):
+        assert abs(out[..., ch].mean() - ref[..., ch].mean()) < 0.05
+
+
 def test_color_develop_range_and_wb():
     rgb = np.full((8, 8, 3), 0.3, np.float32)
     out = color.develop(rgb, _CC, exposure=1.0)

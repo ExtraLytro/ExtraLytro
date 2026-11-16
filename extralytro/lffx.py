@@ -52,20 +52,41 @@ def all_in_focus(L, slopes=None, k=7):
     return out, idx.astype(np.float32)
 
 
-def wiggle_frames(L, radius=None, n=12):
-    """Views sampled on a circle of the given angular radius -> parallax frames."""
+def wiggle_frames(L, radius=None, n=24):
+    """Views sampled on a circle of the given angular radius -> parallax frames.
+
+    Defaults to one ring in from the edge: the outermost views are dark and noisy
+    and make the animation flicker. Pair with a boomerang loop (see
+    scripts/effects.py) to avoid a jarring wrap.
+    """
     S = L.shape[0]
     c = S // 2
     if radius is None:
-        radius = c                       # outermost ring
+        radius = max(1, c - 1)           # avoid the vignetted outer ring
     frames = []
     for t in np.linspace(0, 2 * np.pi, n, endpoint=False):
-        a = int(round(c + radius * np.sin(t)))
-        b = int(round(c + radius * np.cos(t)))
-        a = min(max(a, 0), S - 1)
-        b = min(max(b, 0), S - 1)
-        frames.append(L[a, b])
+        ay = c + radius * np.sin(t)
+        ax = c + radius * np.cos(t)
+        frames.append(_view_bilinear(L, ay, ax))   # smooth sub-view blend
     return frames
+
+
+def _view_bilinear(L, ay, ax):
+    """Bilinearly blend the 4 nearest sub-aperture views at fractional (ay, ax).
+
+    Interpolating between views (instead of snapping to the nearest) makes a
+    wiggle move smoothly rather than stepping between a handful of viewpoints.
+    """
+    S = L.shape[0]
+    a0 = int(np.floor(ay)); b0 = int(np.floor(ax))
+    wy = ay - a0; wx = ax - b0
+
+    def v(a, b):
+        return L[min(max(a, 0), S - 1), min(max(b, 0), S - 1)].astype(np.float64)
+
+    top = v(a0, b0) * (1 - wx) + v(a0, b0 + 1) * wx
+    bot = v(a0 + 1, b0) * (1 - wx) + v(a0 + 1, b0 + 1) * wx
+    return (top * (1 - wy) + bot * wy).astype(np.float32)
 
 
 def anaglyph(L, baseline=None):
