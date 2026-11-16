@@ -9,6 +9,47 @@ Builds on the unlock from https://github.com/ea/lytro_unlock (client:
 https://github.com/ea/lytroctrl). Unlock = SHA1(serial + " please") sent as
 EXEC_CMD (class 0xC0, sub 0xFF) over Wi-Fi (TCP 10.100.1.1:5678) or USB (SCSI).
 
+## Live hardware session (unit serial A100000000, fw 1.0a208 / v1.2.2)
+
+First real-camera session. Everything below is verified on the device over Wi-Fi
+(AP `lytro.camera.<nnn>`, camera at 10.100.1.1:5678).
+
+- **Unlock works** with SHA1(serial + " please"); serial read as A100000000.
+- **Inline Lua confirmed:** `rfilua3 print("sum",2+3)` -> `sum 5`,
+  `print(_VERSION)` -> `Lua 5.1`, and `print(type(io),type(os))` -> `table table`.
+  So Lua can read/write files on the camera — the persistence lever is real.
+- **Filesystem:** `I:\` has `DCIM\`, `RTCERROR.LOG`, `CRASH000.LOG`, ~5.6 GB free.
+  Captures live in `I:\DCIM\10xPHOTO\`.
+- **Per-capture files** (e.g. IMG_0020): `.RAW` (16,137,600 B = 3280x3280x12-bit),
+  `.JPG` (~3.3 MB processed), `.TXT` (~13 KB JSON metadata), `.128`/`.133`/`.048`
+  thumbnails, `.INF`, `.STK`.
+
+### Download protocol bug FIXED (also affects upstream lytroctrl)
+The `Read` command (0xC4/0x00) takes a **4-byte little-endian file offset at byte
+15 of the frame**. lytroctrl (and our first cut) sent none, so every read returned
+offset 0 and multi-chunk downloads came back as the first 65535-byte chunk
+repeated N times (single-chunk files like the .TXT happened to work). Fixed in
+`protocol.read_chunk(offset,size)` + `client._read_stream` (offset = bytes so far);
+regression test in test_client. Downloads now byte-exact (verified: JPG 3292710,
+RAW 16137600). `ContentLength` (0xC6/0x00) returns the true size. Note: a path with
+the wrong backslash escaping returns `ContentLength=0` (file not found).
+
+### Real microlens calibration (from IMG_0020.TXT, parsed by lfp_meta.py)
+`devices.mla`: `tiling=hexUniformRowMajor`, `lensPitch=14 um`, `rotation=0.00331
+rad`, `scaleFactor=(1.0, 1.0003)`, sub-pixel `sensorOffset`. `devices.sensor`:
+`pixelPitch=1.4 um` -> **grid pitch = 10.000 px exactly**; `bitsPerPixel=12`;
+`mosaic upperLeftPixel=b` -> **Bayer is BGGR** (decoder default GRBG must be
+overridden for colour). Lens: f/1.9, focal 6.46 mm.
+
+### Decode validated on real data
+`rawfmt` msb packing confirmed (lsb shows column striping). With the metadata grid
+(pitch 10, rotation 0.00331, hex, row_pitch 8.66) the grayscale centre view
+reconstructs the real scene and shift-and-add refocus shifts the focal plane. The
+earlier streaked decode was entirely the download bug, not grid error. Grid origin
+from metadata is good to ~1 microlens; refine against the lenslet grid for precise
+depth. Still TODO: BGGR colour demosaic, origin refinement, wiring `lfp_meta` into
+the scripts.
+
 ## Firmware analysis — stock v1.2.2 (1.0a208-u.bin)
 
 Downloaded from the Lytro Meltdown archive for **offline, data-only analysis**

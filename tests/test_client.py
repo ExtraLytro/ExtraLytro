@@ -26,6 +26,19 @@ def test_zoom_extra_param():
     assert m.payload == b"3.14"
 
 
+def test_read_chunk_encodes_offset_at_byte15():
+    # Regression: the camera reads a 4-byte LE file offset at byte 15 of the
+    # frame. Omitting it (as upstream lytroctrl did) makes every read return
+    # offset 0, so multi-chunk downloads come back as the first chunk repeated.
+    import struct
+    frame = P.read_chunk(offset=1000000, size=0xFFFF).build(base_msg_len=28)
+    assert len(frame) == 28
+    assert struct.unpack("<I", frame[15:19])[0] == 1000000
+    # default offset is 0
+    frame0 = P.read_chunk().build(base_msg_len=28)
+    assert struct.unpack("<I", frame0[15:19])[0] == 0
+
+
 def test_unlock_hash_known_vector():
     # SHA1("ABC please") sanity: stable, non-empty, 40 hex chars
     h = sha1_hex("ABC please")

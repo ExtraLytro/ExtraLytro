@@ -123,8 +123,16 @@ def content_length() -> Message:
     return Message(CMD_QUERY, QUERY_CONTENT_LENGTH, length=0x4)
 
 
-def read_chunk() -> Message:
-    return Message(CMD_READ, READ_READ, length=0xFFFF)
+def read_chunk(offset: int = 0, size: int = 0xFFFF) -> Message:
+    """Read `size` bytes from `offset` of the file set up by load_file.
+
+    The camera reads a 4-byte little-endian offset from byte 15 of the frame
+    (carried here as extra_params). Omitting it — as lytroctrl did — makes every
+    read return offset 0, so multi-chunk downloads come back as the first chunk
+    repeated. Passing the running offset is what makes downloads advance.
+    """
+    return Message(CMD_READ, READ_READ, length=size,
+                   extra_params=struct.pack("<I", offset))
 
 
 def read_uart() -> Message:

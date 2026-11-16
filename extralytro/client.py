@@ -122,12 +122,13 @@ class LytroClient:
             total = struct.unpack("<I", cl.payload[:4])[0]
             data = b""
             while len(data) < total:
-                self._send(P.read_chunk())
+                size = min(0xFFFF, total - len(data))
+                self._send(P.read_chunk(len(data), size))   # offset = bytes so far
                 m = self._recv()
                 if not m.payload:
                     break
                 data += m.payload
-            return data
+            return data[:total]
 
     # -- high-level ------------------------------------------------------
     def info(self):
