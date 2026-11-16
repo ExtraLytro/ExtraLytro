@@ -29,6 +29,8 @@ flashing).
 - `scripts/depth.py` — raw → disparity/depth map, optional fuse with a mono depth
 - `scripts/effects.py` — all-in-focus, depth-from-focus, wiggle GIF, anaglyph
   (`extralytro/lffx.py`)
+- `scripts/upscale.py` — x2 light-field super-resolution (`extralytro/superres.py`,
+  DistgSSR) on CUDA/DirectML/CPU (`extralytro/device.py`)
 - `tests/` — offline tests + a fake camera (no hardware needed)
 
 `capture.py`/`protocol.py`/`safety.py`/`client.py` are stdlib-only. The decode and

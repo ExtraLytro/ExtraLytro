@@ -57,12 +57,19 @@ Common commands (always the venv Python):
   all-in-focus / extended depth of field (focal stack + per-pixel sharpness),
   depth-from-focus index, wiggle/parallax animation, and red-cyan anaglyph. Run
   via `scripts/effects.py`.
-- **Light-field upscaling (in progress):** the ~325 px view resolution is the
-  main weakness; learned LF super-resolution (BasicLFSR / RealLFSR) upscales each
-  view ~2x while keeping angular consistency (so refocus still works). Device
-  selection is handled by `extralytro/device.py` — `get_device()` picks CUDA
-  (the NVIDIA Pascal servers, Linux) -> DirectML (the Radeon 9070XT on Windows)
-  -> CPU. GPU install (the base venv here is torch **+cpu**, i.e. CPU-only):
+- **Light-field upscaling (working):** `extralytro/superres.py` +
+  `scripts/upscale.py` do x2 LF super-resolution with BasicLFSR's **DistgSSR**
+  (pure 2D-conv, DirectML-friendly). Setup done: `vendor/BasicLFSR` (model code,
+  gitignored), `models/DistgSSR_2xSR_5x5.pth.tar` (weights, gitignored),
+  `einops` installed. The model takes the central **5x5** Y channel, SR's it,
+  bicubic-upscales Cb/Cr. Denoise views first (chroma; weights are bicubic-trained
+  and amplify sensor noise) — the all-in-focus of the SR light field is clean +
+  sharp (~3.5x the detail of bicubic). CPU ~7 min/frame here; seconds on a GPU.
+  Re-get weights from
+  github.com/ZhengyuLiang24/BasicLFSR/releases/download/v1.0/DistgSSR_2xSR_5x5.pth.tar
+  Device selection is handled by `extralytro/device.py` — `get_device()` picks
+  CUDA (the NVIDIA Pascal servers, Linux) -> DirectML (the Radeon 9070XT on
+  Windows) -> CPU. GPU install (the base venv here is torch **+cpu**, CPU-only):
   - NVIDIA/CUDA (recommended, on the Pascal servers): a CUDA torch build, e.g.
     `pip install torch --index-url https://download.pytorch.org/whl/cu121`
     (Pascal is sm_61, fine with modern CUDA torch).
