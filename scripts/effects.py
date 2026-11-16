@@ -49,8 +49,8 @@ def main():
                 append_images=gif[1:], duration=90, loop=0)
     print("wrote wiggle.gif")
 
-    # anaglyph
-    Image.fromarray(color.to8(cap.develop(lffx.anaglyph(L)))).save(
+    # anaglyph (single views -> denoise chroma)
+    Image.fromarray(color.to8(cap.develop(lffx.anaglyph(L), denoise=True))).save(
         os.path.join(args.out, "anaglyph.png"))
     print("wrote anaglyph.png")
 

@@ -62,7 +62,7 @@ def main():
     L = cap_result.L
     print("light field:", L.shape, "| colour:", cap_result.has_color)
 
-    save(cap_result.develop(decode.center_view(L)),
+    save(cap_result.develop(decode.center_view(L), denoise=True),
          os.path.join(args.out, "center.png"))
     slopes = [float(s) for s in args.slopes.split(",")]
     frames = [cap_result.develop(decode.refocus(L, s)) for s in slopes]

@@ -34,6 +34,19 @@ def test_color_linearize_black_white():
     assert abs(lin[1, 0] - 0.5) < 0.01
 
 
+def test_color_denoise_chroma_preserves_luma():
+    rng = np.random.default_rng(5)
+    img = np.clip(0.5 + rng.normal(0, 0.05, (24, 24, 3)), 0, 1).astype(np.float32)
+    out = color.denoise_chroma(img, k=5)
+    assert out.shape == img.shape
+    # mean luma preserved; chroma variance reduced
+    lw = np.array([0.2126, 0.7152, 0.0722])
+    assert abs(float((out @ lw).mean()) - float((img @ lw).mean())) < 0.02
+    ci = img - (img @ lw)[..., None]
+    co = out - (out @ lw)[..., None]
+    assert co.var() < ci.var()
+
+
 def test_color_develop_range_and_wb():
     rgb = np.full((8, 8, 3), 0.3, np.float32)
     out = color.develop(rgb, _CC, exposure=1.0)

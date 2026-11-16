@@ -57,5 +57,25 @@ def develop(rgb_linear: np.ndarray, cc, exposure: float | None = None,
     return (c ** cc.gamma).astype(np.float32)
 
 
+def denoise_chroma(rgb: np.ndarray, k: int = 5) -> np.ndarray:
+    """Blur the colour (chroma) but keep luma detail — kills the colour speckle
+    from a single noisy angular view without softening edges. Opponent-space: a
+    box blur of (rgb - luma) added back to luma.
+    """
+    a = np.asarray(rgb, dtype=np.float64)
+    if a.ndim != 3:
+        return rgb
+    luma = a @ np.array([0.2126, 0.7152, 0.0722])
+    chroma = a - luma[..., None]
+    pad = k // 2
+    cs = np.cumsum(np.cumsum(np.pad(chroma, ((pad, pad), (pad, pad), (0, 0)),
+                                    mode="reflect"), 0), 1)
+    cs = np.pad(cs, ((1, 0), (1, 0), (0, 0)))
+    H, W = a.shape[:2]
+    blur = (cs[k:k + H, k:k + W] - cs[:H, k:k + W]
+            - cs[k:k + H, :W] + cs[:H, :W]) / (k * k)
+    return np.clip(luma[..., None] + blur, 0, 1).astype(np.float32)
+
+
 def to8(img01: np.ndarray) -> np.ndarray:
     return (np.clip(img01, 0, 1) * 255).astype(np.uint8)

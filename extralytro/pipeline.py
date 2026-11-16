@@ -39,14 +39,19 @@ class Capture:
     def has_color(self):
         return self.color is not None and self.L.ndim == 5
 
-    def develop(self, img_linear: np.ndarray) -> np.ndarray:
-        """Apply the camera colour pipeline with a stable shared exposure."""
+    def develop(self, img_linear: np.ndarray, denoise: bool = False) -> np.ndarray:
+        """Apply the camera colour pipeline with a stable shared exposure.
+
+        `denoise` runs a chroma-only denoise, worth it for a single noisy angular
+        view (centre view, anaglyph); refocus frames are already averaged.
+        """
         if not self.has_color:
             return np.clip(img_linear, 0, 1) ** (1 / 2.2)
         if self._exposure is None:
             self._exposure = _color.exposure_for(decode.center_view(self.L),
                                                  self.color)
-        return _color.develop(img_linear, self.color, exposure=self._exposure)
+        out = _color.develop(img_linear, self.color, exposure=self._exposure)
+        return _color.denoise_chroma(out) if denoise else out
 
 
 def load_light_field(raw_path, txt_path=None, samples=9, refine=True,
