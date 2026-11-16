@@ -29,7 +29,7 @@ def test_central_5x5_crop():
 
 
 def _have_model():
-    return (os.path.exists(superres._WEIGHTS)
+    return (os.path.exists(superres._weights_path(2))
             and os.path.isdir(superres._BASICLFSR))
 
 

@@ -22,8 +22,12 @@ import numpy as np
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _BASICLFSR = os.path.join(_ROOT, "vendor", "BasicLFSR")
-_WEIGHTS = os.path.join(_ROOT, "models", "DistgSSR_2xSR_5x5.pth.tar")
+_MODELS = os.path.join(_ROOT, "models")
 ANGRES = 5
+
+
+def _weights_path(scale):
+    return os.path.join(_MODELS, f"DistgSSR_{scale}xSR_5x5.pth.tar")
 
 _net_cache = {}
 
@@ -106,7 +110,7 @@ def _load_net(scale, device):
     import importlib
     mod = importlib.import_module("model.SR.DistgSSR")
     net = mod.get_model(_Args(scale))
-    ckpt = torch.load(_WEIGHTS, map_location="cpu", weights_only=True)
+    ckpt = torch.load(_weights_path(scale), map_location="cpu", weights_only=True)
     state = ckpt.get("state_dict", ckpt)
     state = {k.replace("module.", ""): v for k, v in state.items()}
     net.load_state_dict(state)
