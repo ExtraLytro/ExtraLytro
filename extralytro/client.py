@@ -27,8 +27,16 @@ DEFAULT_HOST = "10.100.1.1"
 DEFAULT_PORT = 5678
 BASE_MSG_LEN = 28          # TCP framing pad used by the camera
 UART_CHUNK_MIN = 450       # SyncUart keeps reading while chunks are >= this
+UART_HEADER = b"\x01\x00\x00\x00"
 
 log = logging.getLogger("extralytro")
+
+
+def strip_uart_header(payload: bytes) -> bytes:
+    """Drop the 8-byte header (u32 = 1 + 4 bytes) the camera puts at the start of
+    each READ_UART chunk. Left in, it splits words wherever a chunk boundary
+    lands (e.g. 'IMG_0' + header + '008.JPG'). Verified on fw 1.0a208."""
+    return payload[8:] if payload[:4] == UART_HEADER else payload
 
 
 def sha1_hex(msg: str) -> str:
@@ -167,9 +175,9 @@ class LytroClient:
         out = []
         while True:
             m = self._transact(P.read_uart())
-            s = m.payload.decode("latin-1")
-            out.append(s)
-            if len(s) < UART_CHUNK_MIN:
+            raw = m.payload
+            out.append(strip_uart_header(raw).decode("latin-1"))
+            if len(raw) < UART_CHUNK_MIN:
                 break
         return "".join(out)
 

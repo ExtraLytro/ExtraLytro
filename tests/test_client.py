@@ -79,6 +79,34 @@ def test_end_to_end_fake_camera():
     print("end-to-end OK")
 
 
+def test_uart_header_stripped():
+    from extralytro.client import strip_uart_header
+    assert strip_uart_header(b"\x01\x00\x00\x00@\x96N\x00008.JPG") == b"008.JPG"
+    assert strip_uart_header(b"plain text") == b"plain text"
+
+
+def test_backup_listing_absolute_and_clean():
+    """Real fw 1.0a208 output: a firmware log message lands mid-line. The listing
+    must use an absolute path and still return every name whole."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))), "scripts"))
+    import backup
+    log = "[00000206.782778] \x1b[34m[NetCommFG] IN: opcode=C6, length=1048575\r\n\x1b[m"
+    listing = ("\r\n.                      (-)                  <DIR>\r\n"
+               "IMG_0008.INF           (-)                    269\r\n"
+               "IMG_0" + log + "008.JPG           (-)                2260000\r\n")
+    cmds = []
+
+    class Cam:
+        def shell(self, c, allow_dangerous=False):
+            cmds.append(c)
+            return listing
+
+    got = dict(backup.list_folder(Cam(), "100PHOTO"))
+    assert got == {"IMG_0008.INF": 269, "IMG_0008.JPG": 2260000}, got
+    assert all(c == "dir I:\\DCIM\\100PHOTO" for c in cmds), cmds
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for fn in fns:

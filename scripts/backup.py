@@ -19,24 +19,31 @@ from extralytro import LytroClient, capture as cap, protocol as P  # noqa: E402
 
 DIR_RE = re.compile(r"([A-Za-z0-9_]+\.[A-Za-z0-9]+)\s+\([^)]*\)\s+(\d+)")
 _ANSI = re.compile(r"\x1b\[[0-9;]*m")
-_TC = re.compile(r"\[\d{8}\.\d{6}\]")
+# a whole firmware debug-log message, timecode to end of line; it can land in
+# the middle of a listing line, and removing it joins that line back up
+_LOGMSG = re.compile(r"\[\d{8}\.\d{6}\][^\n]*\n?")
 
 
-def list_folder(cam, folder):
+def list_folder(cam, folder, passes=2):
     """Return [(name, size), ...] for a DCIM subfolder via `dir`.
 
-    The monitor's `dir` output arrives over the UART interleaved with ANSI colour
-    codes and timecodes; strip them before parsing or the filenames come back
-    garbled (e.g. a leading "\x1b[m"). Names are deduped keeping the max size seen.
+    Uses an absolute path: the monitor shell keeps a current directory, so a
+    relative `dir DCIM\\<folder>` fails once an earlier `dir` has moved it.
+    The output is interleaved with ANSI codes and firmware log messages, which
+    are removed before parsing. Listed `passes` times and merged, keeping the
+    max size seen per name.
     """
-    txt = cam.shell(f"dir DCIM\\{folder}")
-    txt = _TC.sub("", _ANSI.sub("", txt))
     seen = {}
-    for m in DIR_RE.finditer(txt):
-        name, size = m.group(1), int(m.group(2))
-        if name in (".", "..") or "." not in name:
-            continue
-        seen[name] = max(seen.get(name, 0), size)
+    for _ in range(max(1, passes)):
+        txt = cam.shell(f"dir I:\\DCIM\\{folder}")
+        if "can't change" in txt.lower():
+            raise RuntimeError(f"camera could not open I:\\DCIM\\{folder}")
+        txt = _LOGMSG.sub("", _ANSI.sub("", txt))
+        for m in DIR_RE.finditer(txt):
+            name, size = m.group(1), int(m.group(2))
+            if name in (".", "..") or "." not in name:
+                continue
+            seen[name] = max(seen.get(name, 0), size)
     return sorted(seen.items())
 
 
