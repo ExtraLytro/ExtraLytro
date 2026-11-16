@@ -20,6 +20,28 @@ def linearize(bayer: np.ndarray, cc) -> np.ndarray:
                    0, None)
 
 
+def _wb_ccm(rgb_linear: np.ndarray, cc) -> np.ndarray:
+    c = np.asarray(rgb_linear, dtype=np.float64).copy()
+    r, g, b = cc.wb
+    c[..., 0] *= r
+    c[..., 1] *= g
+    c[..., 2] *= b
+    ccm = np.asarray(cc.ccm, dtype=np.float64).reshape(3, 3)
+    return np.clip(c @ ccm.T, 0, None)             # RGB -> sRGB (still linear)
+
+
+def exposure_for(rgb_linear: np.ndarray, cc, target_pct: float = 99.0,
+                 target_level: float = 0.9) -> float:
+    """Auto-exposure gain so target_pct percentile of luma maps to target_level.
+
+    Compute once on the centre view and reuse across a refocus stack so the
+    frames share one exposure (no flicker).
+    """
+    c = _wb_ccm(rgb_linear, cc)
+    luma = c @ np.array([0.2126, 0.7152, 0.0722])
+    return target_level / max(float(np.percentile(luma, target_pct)), 1e-6)
+
+
 def develop(rgb_linear: np.ndarray, cc, exposure: float | None = None,
             target_pct: float = 99.0, target_level: float = 0.9) -> np.ndarray:
     """WB -> colour matrix -> exposure -> gamma. Returns float RGB in [0,1].
@@ -27,18 +49,10 @@ def develop(rgb_linear: np.ndarray, cc, exposure: float | None = None,
     `exposure` multiplies the linear signal before gamma; if None it is chosen so
     the `target_pct` percentile of luma maps to `target_level` (auto-exposure).
     """
-    c = np.asarray(rgb_linear, dtype=np.float64).copy()
-    r, g, b = cc.wb
-    c[..., 0] *= r
-    c[..., 1] *= g
-    c[..., 2] *= b
-    ccm = np.asarray(cc.ccm, dtype=np.float64).reshape(3, 3)
-    c = c @ ccm.T                                  # RGB -> sRGB (still linear)
-    c = np.clip(c, 0, None)
+    c = _wb_ccm(rgb_linear, cc)
     if exposure is None:
         luma = c @ np.array([0.2126, 0.7152, 0.0722])
-        p = np.percentile(luma, target_pct)
-        exposure = target_level / max(p, 1e-6)
+        exposure = target_level / max(float(np.percentile(luma, target_pct)), 1e-6)
     c = np.clip(c * exposure, 0, 1)
     return (c ** cc.gamma).astype(np.float32)
 
