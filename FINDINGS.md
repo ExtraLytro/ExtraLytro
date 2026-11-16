@@ -45,10 +45,34 @@ overridden for colour). Lens: f/1.9, focal 6.46 mm.
 `rawfmt` msb packing confirmed (lsb shows column striping). With the metadata grid
 (pitch 10, rotation 0.00331, hex, row_pitch 8.66) the grayscale centre view
 reconstructs the real scene and shift-and-add refocus shifts the focal plane. The
-earlier streaked decode was entirely the download bug, not grid error. Grid origin
-from metadata is good to ~1 microlens; refine against the lenslet grid for precise
-depth. Still TODO: BGGR colour demosaic, origin refinement, wiring `lfp_meta` into
-the scripts.
+earlier streaked decode was entirely the download bug, not grid error.
+
+### Colour pipeline (from the capture metadata, parsed by lfp_meta.parse_color)
+The grey-world decode looked flat; the metadata carries the camera's ISP:
+`black=168`, `white=4095`, `whiteBalanceGain` (r 1.0 / g 1.043 / b 1.328),
+`ccmRgbToSrgbArray` (3x3 RGB->sRGB), `gamma=0.4167`. Applying them (`color.py`:
+linearize -> demosaic -> WB -> CCM -> auto-exposure -> gamma) matches the camera
+JPG's tone. Order: black-subtract (pre-demosaic) -> demosaic BGGR -> WB -> CCM ->
+exposure -> gamma. The grid origin is refined from the capture by FFT phase
+demodulation (`calib_refine.py`, after Dansereau CVPR 2013).
+
+### Capability verdict (room scene IMG_0020 + close-up IMG_0024)
+- **Refocus** is the standout, and it only shines on **close-ups**: on IMG_0024
+  (orange object / pens / speakers) the focal plane sweeps front->back clearly.
+- **Colour** now matches the JPG, but our centre view is ~325 px and noisier (one
+  angular sample of a dim, high-ISO raw; the CCM amplifies chroma noise). The
+  JPG is the full-res processed frame — our value is refocus/depth, not a better
+  flat photo.
+- **Depth**: the ~1-2 px baseline means light-field depth is reliable only at
+  edges / close range; Depth Anything v2 gives the clean dense depth and the
+  light field confirms near/far. Metric fusion stays near pass-through even on
+  close-ups. Matches the up-front research prediction.
+
+### Backup (unit A100000000)
+`scripts/backup.py` saved all 45 RAWs + most side-files (~797 MB,
+`backups/A100000000/`). 7 small files (5 .TXT, 2 .JPG) failed on an ANSI-garbled
+dir listing (parser fixed, d0b687c) and the camera-wide calibration/settings
+timed out — all collectable on a resumable re-run (see STATUS.md).
 
 ## Firmware analysis — stock v1.2.2 (1.0a208-u.bin)
 
