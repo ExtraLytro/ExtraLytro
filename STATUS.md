@@ -57,11 +57,20 @@ Common commands (always the venv Python):
   all-in-focus / extended depth of field (focal stack + per-pixel sharpness),
   depth-from-focus index, wiggle/parallax animation, and red-cyan anaglyph. Run
   via `scripts/effects.py`.
-- **Light-field upscaling (future):** the ~325 px view resolution is the main
-  weakness. True per-view super-resolution needs the learned models (BasicLFSR /
-  RealLFSR) with repo clones + weights — a heavier task left for later. A simple
-  shift-and-add SR only sharpens one focal plane, so all-in-focus (above) is the
-  better self-contained win for now.
+- **Light-field upscaling (in progress):** the ~325 px view resolution is the
+  main weakness; learned LF super-resolution (BasicLFSR / RealLFSR) upscales each
+  view ~2x while keeping angular consistency (so refocus still works). Device
+  selection is handled by `extralytro/device.py` — `get_device()` picks CUDA
+  (the NVIDIA Pascal servers, Linux) -> DirectML (the Radeon 9070XT on Windows)
+  -> CPU. GPU install (the base venv here is torch **+cpu**, i.e. CPU-only):
+  - NVIDIA/CUDA (recommended, on the Pascal servers): a CUDA torch build, e.g.
+    `pip install torch --index-url https://download.pytorch.org/whl/cu121`
+    (Pascal is sm_61, fine with modern CUDA torch).
+  - AMD 9070XT on Windows: `pip install torch-directml` (then `get_device()`
+    returns the DirectML device).
+  The decoded light field is `L[U,V,H,W,3]`; crop to the central 5x5 for the
+  models. A plain shift-and-add SR only sharpens one focal plane, so it is not
+  worth it — the learned models are the real win.
 - **Download speedup:** requesting bigger chunks per `Read` (not 64 KB) would cut
   the ~30 s/RAW transfer a lot — fewer round-trips. Easy change in
   `protocol.read_chunk` / `client._read_stream`.
