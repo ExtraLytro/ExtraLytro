@@ -53,10 +53,15 @@ Common commands (always the venv Python):
   - 101PHOTO: IMG_0005.JPG, IMG_0013.TXT, IMG_0019.TXT
   - camera-wide `calibration.bin` + `settings.bin` timed out (best-effort; each
     capture's `.TXT` already has the MLA + colour calibration we use).
-- **Light-field upscaling (offline, no camera):** the ~325 px view resolution is
-  the main weakness. Options: a shift-and-add super-res of the central view (pure
-  numpy, done this session — see `extralytro/superres.py`), or the learned models
-  (BasicLFSR / RealLFSR) for ~2x per-view, which need repo clones + weights.
+- **Light-field effects (offline, done this session — `extralytro/lffx.py`):**
+  all-in-focus / extended depth of field (focal stack + per-pixel sharpness),
+  depth-from-focus index, wiggle/parallax animation, and red-cyan anaglyph. Run
+  via `scripts/effects.py`.
+- **Light-field upscaling (future):** the ~325 px view resolution is the main
+  weakness. True per-view super-resolution needs the learned models (BasicLFSR /
+  RealLFSR) with repo clones + weights — a heavier task left for later. A simple
+  shift-and-add SR only sharpens one focal plane, so all-in-focus (above) is the
+  better self-contained win for now.
 - **Download speedup:** requesting bigger chunks per `Read` (not 64 KB) would cut
   the ~30 s/RAW transfer a lot — fewer round-trips. Easy change in
   `protocol.read_chunk` / `client._read_stream`.

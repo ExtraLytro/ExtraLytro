@@ -27,6 +27,8 @@ flashing).
 - `scripts/probe.py` — safe first-contact probe for the real camera
 - `scripts/capture_decode.py` — capture (or decode a `.raw`) → center + refocus PNGs
 - `scripts/depth.py` — raw → disparity/depth map, optional fuse with a mono depth
+- `scripts/effects.py` — all-in-focus, depth-from-focus, wiggle GIF, anaglyph
+  (`extralytro/lffx.py`)
 - `tests/` — offline tests + a fake camera (no hardware needed)
 
 `capture.py`/`protocol.py`/`safety.py`/`client.py` are stdlib-only. The decode and
