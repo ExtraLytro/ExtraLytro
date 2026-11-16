@@ -17,18 +17,27 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from extralytro import LytroClient, capture as cap, protocol as P  # noqa: E402
 
-DIR_RE = re.compile(r"(\S+\.\w+)\s+\([^)]*\)\s+(\d+)")
+DIR_RE = re.compile(r"([A-Za-z0-9_]+\.[A-Za-z0-9]+)\s+\([^)]*\)\s+(\d+)")
+_ANSI = re.compile(r"\x1b\[[0-9;]*m")
+_TC = re.compile(r"\[\d{8}\.\d{6}\]")
 
 
 def list_folder(cam, folder):
-    """Return [(name, size), ...] for a DCIM subfolder via `dir`."""
+    """Return [(name, size), ...] for a DCIM subfolder via `dir`.
+
+    The monitor's `dir` output arrives over the UART interleaved with ANSI colour
+    codes and timecodes; strip them before parsing or the filenames come back
+    garbled (e.g. a leading "\x1b[m"). Names are deduped keeping the max size seen.
+    """
     txt = cam.shell(f"dir DCIM\\{folder}")
-    out = []
+    txt = _TC.sub("", _ANSI.sub("", txt))
+    seen = {}
     for m in DIR_RE.finditer(txt):
         name, size = m.group(1), int(m.group(2))
-        if name not in (".", ".."):
-            out.append((name, size))
-    return out
+        if name in (".", "..") or "." not in name:
+            continue
+        seen[name] = max(seen.get(name, 0), size)
+    return sorted(seen.items())
 
 
 def fetch(cam, cam_path, dst, expect=None, retries=3):
@@ -75,12 +84,19 @@ def main():
             status, n = fetch(cam, f"I:\\{name}", os.path.join(args.out, name))
             print(f"[root] {name}: {status} ({n} bytes)")
 
-        # 3) per-unit calibration blob (LOAD_CALIBRATION 0xC2/0x06)
-        try:
-            n = cap.download_calibration(cam, os.path.join(args.out, "calibration.bin"))
-            print(f"[calib] calibration.bin: {n} bytes")
-        except Exception as e:                        # noqa: BLE001
-            print(f"[calib] FAILED: {e}")
+        # 3) per-unit calibration blob (LOAD_CALIBRATION 0xC2/0x06), best-effort.
+        #    Each capture's .TXT already carries the MLA + colour calibration, so
+        #    this is a nice-to-have; retry a couple of times then move on.
+        if not os.path.exists(os.path.join(args.out, "calibration.bin")):
+            for attempt in range(3):
+                try:
+                    n = cap.download_calibration(
+                        cam, os.path.join(args.out, "calibration.bin"))
+                    print(f"[calib] calibration.bin: {n} bytes")
+                    break
+                except Exception as e:                # noqa: BLE001
+                    print(f"[calib] attempt {attempt} failed: {e}")
+                    time.sleep(0.5)
 
         # 4) settings (QUERY SETTINGS 0x0a), best-effort
         try:
