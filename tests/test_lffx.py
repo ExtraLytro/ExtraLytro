@@ -60,6 +60,19 @@ def test_wiggle_is_smooth_between_frames():
     assert max(diffs) < 3 * (np.mean(diffs) + 1e-6)
 
 
+def test_lock_chroma_removes_colour_variation():
+    # frames with the same luma but wildly different colour -> after lock_chroma
+    # their colour (R-G) should be identical frame to frame.
+    rng = np.random.default_rng(4)
+    luma = rng.random((12, 12))
+    frames = []
+    for tint in ([1, 0.5, 0.5], [0.5, 1, 0.5], [0.5, 0.5, 1]):
+        frames.append(np.clip(luma[..., None] * np.array(tint), 0, 1).astype(np.float32))
+    locked = lffx.lock_chroma(frames)
+    rg = [f[..., 0] - f[..., 1] for f in locked]
+    assert np.allclose(rg[0], rg[1], atol=1e-5) and np.allclose(rg[1], rg[2], atol=1e-5)
+
+
 def test_anaglyph_combines_views():
     L = np.random.default_rng(1).random((7, 7, 16, 16, 3)).astype(np.float32)
     out = lffx.anaglyph(L)

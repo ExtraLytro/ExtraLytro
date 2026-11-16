@@ -58,8 +58,9 @@ def main():
     # wiggle GIF — shared exposure + chroma denoise per frame, boomerang loop so
     # it oscillates smoothly instead of hard-cutting from the last frame to the
     # first (that cut is what makes a plain loop flash).
-    frames = [color.to8(cap.develop(f, denoise=True))
-              for f in lffx.wiggle_frames(L, n=24)]
+    dev = [cap.develop(f, denoise=True) for f in lffx.wiggle_frames(L, n=24)]
+    dev = lffx.lock_chroma(dev)                  # parallax in luma only -> no colour flash
+    frames = [color.to8(f) for f in dev]
     frames = frames + frames[-2:0:-1]            # ping-pong (no wrap jump)
     gif = [Image.fromarray(f) for f in frames]
     gif[0].save(os.path.join(args.out, "wiggle.gif"), save_all=True,

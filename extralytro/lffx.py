@@ -89,6 +89,28 @@ def _view_bilinear(L, ay, ax):
     return (top * (1 - wy) + bot * wy).astype(np.float32)
 
 
+_LW = np.array([0.2126, 0.7152, 0.0722])
+
+
+def lock_chroma(frames, ref=None):
+    """Give every frame the same (static) colour, carrying the parallax in luma
+    only. This eliminates the red/green flashing of a wiggle — the sub-aperture
+    views have lateral chromatic differences, so letting colour move makes edges
+    flash; locking colour and moving only brightness keeps the 3D motion without
+    it. `ref` colour defaults to the frame-average. Frames are float [0,1].
+    """
+    arr = [np.asarray(f, dtype=np.float64) for f in frames]
+    if np.ndim(arr[0]) != 3:                      # grayscale: nothing to lock
+        return [a.astype(np.float32) for a in arr]
+    ref = np.mean(arr, axis=0) if ref is None else np.asarray(ref, float)
+    ref_chroma = ref - (ref @ _LW)[..., None]
+    out = []
+    for a in arr:
+        luma = (a @ _LW)[..., None]
+        out.append(np.clip(ref_chroma + luma, 0, 1).astype(np.float32))
+    return out
+
+
 def anaglyph(L, baseline=None):
     """Red-cyan 3D from the horizontal extreme views. Returns a colour frame.
 
