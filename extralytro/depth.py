@@ -57,6 +57,72 @@ def cost_volume(L: np.ndarray, slopes) -> np.ndarray:
     return cost
 
 
+def _view_ffts(g: np.ndarray):
+    """FFT each view once; returns (F[S,S,ny,nx], fy, fx) for phase-ramp shifts."""
+    S = g.shape[0]
+    ny, nx = g.shape[2], g.shape[3]
+    F = np.fft.fft2(g, axes=(2, 3))
+    fy = np.fft.fftfreq(ny)[:, None]
+    fx = np.fft.fftfreq(nx)[None, :]
+    return F, fy, fx
+
+
+def cost_volume_subpixel(L: np.ndarray, slopes) -> np.ndarray:
+    """Angular variance per pixel for fractional slopes via Fourier shifts.
+
+    Sub-pixel accurate (no bilinear low-pass bias), which matters for the F01's
+    ~1-2 px total disparity. Slopes may be fractional. Returns (K, ny, nx).
+    """
+    g = _to_gray(L)
+    S = g.shape[0]
+    c = S // 2
+    ny, nx = g.shape[2], g.shape[3]
+    F, fy, fx = _view_ffts(g)
+    K = len(slopes)
+    n = S * S
+    cost = np.empty((K, ny, nx), dtype=np.float64)
+    for k, s in enumerate(slopes):
+        acc = np.zeros((ny, nx))
+        acc2 = np.zeros((ny, nx))
+        for a in range(S):
+            for b in range(S):
+                sy, sx = s * (a - c), s * (b - c)
+                ramp = np.exp(-2j * np.pi * (fy * sy + fx * sx))
+                v = np.fft.ifft2(F[a, b] * ramp).real
+                acc += v
+                acc2 += v * v
+        mean = acc / n
+        cost[k] = acc2 / n - mean * mean
+    return cost
+
+
+def disparity_subpixel(L: np.ndarray, slopes=None):
+    """Sub-pixel disparity + confidence via Fourier-shift cost volume.
+
+    Parabola-refines the cost minimum for sub-step accuracy. Returns
+    (disparity, confidence); disparity is -slope (decode shift convention).
+    """
+    if slopes is None:
+        slopes = np.arange(-2.0, 2.0 + 1e-9, 0.25)
+    slopes = np.asarray(slopes, dtype=np.float64)
+    cost = cost_volume_subpixel(L, slopes)
+    best = np.argmin(cost, axis=0)
+    # parabola refinement around the discrete minimum
+    kk = np.clip(best, 1, len(slopes) - 2)
+    c0 = np.take_along_axis(cost, (kk - 1)[None], 0)[0]
+    c1 = np.take_along_axis(cost, kk[None], 0)[0]
+    c2 = np.take_along_axis(cost, (kk + 1)[None], 0)[0]
+    denom = (c0 - 2 * c1 + c2)
+    delta = np.where(np.abs(denom) > 1e-12, 0.5 * (c0 - c2) / denom, 0.0)
+    delta = np.clip(delta, -1, 1)
+    step = slopes[1] - slopes[0]
+    slope_ref = slopes[kk] + delta * step
+    cmin = cost.min(axis=0)
+    cmax = cost.max(axis=0)
+    conf = (cmax - cmin) / (cmax + 1e-9)
+    return (-slope_ref).astype(np.float32), conf.astype(np.float32)
+
+
 def disparity(L: np.ndarray, slopes=None):
     """Estimate a per-pixel disparity map and a [0,1] confidence map.
 

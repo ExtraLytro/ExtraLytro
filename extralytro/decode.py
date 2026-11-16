@@ -22,23 +22,27 @@ import numpy as np
 
 # ---- demosaic -----------------------------------------------------------
 
-def demosaic_grbg(bayer: np.ndarray) -> np.ndarray:
-    """Bilinear demosaic of a GRBG Bayer image -> float RGB in [0,1] range-ish.
+# Bayer tile -> which colour sits at (row%2, col%2). (0,0),(0,1),(1,0),(1,1).
+_BAYER = {
+    "rggb": ("R", "G", "G", "B"),
+    "bggr": ("B", "G", "G", "R"),
+    "grbg": ("G", "R", "B", "G"),
+    "gbrg": ("G", "B", "R", "G"),
+}
 
-    Simple and fast; good enough for sub-aperture extraction. Input is 2-D
-    (uint16 or float). Output is (H, W, 3) float32.
+
+def demosaic(bayer: np.ndarray, pattern: str = "grbg") -> np.ndarray:
+    """Bilinear demosaic of a Bayer image -> (H,W,3) float32 in ~[0,1].
+
+    `pattern` names the colour of the top-left 2x2 tile (e.g. 'bggr' for the
+    first-gen Lytro F01). Simple and fast; good enough for sub-aperture work.
     """
     img = bayer.astype(np.float32)
-    h, w = img.shape
-    # GRBG: row0 = G R G R..., row1 = B G B G...
-    R = np.zeros_like(img)
-    G = np.zeros_like(img)
-    B = np.zeros_like(img)
-    # known samples
-    G[0::2, 0::2] = img[0::2, 0::2]
-    R[0::2, 1::2] = img[0::2, 1::2]
-    B[1::2, 0::2] = img[1::2, 0::2]
-    G[1::2, 1::2] = img[1::2, 1::2]
+    layout = _BAYER[pattern.lower()]
+    chans = {"R": np.zeros_like(img), "G": np.zeros_like(img), "B": np.zeros_like(img)}
+    for idx, (dy, dx) in enumerate(((0, 0), (0, 1), (1, 0), (1, 1))):
+        chans[layout[idx]][dy::2, dx::2] = img[dy::2, dx::2]
+    R, G, B = chans["R"], chans["G"], chans["B"]
 
     def fill(ch):
         # average of available 4-neighbours where the channel is zero
@@ -56,6 +60,11 @@ def demosaic_grbg(bayer: np.ndarray) -> np.ndarray:
     rgb = np.stack([R, G, B], axis=-1)
     mx = float(rgb.max()) or 1.0
     return (rgb / mx).astype(np.float32)
+
+
+def demosaic_grbg(bayer: np.ndarray) -> np.ndarray:
+    """Back-compat alias for demosaic(..., 'grbg')."""
+    return demosaic(bayer, "grbg")
 
 
 # ---- microlens grid -----------------------------------------------------

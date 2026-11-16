@@ -141,6 +141,19 @@ def test_demosaic_shape_and_range():
     assert 0.0 <= float(rgb.min()) and float(rgb.max()) <= 1.0
 
 
+def test_demosaic_bggr_channel_placement():
+    # a constant-per-channel BGGR tile must land each colour in the right plane
+    bayer = np.zeros((4, 4), np.float32)
+    bayer[0::2, 0::2] = 10   # B at (0,0)
+    bayer[0::2, 1::2] = 20   # G
+    bayer[1::2, 0::2] = 20   # G
+    bayer[1::2, 1::2] = 30   # R
+    rgb = decode.demosaic(bayer, "bggr")
+    # after normalisation R:G:B keep ratio 30:20:10 at the interior
+    r, g, b = rgb[1:3, 1:3].mean((0, 1))
+    assert r > g > b, (r, g, b)
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for fn in fns:

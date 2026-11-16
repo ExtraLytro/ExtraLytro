@@ -76,6 +76,28 @@ def test_fuse_metric_reduces_error():
     assert err_fused < 0.02, err_fused
 
 
+def test_disparity_subpixel_recovers_fractional_plane():
+    # a plane shifted by a fractional disparity per view-step; the Fourier-shift
+    # cost volume + parabola refine should recover it to sub-step accuracy.
+    S, ny, nx = 7, 64, 64
+    c = S // 2
+    rng = np.random.default_rng(7)
+    base = rng.random((ny, nx)).astype(np.float64)
+    Fb = np.fft.fft2(base)
+    fy = np.fft.fftfreq(ny)[:, None]
+    fx = np.fft.fftfreq(nx)[None, :]
+    d_true = 0.6
+    L = np.zeros((S, S, ny, nx), np.float32)
+    for a in range(S):
+        for b in range(S):
+            sy, sx = d_true * (a - c), d_true * (b - c)
+            ramp = np.exp(-2j * np.pi * (fy * sy + fx * sx))
+            L[a, b] = np.fft.ifft2(Fb * ramp).real
+    disp, conf = depth.disparity_subpixel(L, np.arange(-2, 2.01, 0.25))
+    core = disp[12:-12, 12:-12]
+    assert abs(float(np.median(core)) - d_true) < 0.1, float(np.median(core))
+
+
 def test_disparity_to_depth_monotonic():
     disp = np.array([[0.5, 1.0], [2.0, 4.0]], dtype=np.float32)
     dep = depth.disparity_to_depth(disp, focal_px=100.0, baseline=1.0)
