@@ -1,0 +1,47 @@
+"""Apply the camera's own colour pipeline (from the per-capture metadata).
+
+The raw is sensor-linear; the camera's JPG looks good because it applies black
+subtraction, white balance, an RGB->sRGB colour matrix and a gamma curve. Using
+those same parameters (parsed by lfp_meta.parse_color) makes our decode match the
+JPG's tone and colour instead of the flat, grey-world look.
+
+    cc = lfp_meta.parse_color(txt)
+    lin = color.linearize(bayer, cc)      # black-subtract + normalise (pre-demosaic)
+    rgb = decode.demosaic(lin, 'bggr')    # demosaic the linear frame
+    out = color.develop(rgb, cc)          # WB -> CCM -> auto-exposure -> gamma -> 8-bit-ish
+"""
+from __future__ import annotations
+import numpy as np
+
+
+def linearize(bayer: np.ndarray, cc) -> np.ndarray:
+    """Black-subtract and normalise a raw Bayer frame to ~[0,1] (pre-demosaic)."""
+    return np.clip((bayer.astype(np.float32) - cc.black) / (cc.white - cc.black),
+                   0, None)
+
+
+def develop(rgb_linear: np.ndarray, cc, exposure: float | None = None,
+            target_pct: float = 99.0, target_level: float = 0.9) -> np.ndarray:
+    """WB -> colour matrix -> exposure -> gamma. Returns float RGB in [0,1].
+
+    `exposure` multiplies the linear signal before gamma; if None it is chosen so
+    the `target_pct` percentile of luma maps to `target_level` (auto-exposure).
+    """
+    c = np.asarray(rgb_linear, dtype=np.float64).copy()
+    r, g, b = cc.wb
+    c[..., 0] *= r
+    c[..., 1] *= g
+    c[..., 2] *= b
+    ccm = np.asarray(cc.ccm, dtype=np.float64).reshape(3, 3)
+    c = c @ ccm.T                                  # RGB -> sRGB (still linear)
+    c = np.clip(c, 0, None)
+    if exposure is None:
+        luma = c @ np.array([0.2126, 0.7152, 0.0722])
+        p = np.percentile(luma, target_pct)
+        exposure = target_level / max(p, 1e-6)
+    c = np.clip(c * exposure, 0, 1)
+    return (c ** cc.gamma).astype(np.float32)
+
+
+def to8(img01: np.ndarray) -> np.ndarray:
+    return (np.clip(img01, 0, 1) * 255).astype(np.uint8)

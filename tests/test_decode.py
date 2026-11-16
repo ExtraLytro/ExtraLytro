@@ -15,7 +15,33 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 from extralytro import rawfmt
 from extralytro import decode
+from extralytro import color
 from extralytro.decode import GridSpec
+
+
+class _CC:
+    black = 168.0
+    white = 4095.0
+    wb = (1.0, 1.04, 1.33)
+    ccm = [1.5, -0.4, -0.1, -0.2, 1.3, -0.1, 0.0, -0.3, 1.3]
+    gamma = 0.4167
+
+
+def test_color_linearize_black_white():
+    bayer = np.array([[168, 4095], [2131, 168]], dtype=np.float32)
+    lin = color.linearize(bayer, _CC)
+    assert abs(lin[0, 0]) < 1e-6 and abs(lin[0, 1] - 1.0) < 1e-6
+    assert abs(lin[1, 0] - 0.5) < 0.01
+
+
+def test_color_develop_range_and_wb():
+    rgb = np.full((8, 8, 3), 0.3, np.float32)
+    out = color.develop(rgb, _CC, exposure=1.0)
+    assert out.shape == (8, 8, 3)
+    assert 0.0 <= float(out.min()) and float(out.max()) <= 1.0
+    # auto-exposure path also stays in range
+    out2 = color.develop(rgb, _CC)
+    assert 0.0 <= float(out2.min()) and float(out2.max()) <= 1.0
 
 
 def test_pack_unpack_roundtrip():

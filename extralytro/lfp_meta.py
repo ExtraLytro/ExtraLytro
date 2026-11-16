@@ -23,6 +23,15 @@ except Exception:                      # numpy optional for parsing
 
 
 @dataclass
+class ColorCalib:
+    black: float            # raw black level
+    white: float            # raw white level (saturation)
+    wb: tuple               # (r, g, b) white-balance gains
+    ccm: list               # 3x3 RGB->sRGB matrix, row-major (9 floats)
+    gamma: float            # output encoding gamma
+
+
+@dataclass
 class CameraCalib:
     pixel_pitch: float      # metres
     lens_pitch: float       # metres (microlens centre spacing)
@@ -82,7 +91,7 @@ def parse(meta_txt_path: str) -> CameraCalib:
     w = int(dev["sensor"].get("pixelFormat", {}).get("width", 0)) or 3280
     h = int(dev["sensor"].get("pixelFormat", {}).get("height", 0)) or 3280
     return CameraCalib(
-        pixel_pitch=float(sensor["pixelPitch"]),
+        pixel_pitch=float(sensor["pixelPitch"]),  # noqa: E128
         lens_pitch=float(mla["lensPitch"]),
         rotation=float(mla.get("rotation", 0.0)),
         scale_x=float(sc.get("x", 1.0)),
@@ -92,4 +101,23 @@ def parse(meta_txt_path: str) -> CameraCalib:
         tiling=str(mla.get("tiling", "hexUniformRowMajor")),
         bayer=bayer,
         width=w, height=h,
+    )
+
+
+def parse_color(meta_txt_path: str) -> ColorCalib:
+    """Pull the camera's colour pipeline (black/white, WB, CCM, gamma)."""
+    dev, j = _devices(meta_txt_path)
+    frame = j["master"]["picture"]["frameArray"][0]["frame"]
+    img = frame["metadata"]["image"]
+    col = img["color"]
+    pf = img["rawDetails"]["pixelFormat"]
+    wbg = col["whiteBalanceGain"]
+    return ColorCalib(
+        black=float(pf["black"]["r"]),
+        white=float(pf["white"]["r"]),
+        wb=(float(wbg["r"]),
+            (float(wbg["gr"]) + float(wbg["gb"])) / 2.0,
+            float(wbg["b"])),
+        ccm=[float(x) for x in col["ccmRgbToSrgbArray"]],
+        gamma=float(col.get("gamma", 1 / 2.2)),
     )
