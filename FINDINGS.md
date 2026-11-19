@@ -74,6 +74,53 @@ demodulation (`calib_refine.py`, after Dansereau CVPR 2013).
 dir listing (parser fixed, d0b687c) and the camera-wide calibration/settings
 timed out — all collectable on a resumable re-run (see STATUS.md).
 
+## Extension & exploit surface (firmware analysis 2026-11-19)
+
+Grounded in the stock 1.0a208 binary. The biggest untapped capability is
+**on-camera Lua**, reachable with no flashing and no exploit.
+
+### On-camera Lua API — `rfi.*` (the real lever)
+The firmware registers a Lua table `rfi` (17 functions, bound to C as `___name`):
+`rfi.capture`, `rfi.lens`, `rfi.settings`, `rfi.file`, `rfi.dir`, `rfi.input`
+(buttons/touch), `rfi.layer` (screen draw), `rfi.monitor` (run any monitor
+command from Lua), `rfi.scripts`, `rfi.rtc`, `rfi.clock`, `rfi.sleep`, `rfi.bat`,
+`rfi.uart`, `rfi.main`, `rfi.inspect`, `rfi.argstr`. Lua 5.1.4, standard
+`LUA_PATH` (`/?.lua;/usr/local/share/lua/5.1/...;.../init.lua`).
+- **Persistent script DB:** "Config file loaded (%d active scripts)", a scripts
+  DB with create/remove, and Lua helpers `getBuiltinScripts()` /
+  `getUserScripts()` over `rfi.scripts(false|true)` -> builtin vs USER scripts.
+  The `!script` monitor command creates/removes stored scripts.
+- **UI:** `menu.lua` (run by `rfiluagui`) + `rfi.layer` + `rfi.input` + a UIView
+  system -> custom on-camera menus/screens are feasible.
+- So standalone on-camera programs (intervalometer, auto-bracket HDR/focus stack,
+  custom capture modes, button-triggered actions, custom UI) are the INTENDED
+  extension path — run via `rfilua2 <path>` / `rfilua3 <chunk>`, store in the
+  user script DB for persistence. No flashing, reboot-safe.
+
+### Custom firmware — lower risk than first thought
+- **No cryptographic signature check found.** The FWUPDATE code parses the JSON
+  (dataOffset/dataSize/fullBurn/version) only; the "signature" strings are FAT
+  filesystem boot-block checks, not firmware signing. So a modified image is
+  loadable in principle.
+- **Recover Area = dual-bank recovery.** Strings: "Recover Area Enabled/disabled",
+  "Start Burn from Recover Area", "Upgrade/Do not upgrade Recover Area", "Use old
+  Recover area configuration", "Recover Area Configuration: MainLoadAddr/
+  MainRomAddr". The updater can leave the Recover Area intact while burning the
+  main area -> a bad MAIN flash may recover from the Recover Area. Plus the
+  software `bricked` flag (`rfiunbrick`). This is a real safety net, but the exact
+  bootloader fallback trigger is not yet RE'd — verify before trusting it.
+- Verdict: custom firmware buys little BEYOND the Lua API for the features we'd
+  want (capture/lens/settings/UI/filesystem/monitor are all in Lua already), and
+  bandwidth (USB2/WiFi) caps streaming gains regardless. Pursue only for deep
+  changes (sensor readout modes, protocol-level transfer speed, on-camera
+  pipelines), and only after RE'ing the Recover Area + a stock re-flash test.
+
+### Low-hanging, no exploit needed
+- Faster tethered transfer: request bigger chunks per `Read` (not 64 KB) — far
+  fewer round-trips (see `protocol.read_chunk`). Easy, big win.
+- Direct Aptina control via I2C (`rfisenwr`/`rfisenrd`) for custom gain/exposure.
+  (Full-sensor readout is outside the microlens area, so no light-field gain.)
+
 ## Firmware analysis — stock v1.2.2 (1.0a208-u.bin)
 
 Downloaded from the Lytro Meltdown archive for **offline, data-only analysis**
