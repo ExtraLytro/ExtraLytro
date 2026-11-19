@@ -81,6 +81,34 @@ So: it does **not** add a UI button today. "In the wild" = camera + a small
 companion that fires the one launch command; the script then runs on-camera and
 can react to the buttons. Boot-autorun = firmware mod.
 
+## Updatable config & UI (what else we can change)
+
+- **Settings DB — fully readable & writable.** `rfisettings <substr>` prints the
+  settings DB; `rfigetsetting <type> <key>` / `rfisetsetting` / `rfiresetsetting`
+  read/write/reset any setting (also `rfi.settings.setint/setbool/setdouble` from
+  Lua). So camera behaviour (defaults, timeouts, quality, Wi-Fi) is tunable.
+- **`rfiidle 0` = disable the idle / auto-power-off timeout** (firmware:
+  "Can be used to disable the idle timeout"). This is the fix for the Wi-Fi keeps
+  dropping problem — run it after unlock to hold the connection. `rfiidle 1`
+  restores auto-off.
+- **Custom UI is real, in Lua.** The firmware ships an example script using
+  `rfi.layer.new(a,r,g,b)` / `rfi.layer.fill(screen,a,r,g,b)` / `rfi.layer.size()`
+  to draw full-screen colour UI, `rfi.input.mask(btn.PLAY,btn.MENU,btn.POWER,
+  btn.SHUTTER)` + an event loop to handle all four buttons. Plus `rfi.inspect`
+  (overlay/crosshairs/drawer) for overlays. So a running script can draw a
+  complete custom UI / HUD (focus peaking, histogram, status, menus) — a "UI mod"
+  at runtime. Making it the DEFAULT boot UI needs the firmware boot-autorun hook.
+- **Custom firmware install path:** `I:/FIRMWARE.BIN` + `rfifwup` ("Upgrades from
+  a file") — drop a firmware image on the user volume and burn it. No signature
+  check + the Recover Area dual-bank fallback (see FINDINGS.md) make this the
+  path for boot-autorun / persistent UI / new modes, at real but reduced risk.
+- `rfi.capture.darkframe` exists -> on-camera dark-frame subtraction could cut the
+  sensor noise we fight in super-resolution.
+
+Launch model decision (2026-11-19): **a companion PHONE APP** on the camera's
+Wi-Fi fires scripts (`rfilua2 i:/lua/<name>.lua`); the script then runs on-camera
+and reads the buttons. (ExtraLytroStudio is the separate app repo.)
+
 ## What this enables (no flashing)
 - **Intervalometer / timelapse**: loop `rfi.sleep` + capture, standalone.
 - **Auto-bracketing (HDR / focus stack)**: loop `rfi.settings.set*` / `rfi.lens.focus`
