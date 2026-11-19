@@ -52,6 +52,35 @@ custom capture modes, on-screen UI) with no flashing and no exploit.
   — on-screen drawing / custom UI
 - **`rfi.uart`**: `read`, `write`, `flush`
 
+## How scripts are launched ("in the wild")
+
+Stock firmware has **no app-launcher button and no boot autorun** for Lua (checked
+the firmware: `init.lua` appears only in `LUA_PATH` for `require`, not as a startup
+hook; `rfiluagui` is a monitor command, not bound to a physical button;
+`a:/lua/` is empty and the `menu.lua` helpers are nil outside that menu). The
+`rfilua*` commands come in over the command channel (USB / Wi-Fi TCP 5678), so
+*something* has to send the launch command. Options, honestly:
+
+1. **Companion device on the camera's Wi-Fi (the practical field setup).** The
+   camera is its own AP (`lytro.camera.<nnn>`). A phone (the Studio app), a
+   Raspberry Pi Zero, or an ESP32 joins it and sends `rfilua2 i:/lua/<name>.lua`
+   — at power-on or on a timer. No PC, but one tiny always-on controller.
+2. **The launched script then runs standalone and reads the buttons.** Once
+   started, a script uses `rfi.input.wait`/`mask` + the `btn` table (SHUTTER,
+   MENU, PLAY, POWER) to respond to the physical controls — e.g. launch an
+   intervalometer that loops, or a handler that starts a bracket on a long MENU
+   press. So "the button" works, but only while a script is already running.
+3. **True no-companion standalone needs a firmware mod.** To have a script
+   auto-run at power-on (or bind `rfiluagui`/a script to a button combo) with
+   *nothing* on the network, you'd add a boot hook to the firmware. This is the
+   one capability Lua alone can't give — and the clearest reason to consider the
+   custom-firmware path (the Recover Area dual-bank scheme lowers the brick risk;
+   see FINDINGS.md).
+
+So: it does **not** add a UI button today. "In the wild" = camera + a small
+companion that fires the one launch command; the script then runs on-camera and
+can react to the buttons. Boot-autorun = firmware mod.
+
 ## What this enables (no flashing)
 - **Intervalometer / timelapse**: loop `rfi.sleep` + capture, standalone.
 - **Auto-bracketing (HDR / focus stack)**: loop `rfi.settings.set*` / `rfi.lens.focus`
