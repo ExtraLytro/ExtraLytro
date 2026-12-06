@@ -72,9 +72,23 @@ class RamLoader:
             text += self.cam.read_uart()
         raise RamLoadError(f"no answer to {cmd!r}; got {clean(text)[-200:]!r}")
 
+    @staticmethod
+    def fc_arg(v: int) -> str:
+        """Encode one fc argument so it arrives intact.
+
+        cmd_fc parses a "0x.." argument with sscanf("%li"): signed, so anything
+        >= 0x80000000 (every KSEG0 address!) saturates to 0x7FFFFFFF. Learned
+        the hard way on 2026-12-06 (SysFree got 0x7FFFFFFF -> "Allocator - pool
+        not found" halt). Plain decimal isn't a number at all (it's looked up as
+        a symbol name). "0b.." is summed bit by bit, unsigned, so it is exact.
+        The call target itself is parsed with %lX and is fine as hex.
+        """
+        v &= 0xFFFFFFFF
+        return f"0x{v:X}" if v < 0x80000000 else f"0b{v:b}"
+
     def fc(self, addr: int, *args: int) -> int:
         """Call a function; returns its v0 as an unsigned 32-bit value."""
-        argv = " ".join(f"0x{a & 0xFFFFFFFF:X}" for a in args)
+        argv = " ".join(self.fc_arg(a) for a in args)
         cmd = f"fc 0x{addr:X}" + (f" {argv}" if argv else "")
         m = self._until(cmd, _RET, _FC_ERR)
         return int(m.group(1)) & 0xFFFFFFFF

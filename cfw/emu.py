@@ -67,6 +67,7 @@ class Emu:
         self.log = []          # LogPrintf output
         self.calls = []        # (name, args)
         self.heap = 0x81000000
+        self.allocs = set()
         self.cache_ops = []
         if image is not None:
             for seg in image.segments:
@@ -96,6 +97,9 @@ class Emu:
             self.log.append(c_format(mu, fmt, args[1:]))
         elif name == "SysAlloc":
             ret, self.heap = self.heap, self.heap + ((args[1] + 31) & ~31)
+            self.allocs.add(ret)
+        elif name == "SysFree":
+            self.allocs.discard(args[1])
         elif name == "strlen":
             ret = len(_cstr(mu, args[0], 4096))
         elif name.startswith(("DCache", "ICache")):

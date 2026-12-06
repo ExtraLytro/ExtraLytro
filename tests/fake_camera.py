@@ -131,7 +131,20 @@ class FakeCamera(threading.Thread):
         if tok[0] == "fc":
             if len(tok) < 2:
                 return "No parameters were specified\n"
-            a, args = int(tok[1], 16), [num(t) for t in tok[2:]]
+            # target: sscanf %lX (unsigned hex). Args, as the real cmd_fc does:
+            #   0x.. -> sscanf %li: signed, saturates at 0x7FFFFFFF
+            #   0b.. -> bit sum, exact 32-bit
+            #   anything else -> looked up as a symbol name (none exist on this unit) -> 0
+            def fc_arg(t):
+                if t.lower().startswith("0x"):
+                    return min(int(t, 16), 0x7FFFFFFF)
+                if t.lower().startswith("0b"):
+                    return int(t[2:], 2) & 0xFFFFFFFF
+                return 0
+            a, args = int(tok[1], 16), [fc_arg(t) for t in tok[2:]]
+            if a == e.stock.get("SysFree") and args[1] not in e.allocs:
+                return ("!!!SYSTEM HALT!!!\n***Allocator - pool not found ***\n"
+                        "ENTERING DEBUG CONSOLE...\n")
             if a == e.stock.get("ICacheInvalidateRange"):
                 self.stale -= {w for w in self.stale if args[0] <= w < args[0] + args[1]}
             if a in self.stale:

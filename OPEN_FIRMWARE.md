@@ -176,8 +176,12 @@ Route B will also produce the function and register map that Route C would need.
    code execution and the toolchain. **Offline part done 2026-12-06** (see
    [cfw/README.md](cfw/README.md)): Zig/clang toolchain, stock stubs, `hello`
    module, `RamLoader` (SysAlloc'd block → wl → rl verify → cache sync → fc →
-   SysFree), a read-only preflight, and 11 tests on an emulator + fake camera.
-   Needs one ~10-minute camera session to confirm on hardware.
+   SysFree), a read-only preflight, and tests on an emulator + fake camera.
+   **Confirmed on the camera the same day:** our module ran from a heap block,
+   logged through the stock logger and returned the expected value; the block
+   was freed cleanly. Native code execution on stock firmware works, no flash
+   involved. (First attempt halted on SysFree because `fc` clamps `0x…`
+   arguments ≥ `0x80000000`; fixed, see cfw/README.md.)
 3. **RAM loader:** load a module from `I:/` with a stock file API, then run it.
    Develop the CFW entirely this way, since a reboot always recovers.
 4. ~~**Finish the backups**~~ **File-level backup done 2026-12-06.** The

@@ -169,6 +169,32 @@ def test_ramrun_hello_end_to_end():
     assert "block freed" in text
 
 
+def test_fc_arg_encoding():
+    enc = ramload.RamLoader.fc_arg
+    assert enc(0) == "0x0" and enc(0x7FFFFFFF) == "0x7FFFFFFF"
+    assert enc(0x80AA8EF0) == "0b" + bin(0x80AA8EF0)[2:]
+    assert int(enc(0xFFFFFFFF)[2:], 2) == 0xFFFFFFFF
+    assert enc(-1) == "0b" + "1" * 32
+
+
+def test_old_hex_encoding_would_halt_on_free():
+    """Regression for the 2026-12-06 camera halt: passing a KSEG0 pointer to fc
+    as 0x.. saturates to 0x7FFFFFFF, and SysFree halts with 'pool not found'."""
+    def go(loader, srv):
+        p = loader.alloc(64)
+        old = loader.fc_arg
+        loader.fc_arg = lambda v: f"0x{v & 0xFFFFFFFF:X}"      # the old, broken encoding
+        try:
+            loader.free(p)
+        except ramload.RamLoadError:
+            assert "pool not found" in loader.last_output, loader.last_output
+            return
+        finally:
+            loader.fc_arg = old
+        raise AssertionError("old encoding did not fail")
+    _with_camera(go)
+
+
 def test_loader_refuses_writes_outside_its_blocks():
     class NoCam:
         def shell(self, *a, **k):
