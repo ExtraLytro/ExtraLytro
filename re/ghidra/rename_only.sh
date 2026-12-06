@@ -9,5 +9,5 @@ B=$(cd re/build && pwd -W)
 for p in main:elf_0002940.elf boot:elf_0000940.elf; do
   "$GHIDRA/support/analyzeHeadless.bat" "$(cd re/project && pwd -W)" lytro_f01 \
     -process "${p#*:}" -noanalysis -scriptPath "$(cd re/ghidra && pwd -W)" \
-    -postScript LabelCommands.java "$B/labels.tsv" -postScript NameLuaBindings.java -postScript NameFromStrings.java "$B/functions_${p%%:*}.tsv" -log "$B/ghidra_rename.log"
+    -postScript LabelCommands.java "$B/labels.tsv" -postScript NameLuaBindings.java -postScript NameFromCalls.java "$B/candidates.tsv" "$B/callreport_${p%%:*}.tsv" -postScript NameFromStrings.java "$B/functions_${p%%:*}.tsv" -log "$B/ghidra_rename.log"
 done

@@ -1,0 +1,59 @@
+# Lua 5.1.4 (MIT) internal functions identified by an error message only they use.
+# <match>\t<function>\t<source file>
+# match: =exact string, ^prefix. LUA_QL(x) expands to 'x' in 5.1.
+# Applied by re/candidates.py as "self" candidates: the single function that
+# references the string gets the name (NameFromCalls.java).
+=C stack overflow	luaD_call	ldo.c
+=stack overflow	luaD_growCI	ldo.c
+=cannot resume non-suspended coroutine	lua_resume	ldo.c
+=attempt to yield across metamethod/C-call boundary	lua_yield	ldo.c
+=error in error handling	luaD_seterrorobj	ldo.c
+=attempt to compare two %s values	luaG_ordererror	ldebug.c
+=attempt to %s %s '%s' (a %s value)	luaG_typeerror	ldebug.c
+=perform arithmetic on	luaG_aritherror	ldebug.c
+=concatenate	luaG_concaterror	ldebug.c
+=memory allocation error: block too big	luaM_toobig	lmem.c
+=table index is nil	luaH_set	ltable.c
+=invalid key to 'next'	findindex	ltable.c
+=table overflow	setnodevector	ltable.c
+=loop in gettable	luaV_gettable	lvm.c
+=loop in settable	luaV_settable	lvm.c
+=string length overflow	luaV_concat	lvm.c
+='for' initial value must be a number	luaV_execute	lvm.c
+=chunk has too many lines	inclinenumber	llex.c
+=malformed number	read_numeral	llex.c
+=unfinished long string	read_long_string	llex.c
+=unfinished string	read_string	llex.c
+=invalid long string delimiter	llex	llex.c
+=%s near '%s'	luaX_lexerror	llex.c
+=chunk has too many syntax levels	enterlevel	lparser.c
+=unexpected symbol	prefixexp	lparser.c
+=function arguments expected	funcargs	lparser.c
+=no loop to break	breakstat	lparser.c
+=cannot use '...' outside a vararg function	simpleexp	lparser.c
+='=' or 'in' expected	forstat	lparser.c
+='%s' expected (to close '%s' at line %d)	check_match	lparser.c
+='%s' expected	error_expected	lparser.c
+=too many %s (limit=%d) in %s	errorlimit	lparser.c
+=function or expression too complex	luaK_checkstack	lcode.c
+=constant table overflow	addk	lcode.c
+=%s: %s in precompiled chunk	error	lundump.c
+=%s expected, got %s	luaL_typerror	lauxlib.c
+=bad argument #%d to '%s' (%s)	luaL_argerror	lauxlib.c
+=invalid option '%s'	luaL_checkoption	lauxlib.c
+=stack overflow (%s)	luaL_checkstack	lauxlib.c
+=value expected	luaL_checkany	lauxlib.c
+=name conflict for module '%s'	luaI_openlib	lauxlib.c
+=cannot %s %s: %s	errfile	lauxlib.c
+^PANIC: unprotected error in call to Lua API	panic	lauxlib.c
+=loop or previous error loading module '%s'	ll_require	loadlib.c
+^error loading module '%s' from file '%s'	loaderror	loadlib.c
+=attempt to use a closed file	tofile	liolib.c
+=file is already closed	io_readline	liolib.c
+=cannot close standard file	io_noclose	liolib.c
+=malformed pattern (ends with '%')	classend	lstrlib.c
+=too many captures	start_capture	lstrlib.c
+=invalid pattern capture	capture_to_close	lstrlib.c
+=invalid format (repeated flags)	scanformat	lstrlib.c
+=invalid replacement value (a %s)	add_value	lstrlib.c
+=cannot resume dead coroutine	auxresume	lbaselib.c

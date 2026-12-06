@@ -1,0 +1,69 @@
+803f7548	acos	func	named by luainfer: Lua 5.1.4 call order in math_acos
+803f7390	asin	func	named by luainfer: Lua 5.1.4 call order in math_asin
+803f7678	atan	func	named by luainfer: Lua 5.1.4 call order in math_atan
+803f9dc8	atan2	func	named by luainfer: Lua 5.1.4 call order in math_atan2
+803f9b88	ceil	func	named by luainfer: Lua 5.1.4 call order in math_ceil
+803fac90	cos	func	named by luainfer: Lua 5.1.4 call order in math_cos
+803f70b4	cosh	func	named by luainfer: Lua 5.1.4 call order in math_cosh
+803f7688	exp	func	named by luainfer: Lua 5.1.4 call order in math_exp
+803f9a50	floor	func	named by luainfer: Lua 5.1.4 call order in math_floor
+803f8250	fmod	func	named by luainfer: Lua 5.1.4 call order in math_fmod
+8035f084	frexp	func	named by luainfer: Lua 5.1.4 call order in math_frexp
+8035f0a0	ldexp	func	named by luainfer: Lua 5.1.4 call order in math_ldexp
+803f8438	log	func	named by luainfer: Lua 5.1.4 call order in math_log
+803f8780	log10	func	named by luainfer: Lua 5.1.4 call order in math_log10
+8065b0e0	luaL_addlstring	func	named by luainfer: Lua 5.1.4 call order in str_rep
+8065b178	luaL_addstring	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+8065b390	luaL_buffinit	func	named by luainfer: Lua 5.1.4 call order in str_rep
+8065a854	luaL_checkany	func	named by luainfer: Lua 5.1.4 call order in db_getmetatable, luaB_getmetatable, luaB_rawequal, luaB_rawget, luaB_rawset, luaB_type
+8065ab30	luaL_checkinteger	func	named by luainfer: Lua 5.1.4 call order in math_ldexp, str_rep
+8065a8ac	luaL_checklstring	func	named by luainfer: Lua 5.1.4 call order in str_len, str_rep
+8065aa7c	luaL_checknumber	func	named by luainfer: Lua 5.1.4 call order in math_abs, math_acos, math_asin, math_atan, math_atan2, math_ceil, math_cos, math_cosh, math_exp, math_floor, math_fmod, math_frexp, math_ldexp, math_log, math_log10, math_modf, math_pow, math_sin, math_sinh, math_sqrt, math_tan, math_tanh
+8065a7f4	luaL_checktype	func	named by luainfer: Lua 5.1.4 call order in luaB_next, luaB_rawget, luaB_rawset, tab_getn
+8065ac14	luaL_getmetafield	func	named by luainfer: Lua 5.1.4 call order in luaB_getmetatable
+8065abb4	luaL_optinteger	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+8065b1b0	luaL_pushresult	func	named by luainfer: Lua 5.1.4 call order in str_rep
+806591c0	lua_createtable	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+80659bb8	lua_error	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+80659a1c	lua_gc	func	named by luainfer: Lua 5.1.4 call order in luaB_gcinfo
+806592cc	lua_getfenv	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+80659090	lua_getfield	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+80659234	lua_getmetatable	func	named by luainfer: Lua 5.1.4 call order in db_getmetatable, luaB_getmetatable
+80659058	lua_gettable	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+806584e8	lua_insert	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+80659bd8	lua_next	func	named by luainfer: Lua 5.1.4 call order in luaB_next
+80658a8c	lua_objlen	func	named by luainfer: Lua 5.1.4 call order in tab_getn
+80658fe4	lua_pushboolean	func	named by luainfer: Lua 5.1.4 call order in luaB_rawequal
+80658edc	lua_pushcclosure	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+80658e80	lua_pushfstring	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+80658d14	lua_pushinteger	func	named by luainfer: Lua 5.1.4 call order in luaB_gcinfo, math_frexp, str_len, tab_getn
+80659008	lua_pushlightuserdata	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+80658d64	lua_pushlstring	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+80658cdc	lua_pushnil	func	named by luainfer: Lua 5.1.4 call order in db_getmetatable, luaB_getmetatable, luaB_next
+80658cf0	lua_pushnumber	func	named by luainfer: Lua 5.1.4 call order in math_abs, math_acos, math_asin, math_atan, math_atan2, math_ceil, math_cos, math_cosh, math_exp, math_floor, math_fmod, math_frexp, math_ldexp, math_log, math_log10, math_modf, math_pow, math_sin, math_sinh, math_sqrt, math_tan, math_tanh
+80658dd8	lua_pushstring	func	named by luainfer: Lua 5.1.4 call order in luaB_type
+80659028	lua_pushthread	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+80658698	lua_pushvalue	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+80658e34	lua_pushvfstring	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+806587e8	lua_rawequal	func	named by luainfer: Lua 5.1.4 call order in luaB_rawequal
+80659110	lua_rawget	func	named by luainfer: Lua 5.1.4 call order in luaB_rawget
+80659160	lua_rawgeti	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+80659458	lua_rawset	func	named by luainfer: Lua 5.1.4 call order in luaB_rawset
+80658480	lua_remove	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+80658560	lua_replace	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+806593d4	lua_setfield	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+8065938c	lua_settable	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+80658430	lua_settop	func	named by luainfer: Lua 5.1.4 call order in luaB_next, luaB_rawget, luaB_rawset
+80658b54	lua_tocfunction	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+80658c28	lua_topointer	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+80658bf0	lua_tothread	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+80658b9c	lua_touserdata	func	named by luainfer: Lua 5.1.4 call order in source-order gap fill
+806586e0	lua_type	func	named by luainfer: Lua 5.1.4 call order in luaB_type
+80658710	lua_typename	func	named by luainfer: Lua 5.1.4 call order in luaB_type
+803f5510	modf	func	named by luainfer: Lua 5.1.4 call order in math_modf
+803f91e0	pow	func	named by luainfer: Lua 5.1.4 call order in math_pow
+803fa7d8	sin	func	named by luainfer: Lua 5.1.4 call order in math_sin
+803f95b0	sinh	func	named by luainfer: Lua 5.1.4 call order in math_sinh
+803fbc48	sqrt	func	named by luainfer: Lua 5.1.4 call order in math_sqrt
+803fb1b8	tan	func	named by luainfer: Lua 5.1.4 call order in math_tan
+803f9800	tanh	func	named by luainfer: Lua 5.1.4 call order in math_tanh

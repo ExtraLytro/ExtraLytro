@@ -34,3 +34,16 @@ for table, rec, name, handler, args, helps in rows:
         out.write(f"{handler[2:]}\t{safe}\tfunc\t{comment}\n")
     n += 1
 print(n, "commands labelled", file=sys.stderr)
+
+# hand-curated names and the Lua C API inferred by re/luainfer.py (same 4-column
+# format), applied last
+for fname in ("curated_labels.tsv", "lua_api_labels.tsv"):
+    p = os.path.join(here, fname)
+    if not os.path.exists(p):
+        continue
+    k = 0
+    for line in open(p, encoding="utf-8"):
+        if line.strip() and not line.startswith("#"):
+            out.write(line if line.endswith("\n") else line + "\n")
+            k += 1
+    print(k, "labels from", fname, file=sys.stderr)

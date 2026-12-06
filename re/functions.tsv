@@ -1,7 +1,7 @@
 address	program	name	name_source	size	src_file
 8000026c	main	FUN_8000026c	default	48	
 800002a4	main	FUN_800002a4	default	92	
-80000608	main	entry	imported	80	
+80000608	main	entry	other	80	
 80000a00	main	FUN_80000a00	default	52	../src/override/HceUfi.c
 80000a3c	main	FUN_80000a3c	default	168	
 80000ae4	main	FUN_80000ae4	default	216	../src/system/coach/RfiCoach.c
@@ -75,7 +75,7 @@ address	program	name	name_source	size	src_file
 800039c8	main	FUN_800039c8	default	8	
 800039d0	main	FUN_800039d0	default	8	
 800039d8	main	FUN_800039d8	default	8	
-800039e0	main	RfiViewEnqueueFreeMainImage	log_prefix	212	../src/system/coach/RfiCoachCallback.c
+800039e0	main	FUN_800039e0	default	212	../src/system/coach/RfiCoachCallback.c
 80003ab4	main	FUN_80003ab4	default	132	../src/system/coach/RfiCoachCallback.c
 80003b38	main	FUN_80003b38	default	260	../src/system/coach/RfiCoachCallback.c
 80003c3c	main	FUN_80003c3c	default	1028	
@@ -201,7 +201,7 @@ address	program	name	name_source	size	src_file
 8000cf88	main	FUN_8000cf88	default	196	../src/control/comm/RfiComm.c
 8000d04c	main	FUN_8000d04c	default	20	
 8000d060	main	FUN_8000d060	default	64	
-8000d0a0	main	RfiCommDriveImageReadBlocks	log_prefix	248	
+8000d0a0	main	FUN_8000d0a0	default	248	
 8000d198	main	FUN_8000d198	default	32	
 8000d1b8	main	FUN_8000d1b8	default	20	
 80021870	main	FUN_80021870	default	32	
@@ -246,8 +246,8 @@ address	program	name	name_source	size	src_file
 800245dc	main	FUN_800245dc	default	156	../src/control/iq/RfiIq.c
 80024678	main	FUN_80024678	default	2224	../src/control/iq/RfiIq.c
 80025f5c	main	thunk_FUN_80023198	default	8	
-80026170	main	cb_RfiPipelinePreRaw	imported	4	
-800261bc	main	cb_RfiPipelineMetadata	imported	332	../src/control/modes/playback/RfiUiPbModeGrid.c
+80026170	main	cb_RfiPipelinePreRaw	callback_table	4	
+800261bc	main	cb_RfiPipelineMetadata	callback_table	332	../src/control/modes/playback/RfiUiPbModeGrid.c
 800261f8	main	FUN_800261f8	default	1196	../src/control/modes/capture/RfiCapture.c
 800266a4	main	FUN_800266a4	default	88	../src/control/modes/capture/RfiCapture.c
 800266fc	main	FUN_800266fc	default	372	
@@ -624,7 +624,7 @@ address	program	name	name_source	size	src_file
 80062c1c	main	FUN_80062c1c	default	260	../src/control/modes/view/RfiUiViewModeCaptureAnimatedFast.c
 80064310	main	FUN_80064310	default	672	../src/control/modes/view/RfiUiViewModeCaptureAnimatedFast.c
 800645b0	main	FUN_800645b0	default	668	../src/control/modes/view/RfiUiViewModeCaptureAnimatedFast.c
-8006506c	main	FUN_8006506c	default	80	../src/control/modes/view/RfiUiViewModeMain.c
+8006506c	main	_RfiUiViewModeMainExit	calls	80	../src/control/modes/view/RfiUiViewModeMain.c
 800650bc	main	FUN_800650bc	default	296	../src/control/modes/view/RfiUiViewModeMain.c
 800651e4	main	FUN_800651e4	default	64	
 80065224	main	FUN_80065224	default	1804	../src/control/modes/view/RfiUiViewModeMain.c
@@ -633,9 +633,9 @@ address	program	name	name_source	size	src_file
 80065b44	main	FUN_80065b44	default	340	../src/control/modes/view/RfiUiViewModeMain.c
 80065c98	main	FUN_80065c98	default	224	../src/control/modes/view/RfiUiViewModeMain.c
 80065f48	main	FUN_80065f48	default	136	
-800667cc	main	FUN_800667cc	default	1892	../src/control/modes/view/RfiUiViewModeMain.c
+800667cc	main	_RfiUiViewModeMainButtonCB	calls	1892	../src/control/modes/view/RfiUiViewModeMain.c
 8006783c	main	FUN_8006783c	default	100	../src/control/modes/view/RfiUiViewModeMain.c
-800678a0	main	RfiUiViewModeEnterMain	log_prefix	604	../src/control/modes/view/RfiUiViewModeMain.c
+800678a0	main	RfiUiViewModeEnterMain	calls	604	../src/control/modes/view/RfiUiViewModeMain.c
 80067afc	main	thunk_FUN_80065930	default	8	
 80067b04	main	FUN_80067b04	default	104	
 80067b6c	main	FUN_80067b6c	default	104	
@@ -650,11 +650,11 @@ address	program	name	name_source	size	src_file
 800689d0	main	FUN_800689d0	default	36	
 800689f4	main	FUN_800689f4	default	104	
 80068a5c	main	FUN_80068a5c	default	20	
-80068b3c	main	FUN_80068b3c	default	76	
+80068b3c	main	RfiViewEnqueueFreeMainImage	calls	76	
 80068b88	main	FUN_80068b88	default	84	
 80068bdc	main	FUN_80068bdc	default	76	
 80068c28	main	FUN_80068c28	default	84	
-80068c7c	main	FUN_80068c7c	default	132	
+80068c7c	main	RfiViewFlushMainImageQueue	calls	132	
 80068d00	main	FUN_80068d00	default	224	../src/control/modes/view/RfiView.c
 80068de0	main	FUN_80068de0	default	76	
 80068e2c	main	FUN_80068e2c	default	84	
@@ -718,7 +718,7 @@ address	program	name	name_source	size	src_file
 8006c658	main	FUN_8006c658	default	124	
 8006c6d4	main	FUN_8006c6d4	default	52	
 8006c708	main	FUN_8006c708	default	104	../src/control/RfiMain.c
-8006c770	main	RfiMain	log_prefix	904	../src/control/RfiMain.c
+8006c770	main	FUN_8006c770	default	904	../src/control/RfiMain.c
 8006cb7c	main	FUN_8006cb7c	default	156	../src/control/RfiMain.c
 8006cc18	main	FUN_8006cc18	default	120	
 8006cd44	main	FUN_8006cd44	default	360	
@@ -2021,7 +2021,7 @@ address	program	name	name_source	size	src_file
 8012807c	main	FUN_8012807c	default	8	
 80128084	main	FUN_80128084	default	8	
 8012808c	main	FUN_8012808c	default	8	
-80128094	main	FUN_80128094	default	8	
+80128094	main	FcuOperation	calls	8	
 8012809c	main	FUN_8012809c	default	8	
 801280a4	main	FUN_801280a4	default	8	
 801280ac	main	FUN_801280ac	default	8	
@@ -2105,148 +2105,148 @@ address	program	name	name_source	size	src_file
 80130690	main	FUN_80130690	default	8	
 80130e9c	main	FUN_80130e9c	default	112	../src/system/debug/mcu/RfiMcu.c
 80130f0c	main	FUN_80130f0c	default	88	
-80130f64	main	cmd_rfimcutest	imported	320	../src/system/debug/mcu/RfiMcu.c
-801310a4	main	cmd_rfimcudump	imported	648	../src/system/debug/mcu/RfiMcu.c
-8013132c	main	cmd_rfimcuflash	imported	1192	../src/system/debug/mcu/RfiMcu.c
+80130f64	main	cmd_rfimcutest	command	320	../src/system/debug/mcu/RfiMcu.c
+801310a4	main	cmd_rfimcudump	command	648	../src/system/debug/mcu/RfiMcu.c
+8013132c	main	cmd_rfimcuflash	command	1192	../src/system/debug/mcu/RfiMcu.c
 801317d4	main	FUN_801317d4	default	792	../src/system/debug/mcu/RfiMcu.c
-80131dd8	main	cmd_rfimcusetserno	imported	1092	../src/system/debug/mcu/RfiMcu.c
+80131dd8	main	cmd_rfimcusetserno	command	1092	../src/system/debug/mcu/RfiMcu.c
 8013221c	main	FUN_8013221c	default	624	../src/system/debug/mcu/RfiMcu.c
 8013248c	main	FUN_8013248c	default	300	../src/system/debug/mcu/RfiMcu.c
 801325b8	main	FUN_801325b8	default	204	../src/system/debug/mcu/RfiMcu.c
-80132684	main	cmd_rfidumpsernos	imported	644	../src/system/debug/mcu/RfiMcu.c
-80132908	main	cmd_rfimcutestpin	imported	140	../src/system/debug/mcu/RfiMcu.c
-80132994	main	cmd_rfimcutestalive	imported	248	../src/system/debug/mcu/RfiMcu.c
-80133054	main	cmd_rfitimers	imported	20	
-80133068	main	cmd_rfilenslambda	imported	8	
-80133070	main	cmd_rfimain	imported	8	
-80133078	main	cmd_rfipngtest	imported	8	
-80138660	main	cmd_rfipcbver	imported	144	
-801386f0	main	cmd_rfiprotect	imported	76	
-8013873c	main	cmd_rfiunbrick	imported	16	
-8013874c	main	cmd_rfidebugcolor	imported	100	../src/system/debug/RfiConsole.c
-801387b0	main	cmd_rfisil	imported	100	../src/system/debug/RfiConsole.c
-80138814	main	cmd_rfidumpae	imported	1440	../src/system/debug/RfiConsole.c
-80138db4	main	cmd_rfiviewmenutest	imported	64	../src/system/debug/RfiConsole.c
-80138df4	main	cmd_rfiprint	imported	176	../src/system/debug/RfiConsole.c
-80138ea4	main	cmd_rfiinject	imported	1432	../src/system/debug/RfiConsole.c
-8013943c	main	cmd_rfiinspectuihist	imported	264	../src/system/debug/RfiConsole.c
-80139544	main	cmd_rfigil	imported	428	../src/system/debug/RfiConsole.c
-801396f0	main	cmd_rfitaptoae	imported	12	
-801396fc	main	cmd_rfidummy	imported	16	
-8013970c	main	cmd_rfidemodseq	imported	56	../src/system/debug/RfiConsole.c
-80139744	main	cmd_rficheckcam	imported	2216	../src/system/debug/RfiConsole.c
-80139fec	main	cmd_rfirenesas	imported	52	
-8013a020	main	cmd_rficleanup	imported	256	../src/system/debug/RfiConsole.c
-8013a120	main	cmd_rfipopup	imported	296	../src/system/debug/RfiConsole.c
-8013a248	main	cmd_rfilam	imported	224	../src/system/debug/RfiConsole.c
-8013a328	main	cmd_rfiipu	imported	2228	../src/system/debug/RfiConsole.c
-8013abdc	main	cmd_rfiimix	imported	3400	../src/system/debug/RfiConsole.c
-8013b924	main	cmd_rfiipsmax	imported	448	../src/system/debug/RfiConsole.c
-8013bae4	main	cmd_rfitestspill	imported	296	
-8013bc0c	main	cmd_rficat	imported	404	../src/system/debug/RfiConsole.c
-8013bda0	main	cmd_rfireboottolowbat	imported	180	../src/system/debug/RfiConsole.c
-8013be54	main	cmd_rfireboot	imported	604	../src/system/debug/RfiConsole.c
-8013c0b0	main	cmd_rfidarkframe	imported	92	
-8013c10c	main	cmd_rfiset16to1agg	imported	176	../src/system/debug/RfiConsole.c
-8013c1bc	main	cmd_rfisetaeparam	imported	64	
-8013c1fc	main	cmd_rfigettimestamp	imported	40	
-8013c224	main	cmd_rfisettimestamp	imported	48	
-8013c254	main	cmd_rficop	imported	124	../src/system/debug/RfiConsole.c
-8013c2d8	main	cmd_rficsi2ctgl	imported	412	../src/system/debug/RfiConsole.c
-8013c474	main	cmd_rfisettings	imported	124	../src/system/debug/RfiConsole.c
-8013c4f0	main	cmd_rfitestuart	imported	140	../src/system/debug/RfiConsole.c
-8013c57c	main	cmd_rfiipuclobber	imported	140	../src/system/debug/RfiConsole.c
-8013c76c	main	cmd_rfidemosaicinfo	imported	440	../src/system/debug/RfiConsole.c
-8013c924	main	cmd_rfidemosaic	imported	424	../src/system/debug/RfiConsole.c
-8013cacc	main	cmd_rfilensconv	imported	1212	../src/system/debug/RfiConsole.c
-8013cf88	main	cmd_rfisenid	imported	100	../src/system/debug/RfiConsole.c
-8013cfec	main	cmd_rfiusb	imported	360	../src/system/debug/RfiConsole.c
-8013d154	main	cmd_rfievcomp	imported	84	
-8013d1a8	main	cmd_rfiopenfiles	imported	84	../src/system/debug/RfiConsole.c
-8013d1fc	main	cmd_rfideldcf	imported	100	../src/system/debug/RfiConsole.c
-8013d260	main	cmd_rfiadc	imported	84	
-8013d2b4	main	cmd_rfiidle	imported	132	
-8013d338	main	cmd_rfimsct	imported	140	
-8013d3c4	main	cmd_rfifwup	imported	120	../src/system/debug/RfiConsole.c
-8013d43c	main	cmd_rfilogstart	imported	144	
-8013d4cc	main	cmd_rfiaesweep	imported	252	../src/system/debug/RfiConsole.c
-8013d5c8	main	cmd_rfilogstop	imported	224	
-8013d6a8	main	cmd_rfipwm	imported	260	../src/system/debug/RfiConsole.c
-8013d7ac	main	cmd_rfiers	imported	248	../src/system/debug/RfiConsole.c
-8013d8a4	main	cmd_rfijpegtest	imported	388	../src/system/debug/RfiConsole.c
-8013da28	main	cmd_rfimotortest	imported	848	../src/system/debug/RfiConsole.c
-8013dd78	main	cmd_rfiaccel	imported	428	
-8013df24	main	cmd_rficomraw	imported	112	
-8013df94	main	cmd_rfibipos	imported	72	
-8013dfdc	main	cmd_rfind	imported	100	
-8013e040	main	cmd_rfiexp	imported	100	
-8013e0a4	main	cmd_rfigain	imported	88	
-8013e0fc	main	cmd_rfiemergencypower	imported	296	
-8013e224	main	cmd_rficharger	imported	816	
-8013e554	main	cmd_rfibatwritedfi	imported	460	../src/system/debug/RfiConsole.c
-8013e720	main	cmd_rfibatwf	imported	700	
-8013e9dc	main	cmd_rfibatrf	imported	380	
-8013eb58	main	cmd_rfimode90loop	imported	176	../src/system/debug/RfiConsole.c
+80132684	main	cmd_rfidumpsernos	command	644	../src/system/debug/mcu/RfiMcu.c
+80132908	main	cmd_rfimcutestpin	command	140	../src/system/debug/mcu/RfiMcu.c
+80132994	main	cmd_rfimcutestalive	command	248	../src/system/debug/mcu/RfiMcu.c
+80133054	main	cmd_rfitimers	command	20	
+80133068	main	cmd_rfilenslambda	command	8	
+80133070	main	cmd_rfimain	command	8	
+80133078	main	cmd_rfipngtest	command	8	
+80138660	main	cmd_rfipcbver	command	144	
+801386f0	main	cmd_rfiprotect	command	76	
+8013873c	main	cmd_rfiunbrick	command	16	
+8013874c	main	cmd_rfidebugcolor	command	100	../src/system/debug/RfiConsole.c
+801387b0	main	cmd_rfisil	command	100	../src/system/debug/RfiConsole.c
+80138814	main	cmd_rfidumpae	command	1440	../src/system/debug/RfiConsole.c
+80138db4	main	cmd_rfiviewmenutest	command	64	../src/system/debug/RfiConsole.c
+80138df4	main	cmd_rfiprint	command	176	../src/system/debug/RfiConsole.c
+80138ea4	main	cmd_rfiinject	command	1432	../src/system/debug/RfiConsole.c
+8013943c	main	cmd_rfiinspectuihist	command	264	../src/system/debug/RfiConsole.c
+80139544	main	cmd_rfigil	command	428	../src/system/debug/RfiConsole.c
+801396f0	main	cmd_rfitaptoae	command	12	
+801396fc	main	cmd_rfidummy	command	16	
+8013970c	main	cmd_rfidemodseq	command	56	../src/system/debug/RfiConsole.c
+80139744	main	cmd_rficheckcam	command	2216	../src/system/debug/RfiConsole.c
+80139fec	main	cmd_rfirenesas	command	52	
+8013a020	main	cmd_rficleanup	command	256	../src/system/debug/RfiConsole.c
+8013a120	main	cmd_rfipopup	command	296	../src/system/debug/RfiConsole.c
+8013a248	main	cmd_rfilam	command	224	../src/system/debug/RfiConsole.c
+8013a328	main	cmd_rfiipu	command	2228	../src/system/debug/RfiConsole.c
+8013abdc	main	cmd_rfiimix	command	3400	../src/system/debug/RfiConsole.c
+8013b924	main	cmd_rfiipsmax	command	448	../src/system/debug/RfiConsole.c
+8013bae4	main	cmd_rfitestspill	command	296	
+8013bc0c	main	cmd_rficat	command	404	../src/system/debug/RfiConsole.c
+8013bda0	main	cmd_rfireboottolowbat	command	180	../src/system/debug/RfiConsole.c
+8013be54	main	cmd_rfireboot	command	604	../src/system/debug/RfiConsole.c
+8013c0b0	main	cmd_rfidarkframe	command	92	
+8013c10c	main	cmd_rfiset16to1agg	command	176	../src/system/debug/RfiConsole.c
+8013c1bc	main	cmd_rfisetaeparam	command	64	
+8013c1fc	main	cmd_rfigettimestamp	command	40	
+8013c224	main	cmd_rfisettimestamp	command	48	
+8013c254	main	cmd_rficop	command	124	../src/system/debug/RfiConsole.c
+8013c2d8	main	cmd_rficsi2ctgl	command	412	../src/system/debug/RfiConsole.c
+8013c474	main	cmd_rfisettings	command	124	../src/system/debug/RfiConsole.c
+8013c4f0	main	cmd_rfitestuart	command	140	../src/system/debug/RfiConsole.c
+8013c57c	main	cmd_rfiipuclobber	command	140	../src/system/debug/RfiConsole.c
+8013c76c	main	cmd_rfidemosaicinfo	command	440	../src/system/debug/RfiConsole.c
+8013c924	main	cmd_rfidemosaic	command	424	../src/system/debug/RfiConsole.c
+8013cacc	main	cmd_rfilensconv	command	1212	../src/system/debug/RfiConsole.c
+8013cf88	main	cmd_rfisenid	command	100	../src/system/debug/RfiConsole.c
+8013cfec	main	cmd_rfiusb	command	360	../src/system/debug/RfiConsole.c
+8013d154	main	cmd_rfievcomp	command	84	
+8013d1a8	main	cmd_rfiopenfiles	command	84	../src/system/debug/RfiConsole.c
+8013d1fc	main	cmd_rfideldcf	command	100	../src/system/debug/RfiConsole.c
+8013d260	main	cmd_rfiadc	command	84	
+8013d2b4	main	cmd_rfiidle	command	132	
+8013d338	main	cmd_rfimsct	command	140	
+8013d3c4	main	cmd_rfifwup	command	120	../src/system/debug/RfiConsole.c
+8013d43c	main	cmd_rfilogstart	command	144	
+8013d4cc	main	cmd_rfiaesweep	command	252	../src/system/debug/RfiConsole.c
+8013d5c8	main	cmd_rfilogstop	command	224	
+8013d6a8	main	cmd_rfipwm	command	260	../src/system/debug/RfiConsole.c
+8013d7ac	main	cmd_rfiers	command	248	../src/system/debug/RfiConsole.c
+8013d8a4	main	cmd_rfijpegtest	command	388	../src/system/debug/RfiConsole.c
+8013da28	main	cmd_rfimotortest	command	848	../src/system/debug/RfiConsole.c
+8013dd78	main	cmd_rfiaccel	command	428	
+8013df24	main	cmd_rficomraw	command	112	
+8013df94	main	cmd_rfibipos	command	72	
+8013dfdc	main	cmd_rfind	command	100	
+8013e040	main	cmd_rfiexp	command	100	
+8013e0a4	main	cmd_rfigain	command	88	
+8013e0fc	main	cmd_rfiemergencypower	command	296	
+8013e224	main	cmd_rficharger	command	816	
+8013e554	main	cmd_rfibatwritedfi	command	460	../src/system/debug/RfiConsole.c
+8013e720	main	cmd_rfibatwf	command	700	
+8013e9dc	main	cmd_rfibatrf	command	380	
+8013eb58	main	cmd_rfimode90loop	command	176	../src/system/debug/RfiConsole.c
 8013ec08	main	FUN_8013ec08	default	80	
-8013ec58	main	cmd_rfical	imported	220	../src/system/debug/RfiConsole.c
-8013ed34	main	cmd_rfimediatest	imported	3920	../src/system/debug/RfiConsole.c
-8013fc84	main	cmd_rfishuttest	imported	72	
-8013fccc	main	cmd_rfisentest	imported	104	
-8013fd34	main	cmd_rfilcdcmd	imported	128	
-8013fdb4	main	cmd_rfimd5test	imported	336	../src/system/debug/RfiConsole.c
-8013ff04	main	cmd_rfiluagui	imported	316	../src/system/debug/RfiConsole.c
-80140040	main	cmd_rfilua3	imported	116	../src/system/debug/RfiConsole.c
-801400b4	main	cmd_rfilua2	imported	148	../src/system/debug/RfiConsole.c
-80140148	main	cmd_rfilua	imported	288	../src/system/debug/RfiConsole.c
-80140268	main	cmd_rfilayershow	imported	112	
-801402d8	main	cmd_rfiosdtest	imported	2372	../src/system/debug/RfiConsole.c
+8013ec58	main	cmd_rfical	command	220	../src/system/debug/RfiConsole.c
+8013ed34	main	cmd_rfimediatest	command	3920	../src/system/debug/RfiConsole.c
+8013fc84	main	cmd_rfishuttest	command	72	
+8013fccc	main	cmd_rfisentest	command	104	
+8013fd34	main	cmd_rfilcdcmd	command	128	
+8013fdb4	main	cmd_rfimd5test	command	336	../src/system/debug/RfiConsole.c
+8013ff04	main	cmd_rfiluagui	command	316	../src/system/debug/RfiConsole.c
+80140040	main	cmd_rfilua3	command	116	../src/system/debug/RfiConsole.c
+801400b4	main	cmd_rfilua2	command	148	../src/system/debug/RfiConsole.c
+80140148	main	cmd_rfilua	command	288	../src/system/debug/RfiConsole.c
+80140268	main	cmd_rfilayershow	command	112	
+801402d8	main	cmd_rfiosdtest	command	2372	../src/system/debug/RfiConsole.c
 80140c34	main	thunk_FUN_80024678	default	8	
-80140c3c	main	cmd_rfiiterd	imported	260	../src/system/debug/RfiConsole.c
-80140d40	main	cmd_rfiitewr	imported	280	../src/system/debug/RfiConsole.c
-80140e58	main	cmd_rfisenrd	imported	32	
-80140e78	main	cmd_rfisenwr	imported	240	../src/system/debug/RfiConsole.c
-80140f68	main	cmd_rfisenscan	imported	1312	
-80141488	main	cmd_rfisfc	imported	180	../src/system/debug/RfiConsole.c
-8014153c	main	cmd_rfisendump	imported	32	
-8014155c	main	cmd_rfi7260	imported	172	
-80141608	main	cmd_rfigsiu	imported	12	
-80141614	main	cmd_rfiprofile	imported	1880	../src/system/debug/RfiConsole.c
-80141d6c	main	cmd_rfiver	imported	272	../src/system/debug/RfiConsole.c
-80141e7c	main	cmd_rfitrace	imported	84	../src/system/debug/RfiConsole.c
-80141ed0	main	cmd_rfijpegquality	imported	180	../src/system/debug/RfiConsole.c
+80140c3c	main	cmd_rfiiterd	command	260	../src/system/debug/RfiConsole.c
+80140d40	main	cmd_rfiitewr	command	280	../src/system/debug/RfiConsole.c
+80140e58	main	cmd_rfisenrd	command	32	
+80140e78	main	cmd_rfisenwr	command	240	../src/system/debug/RfiConsole.c
+80140f68	main	cmd_rfisenscan	command	1312	
+80141488	main	cmd_rfisfc	command	180	../src/system/debug/RfiConsole.c
+8014153c	main	cmd_rfisendump	command	32	
+8014155c	main	cmd_rfi7260	command	172	
+80141608	main	cmd_rfigsiu	command	12	
+80141614	main	cmd_rfiprofile	command	1880	../src/system/debug/RfiConsole.c
+80141d6c	main	cmd_rfiver	command	272	../src/system/debug/RfiConsole.c
+80141e7c	main	cmd_rfitrace	command	84	../src/system/debug/RfiConsole.c
+80141ed0	main	cmd_rfijpegquality	command	180	../src/system/debug/RfiConsole.c
 80141f84	main	FUN_80141f84	default	140	../src/system/debug/RfiConsole.c
-80142010	main	cmd_rfiipucfg	imported	232	../src/system/debug/RfiConsole.c
-801420f8	main	cmd_rfierror	imported	84	../src/system/debug/RfiConsole.c
-8014214c	main	cmd_rfidcfdump	imported	412	../src/system/debug/RfiConsole.c
-801422e8	main	cmd_rficaptureold	imported	88	../src/system/debug/RfiConsole.c
-80142340	main	cmd_rfigetpa	imported	168	
-801423e8	main	cmd_rfiplaytest	imported	188	
-801424a4	main	cmd_rfisquaresen	imported	120	
-8014251c	main	cmd_rfisdw	imported	60	
-80142558	main	cmd_rfigetsettingex	imported	516	../src/system/debug/RfiConsole.c
-8014275c	main	cmd_rfisetsettingex	imported	576	../src/system/debug/RfiConsole.c
-8014299c	main	cmd_rfisetstate	imported	576	../src/system/debug/RfiConsole.c
-80142bdc	main	cmd_rfiresetsetting	imported	272	../src/system/debug/RfiConsole.c
-80142cec	main	cmd_rfigetsetting	imported	328	../src/system/debug/RfiConsole.c
-80142e38	main	cmd_rfisetsetting	imported	476	../src/system/debug/RfiConsole.c
-80143014	main	cmd_rfirawtests	imported	1212	../src/system/debug/RfiConsole.c
+80142010	main	cmd_rfiipucfg	command	232	../src/system/debug/RfiConsole.c
+801420f8	main	cmd_rfierror	command	84	../src/system/debug/RfiConsole.c
+8014214c	main	cmd_rfidcfdump	command	412	../src/system/debug/RfiConsole.c
+801422e8	main	cmd_rficaptureold	command	88	../src/system/debug/RfiConsole.c
+80142340	main	cmd_rfigetpa	command	168	
+801423e8	main	cmd_rfiplaytest	command	188	
+801424a4	main	cmd_rfisquaresen	command	120	
+8014251c	main	cmd_rfisdw	command	60	
+80142558	main	cmd_rfigetsettingex	command	516	../src/system/debug/RfiConsole.c
+8014275c	main	cmd_rfisetsettingex	command	576	../src/system/debug/RfiConsole.c
+8014299c	main	cmd_rfisetstate	command	576	../src/system/debug/RfiConsole.c
+80142bdc	main	cmd_rfiresetsetting	command	272	../src/system/debug/RfiConsole.c
+80142cec	main	cmd_rfigetsetting	command	328	../src/system/debug/RfiConsole.c
+80142e38	main	cmd_rfisetsetting	command	476	../src/system/debug/RfiConsole.c
+80143014	main	cmd_rfirawtests	command	1212	../src/system/debug/RfiConsole.c
 801434d0	main	FUN_801434d0	default	176	
 80143580	main	FUN_80143580	default	176	
 80143630	main	FUN_80143630	default	124	
 801436ac	main	FUN_801436ac	default	124	
-80143728	main	cmd_rfilcded	imported	256	
-80143828	main	cmd_rfiwdi	imported	108	
+80143728	main	cmd_rfilcded	command	256	
+80143828	main	cmd_rfiwdi	command	108	
 80143894	main	FUN_80143894	default	188	
-80143950	main	cmd_rfitamron	imported	10068	../src/system/debug/RfiConsole.c
-801460a4	main	cmd_rfipwr	imported	212	
+80143950	main	cmd_rfitamron	command	10068	../src/system/debug/RfiConsole.c
+801460a4	main	cmd_rfipwr	command	212	
 80146178	main	FUN_80146178	default	768	
-80146478	main	cmd_rfiviewiq	imported	896	../src/system/debug/RfiConsole.c
-801467f8	main	cmd_rfibat	imported	1148	
+80146478	main	cmd_rfiviewiq	command	896	../src/system/debug/RfiConsole.c
+801467f8	main	cmd_rfibat	command	1148	
 80146c74	main	FUN_80146c74	default	168	
-80146d1c	main	cmd_rficapture	imported	180	../src/system/debug/RfiConsole.c
+80146d1c	main	cmd_rficapture	command	180	../src/system/debug/RfiConsole.c
 80146dd0	main	FUN_80146dd0	default	1336	../src/system/debug/RfiConsole.c
 80147308	main	FUN_80147308	default	568	
-80147540	main	cmd_rfibatcsv	imported	48	
+80147540	main	cmd_rfibatcsv	command	48	
 801506f8	main	FUN_801506f8	default	424	../src/system/file/RfiArgbFile.c
 80150bd0	main	FUN_80150bd0	default	112	../src/system/file/RfiDcf.c
 80150c40	main	FUN_80150c40	default	172	
@@ -2339,7 +2339,7 @@ address	program	name	name_source	size	src_file
 8015f098	main	FUN_8015f098	default	1120	../src/system/fsck/fat.c
 8015f4f8	main	FUN_8015f4f8	default	788	
 8015fca0	main	FUN_8015fca0	default	1220	../src/system/fsck/RfiFsck.c
-80160164	main	cmd_rfifsck	imported	376	../src/system/fsck/RfiFsck.c
+80160164	main	cmd_rfifsck	command	376	../src/system/fsck/RfiFsck.c
 8016047c	main	FUN_8016047c	default	784	../src/system/fsck/RfiFsckCompat.c
 8016078c	main	FUN_8016078c	default	556	
 801609b8	main	FUN_801609b8	default	628	
@@ -2923,7 +2923,7 @@ address	program	name	name_source	size	src_file
 8018fca0	main	thunk_FUN_80126b98	default	8	
 8018fca8	main	thunk_FUN_80126bf0	default	8	
 80190274	main	FUN_80190274	default	16	
-80190284	main	FUN_80190284	default	792	../src/system/os/RfiSystem.c
+80190284	main	RfiAssertFailed	curated	792	../src/system/os/RfiSystem.c
 8019059c	main	FUN_8019059c	default	276	../src/system/os/RfiSystem.c
 801906b0	main	FUN_801906b0	default	412	../src/system/os/RfiSystem.c
 8019084c	main	FUN_8019084c	default	144	
@@ -3467,7 +3467,7 @@ address	program	name	name_source	size	src_file
 801fde98	main	FUN_801fde98	default	188	
 801fdf54	main	FUN_801fdf54	default	720	
 801fe25c	main	FUN_801fe25c	default	12	
-801fe268	main	cmd_wifi	imported	8044	../src/system/net/common/wc_mon.c
+801fe268	main	cmd_wifi	command	8044	../src/system/net/common/wc_mon.c
 802001d4	main	FUN_802001d4	default	40	
 802001fc	main	FUN_802001fc	default	56	
 80200238	main	FUN_80200238	default	236	
@@ -3514,7 +3514,7 @@ address	program	name	name_source	size	src_file
 802041d8	main	FUN_802041d8	default	20	
 802041ec	main	FUN_802041ec	default	36	
 8020436c	main	FUN_8020436c	default	272	
-8020447c	main	FUN_8020447c	default	320	
+8020447c	main	socket_send	calls	320	
 802045bc	main	FUN_802045bc	default	24	
 802045d4	main	FUN_802045d4	default	180	
 80204688	main	FUN_80204688	default	468	
@@ -4196,14 +4196,14 @@ address	program	name	name_source	size	src_file
 80329348	main	FUN_80329348	default	136	
 803293d0	main	FUN_803293d0	default	132	
 80329454	main	FUN_80329454	default	172	
-80329500	main	FUN_80329500	default	108	
+80329500	main	nx_tcp_client_socket_unbind	calls	108	
 8032956c	main	FUN_8032956c	default	100	
 803295d0	main	FUN_803295d0	default	108	
 8032963c	main	FUN_8032963c	default	156	
 803296d8	main	FUN_803296d8	default	108	
 80329744	main	FUN_80329744	default	128	
 803297c4	main	FUN_803297c4	default	512	
-803299c4	main	FUN_803299c4	default	108	
+803299c4	main	nx_tcp_socket_delete	calls	108	
 80329a30	main	FUN_80329a30	default	108	
 80329a9c	main	FUN_80329a9c	default	164	
 80329b40	main	FUN_80329b40	default	124	
@@ -4213,7 +4213,7 @@ address	program	name	name_source	size	src_file
 80329da8	main	FUN_80329da8	default	100	
 80329e0c	main	FUN_80329e0c	default	132	
 80329e90	main	FUN_80329e90	default	452	
-8032a054	main	FUN_8032a054	default	108	
+8032a054	main	nx_udp_socket_delete	calls	108	
 8032a0c0	main	FUN_8032a0c0	default	120	
 8032a138	main	FUN_8032a138	default	308	
 8032a26c	main	FUN_8032a26c	default	108	
@@ -4244,10 +4244,10 @@ address	program	name	name_source	size	src_file
 8032cf54	main	FUN_8032cf54	default	648	../src/system/net/rfinet/RfiPacketQueue.c
 8032d1dc	main	FUN_8032d1dc	default	140	../src/system/net/rfinet/RfiPacketQueue.c
 8032d268	main	FUN_8032d268	default	32	
-8032d974	main	cb_HeartbeatTick	imported	4	
-8032d9b8	main	cb_AllPicturesDeleted	imported	8	
-8032da10	main	cb_BatteryLevelUpdated	imported	12	
-8032da64	main	cb_ZoomLevelChanged	imported	4	
+8032d974	main	cb_HeartbeatTick	callback_table	4	
+8032d9b8	main	cb_AllPicturesDeleted	callback_table	8	
+8032da10	main	cb_BatteryLevelUpdated	callback_table	12	
+8032da64	main	cb_ZoomLevelChanged	callback_table	4	
 8032db28	main	FUN_8032db28	default	64	
 8032db68	main	FUN_8032db68	default	84	
 8032dbbc	main	FUN_8032dbbc	default	84	
@@ -4296,7 +4296,7 @@ address	program	name	name_source	size	src_file
 80335a80	main	FUN_80335a80	default	432	
 80335c30	main	FUN_80335c30	default	220	
 80335d0c	main	FUN_80335d0c	default	244	
-80335e00	main	cmd_rfiwifimode	imported	476	../src/system/net/rfiwifi/RfiWifi.c
+80335e00	main	cmd_rfiwifimode	command	476	../src/system/net/rfiwifi/RfiWifi.c
 80336008	main	FUN_80336008	default	64	
 80336048	main	FUN_80336048	default	92	
 803360a4	main	FUN_803360a4	default	68	
@@ -4398,7 +4398,7 @@ address	program	name	name_source	size	src_file
 8033c328	main	FUN_8033c328	default	300	
 8033c454	main	FUN_8033c454	default	196	
 8033c518	main	FUN_8033c518	default	32	
-8033c538	main	Sensor	log_prefix	276	
+8033c538	main	FUN_8033c538	default	276	
 8033c64c	main	FUN_8033c64c	default	132	
 8033c6d0	main	FUN_8033c6d0	default	72	
 8033c718	main	FUN_8033c718	default	212	
@@ -4525,9 +4525,9 @@ address	program	name	name_source	size	src_file
 8034a088	main	FUN_8034a088	default	28	
 8034a0a4	main	FUN_8034a0a4	default	56	
 8034a370	main	FUN_8034a370	default	8	
-8034a720	main	Sensor_2	log_prefix	6484	Os/Sensor/Driver/ConfigSensorC12.c
+8034a720	main	FUN_8034a720	default	6484	Os/Sensor/Driver/ConfigSensorC12.c
 8034c074	main	FUN_8034c074	default	40	
-8034c0f4	main	Sensor_3	log_prefix	11136	Os/Sensor/Driver/ConfigSensorC12.c
+8034c0f4	main	FUN_8034c0f4	default	11136	Os/Sensor/Driver/ConfigSensorC12.c
 8034ec74	main	FUN_8034ec74	default	28	
 8034ee58	main	FUN_8034ee58	default	396	Os/Sensor/Queue.c
 8034efe4	main	FUN_8034efe4	default	148	
@@ -4690,8 +4690,8 @@ address	program	name	name_source	size	src_file
 8035efa8	main	FUN_8035efa8	default	40	
 8035efd0	main	FUN_8035efd0	default	72	
 8035f018	main	FUN_8035f018	default	64	
-8035f084	main	FUN_8035f084	default	28	
-8035f0a0	main	FUN_8035f0a0	default	28	
+8035f084	main	frexp	lua_api	28	
+8035f0a0	main	ldexp	lua_api	28	
 8035f0bc	main	FUN_8035f0bc	default	496	
 8035f2ac	main	FUN_8035f2ac	default	476	
 8035f488	main	FUN_8035f488	default	736	
@@ -4849,7 +4849,7 @@ address	program	name	name_source	size	src_file
 8037a8fc	main	FUN_8037a8fc	default	276	
 8037aa10	main	FUN_8037aa10	default	84	
 8037aad0	main	FUN_8037aad0	default	2980	Os/Fs/Fx/fx_mo.c
-8037b674	main	FUN_8037b674	default	56	
+8037b674	main	FsMediaOpen	calls	56	
 8037b6ac	main	FUN_8037b6ac	default	60	
 8037b6e8	main	FUN_8037b6e8	default	60	
 8037b724	main	FUN_8037b724	default	56	
@@ -4911,7 +4911,7 @@ address	program	name	name_source	size	src_file
 803865c4	main	FUN_803865c4	default	588	
 80386810	main	FUN_80386810	default	140	
 8038689c	main	FUN_8038689c	default	1404	
-80386e18	main	FUN_80386e18	default	192	
+80386e18	main	FsMediaRead	calls	192	
 80386eec	main	FUN_80386eec	default	2832	Os/Fs/Fx/fx_fo.c
 803879fc	main	FUN_803879fc	default	28	
 80387a18	main	thunk_FUN_803879fc	default	8	
@@ -5114,15 +5114,15 @@ address	program	name	name_source	size	src_file
 8039f4a8	main	FUN_8039f4a8	default	396	
 8039f634	main	FUN_8039f634	default	580	
 8039f878	main	FUN_8039f878	default	404	
-8039fdfc	main	cmd_ls	imported	252	
-8039fef8	main	cmd_help	imported	388	
-803a007c	main	cmd_prompt	imported	20	
+8039fdfc	main	cmd_ls	command	252	
+8039fef8	main	cmd_help	command	388	
+803a007c	main	cmd_prompt	command	20	
 803a0198	main	FUN_803a0198	default	472	
 803a0370	main	FUN_803a0370	default	204	
 803a043c	main	FUN_803a043c	default	828	
 803a0778	main	FUN_803a0778	default	288	
 803a0898	main	FUN_803a0898	default	100	
-803a08fc	main	cmd_repeat	imported	364	
+803a08fc	main	cmd_repeat	command	364	
 803a0b54	main	FUN_803a0b54	default	152	Os/Cli/Monitor.c
 803a0bec	main	FUN_803a0bec	default	80	
 803a0c3c	main	thunk_FUN_803a0d30	default	8	
@@ -5375,7 +5375,7 @@ address	program	name	name_source	size	src_file
 803b5cb0	main	FUN_803b5cb0	default	104	Os/Misc/PowerState.c
 803b5d18	main	FUN_803b5d18	default	56	
 803b5d50	main	FUN_803b5d50	default	116	
-803b61d4	main	Unlimited	func_string	3640	
+803b61d4	main	FUN_803b61d4	default	3640	
 803b700c	main	FUN_803b700c	default	244	
 803b7100	main	FUN_803b7100	default	108	
 803b716c	main	FUN_803b716c	default	536	Os/Misc/PowerState.c
@@ -5454,7 +5454,7 @@ address	program	name	name_source	size	src_file
 803bdf34	main	FUN_803bdf34	default	96	
 803bdf94	main	FUN_803bdf94	default	400	
 803be124	main	FUN_803be124	default	524	
-803be330	main	FUN_803be330	default	248	
+803be330	main	LogPrintf	curated	248	
 803be428	main	FUN_803be428	default	320	
 803be568	main	FUN_803be568	default	332	Os/Misc/Debug.c
 803be71c	main	FUN_803be71c	default	468	Os/Misc/Debug.c
@@ -5465,15 +5465,15 @@ address	program	name	name_source	size	src_file
 803bea94	main	FUN_803bea94	default	12	
 803beaa0	main	FUN_803beaa0	default	92	
 803beafc	main	FUN_803beafc	default	16	
-803beb0c	main	FUN_803beb0c	default	60	Os/Misc/Debug.c
+803beb0c	main	SdkAssertFailed	curated	60	Os/Misc/Debug.c
 803beb48	main	FUN_803beb48	default	368	Os/Misc/Debug.c
 803becb8	main	FUN_803becb8	default	972	
 803bf084	main	FUN_803bf084	default	364	
 803bf1f0	main	thunk_FUN_803bf084	default	8	
-803bf1f8	main	cmd_dumpall	imported	44	
+803bf1f8	main	cmd_dumpall	command	44	
 803bf224	main	FUN_803bf224	default	116	Os/Misc/Debug.c
-803bf298	main	cmd_crash	imported	1044	Os/Misc/Debug.c
-803bf6ac	main	cmd_mfc0	imported	708	
+803bf298	main	cmd_crash	command	1044	Os/Misc/Debug.c
+803bf6ac	main	cmd_mfc0	command	708	
 803bf9a8	main	FUN_803bf9a8	default	180	Os/Misc/Math.c
 803bfa5c	main	FUN_803bfa5c	default	164	
 803bfb00	main	FUN_803bfb00	default	40	
@@ -5612,8 +5612,8 @@ address	program	name	name_source	size	src_file
 803c9cd0	main	FUN_803c9cd0	default	248	
 803c9dc8	main	FUN_803c9dc8	default	184	
 803cb064	main	FUN_803cb064	default	672	
-803cb35c	main	FUN_803cb35c	default	656	Os/Rtos/Tx/tx_mg.c
-803cb798	main	FUN_803cb798	default	620	Os/Rtos/Tx/tx_efg.c
+803cb35c	main	_tx_mutex_get	calls	656	Os/Rtos/Tx/tx_mg.c
+803cb798	main	_tx_event_flags_get	calls	620	Os/Rtos/Tx/tx_efg.c
 803cba40	main	FUN_803cba40	default	552	Os/Rtos/Tx/tx_qc.c
 803cbc68	main	FUN_803cbc68	default	424	
 803cbe10	main	FUN_803cbe10	default	152	
@@ -5636,9 +5636,9 @@ address	program	name	name_source	size	src_file
 803ccf70	main	FUN_803ccf70	default	432	Os/Rtos/OsThread.c
 803cd120	main	FUN_803cd120	default	116	Os/Rtos/OsThread.c
 803cd194	main	FUN_803cd194	default	68	
-803cd214	main	FUN_803cd214	default	420	Os/Rtos/Tx/tx_mc.c
+803cd214	main	_tx_mutex_create	calls	420	Os/Rtos/Tx/tx_mc.c
 803cd3b8	main	FUN_803cd3b8	default	148	
-803cd484	main	FUN_803cd484	default	500	Os/Rtos/Tx/tx_qd.c
+803cd484	main	_tx_queue_delete	calls	500	Os/Rtos/Tx/tx_qd.c
 803cd678	main	FUN_803cd678	default	308	
 803cd7f0	main	FUN_803cd7f0	default	412	Os/Rtos/Tx/tx_sc.c
 803cd98c	main	FUN_803cd98c	default	520	
@@ -5650,14 +5650,14 @@ address	program	name	name_source	size	src_file
 803ce044	main	FUN_803ce044	default	272	
 803ce154	main	FUN_803ce154	default	40	
 803ce17c	main	FUN_803ce17c	default	444	
-803ce360	main	FUN_803ce360	default	436	Os/Rtos/Tx/tx_mig.c
+803ce360	main	_tx_mutex_info_get	calls	436	Os/Rtos/Tx/tx_mig.c
 803ce514	main	FUN_803ce514	default	88	
 803ce5a8	main	FUN_803ce5a8	default	512	Os/Rtos/Tx/tx_sg.c
 803ce7a8	main	FUN_803ce7a8	default	276	
 803ce8bc	main	FUN_803ce8bc	default	504	
 803ceab4	main	FUN_803ceab4	default	16	
 803ceac4	main	FUN_803ceac4	default	556	
-803ced18	main	FUN_803ced18	default	1360	Os/Rtos/Tx/tx_qr.c
+803ced18	main	_tx_queue_receive	calls	1360	Os/Rtos/Tx/tx_qr.c
 803cf2f0	main	FUN_803cf2f0	default	404	
 803cf488	main	FUN_803cf488	default	320	
 803cf5c8	main	FUN_803cf5c8	default	148	
@@ -5692,7 +5692,7 @@ address	program	name	name_source	size	src_file
 803d1c10	main	FUN_803d1c10	default	392	
 803d1d98	main	FUN_803d1d98	default	52	
 803d1dcc	main	FUN_803d1dcc	default	332	
-803d1f40	main	FUN_803d1f40	default	496	Os/Rtos/Tx/tx_md.c
+803d1f40	main	_tx_mutex_delete	calls	496	Os/Rtos/Tx/tx_md.c
 803d2170	main	FUN_803d2170	default	424	Os/Rtos/Tx/tx_efc.c
 803d2348	main	FUN_803d2348	default	448	Os/Rtos/Tx/tx_mpri.c
 803d2508	main	FUN_803d2508	default	320	
@@ -5752,7 +5752,7 @@ address	program	name	name_source	size	src_file
 803d93f0	main	FUN_803d93f0	default	204	
 803d94bc	main	FUN_803d94bc	default	564	
 803d96f0	main	FUN_803d96f0	default	336	
-803d9864	main	FUN_803d9864	default	488	Os/Rtos/Tx/tx_qf.c
+803d9864	main	_tx_queue_flush	calls	488	Os/Rtos/Tx/tx_qf.c
 803d9a74	main	FUN_803d9a74	default	1188	Os/Rtos/Tx/tx_efs.c
 803d9f18	main	FUN_803d9f18	default	356	
 803da07c	main	FUN_803da07c	default	560	
@@ -5959,9 +5959,9 @@ address	program	name	name_source	size	src_file
 803f2808	main	FUN_803f2808	default	96	
 803f2968	main	FUN_803f2968	default	156	
 803f2a04	main	FUN_803f2a04	default	144	
-803f2a94	main	FUN_803f2a94	default	288	
+803f2a94	main	strcmp	curated	288	
 803f2bb4	main	FUN_803f2bb4	default	416	
-803f2d54	main	FUN_803f2d54	default	36	
+803f2d54	main	strlen	curated	36	
 803f2d78	main	FUN_803f2d78	default	172	
 803f2e24	main	FUN_803f2e24	default	216	
 803f2efc	main	FUN_803f2efc	default	208	
@@ -5988,7 +5988,7 @@ address	program	name	name_source	size	src_file
 803f54a0	main	FUN_803f54a0	default	52	
 803f54d4	main	FUN_803f54d4	default	28	
 803f54f0	main	FUN_803f54f0	default	32	
-803f5510	main	FUN_803f5510	default	28	
+803f5510	main	modf	lua_api	28	
 803f552c	main	FUN_803f552c	default	148	
 803f55c0	main	FUN_803f55c0	default	32	
 803f55e0	main	FUN_803f55e0	default	164	
@@ -6016,27 +6016,27 @@ address	program	name	name_source	size	src_file
 803f6dac	main	FUN_803f6dac	default	580	
 803f6ff0	main	FUN_803f6ff0	default	96	
 803f7050	main	FUN_803f7050	default	100	
-803f70b4	main	FUN_803f70b4	default	680	
-803f7390	main	FUN_803f7390	default	440	
-803f7548	main	FUN_803f7548	default	304	
-803f7678	main	FUN_803f7678	default	16	
-803f7688	main	FUN_803f7688	default	940	
+803f70b4	main	cosh	lua_api	680	
+803f7390	main	asin	lua_api	440	
+803f7548	main	acos	lua_api	304	
+803f7678	main	atan	lua_api	16	
+803f7688	main	exp	lua_api	940	
 803f7a88	main	FUN_803f7a88	default	784	
 803f7dc0	main	FUN_803f7dc0	default	1148	
-803f8250	main	FUN_803f8250	default	488	
-803f8438	main	FUN_803f8438	default	828	
-803f8780	main	FUN_803f8780	default	52	
+803f8250	main	fmod	lua_api	488	
+803f8438	main	log	lua_api	828	
+803f8780	main	log10	lua_api	52	
 803f87c0	main	FUN_803f87c0	default	324	
 803f8940	main	FUN_803f8940	default	2208	
-803f91e0	main	FUN_803f91e0	default	968	
-803f95b0	main	FUN_803f95b0	default	592	
-803f9800	main	FUN_803f9800	default	580	
-803f9a50	main	FUN_803f9a50	default	312	
-803f9b88	main	FUN_803f9b88	default	300	
-803f9dc8	main	FUN_803f9dc8	default	2344	
-803fa7d8	main	FUN_803fa7d8	default	1208	
-803fac90	main	FUN_803fac90	default	1208	
-803fb1b8	main	FUN_803fb1b8	default	1336	
+803f91e0	main	pow	lua_api	968	
+803f95b0	main	sinh	lua_api	592	
+803f9800	main	tanh	lua_api	580	
+803f9a50	main	floor	lua_api	312	
+803f9b88	main	ceil	lua_api	300	
+803f9dc8	main	atan2	lua_api	2344	
+803fa7d8	main	sin	lua_api	1208	
+803fac90	main	cos	lua_api	1208	
+803fb1b8	main	tan	lua_api	1336	
 803fb6f0	main	FUN_803fb6f0	default	52	
 803fb724	main	FUN_803fb724	default	256	
 803fb824	main	FUN_803fb824	default	28	
@@ -7659,8 +7659,8 @@ address	program	name	name_source	size	src_file
 80606a50	main	FUN_80606a50	default	76	
 80606b18	main	FUN_80606b18	default	1456	Os/ImageProcessor/IpuDriver/Filters/C12Filters/FilterFactoryC12m.cpp
 80606ba0	main	FUN_80606ba0	default	32	
-80606bc0	main	caseD_1f	imported	64	Os/ImageProcessor/IpuDriver/Filters/C12Filters/FilterFactoryC12m.cpp
-80606e80	main	caseD_0	imported	44	Os/ImageProcessor/IpuDriver/Filters/C12Filters/FilterFactoryC12m.cpp
+80606bc0	main	caseD_1f	other	64	Os/ImageProcessor/IpuDriver/Filters/C12Filters/FilterFactoryC12m.cpp
+80606e80	main	caseD_0	other	44	Os/ImageProcessor/IpuDriver/Filters/C12Filters/FilterFactoryC12m.cpp
 80607c94	main	FUN_80607c94	default	28	
 80607cb0	main	FUN_80607cb0	default	52	
 80607ce4	main	FUN_80607ce4	default	460	
@@ -8403,7 +8403,7 @@ address	program	name	name_source	size	src_file
 80657f34	main	FUN_80657f34	default	44	
 80657f8c	main	FUN_80657f8c	default	8	
 806580d4	main	FUN_806580d4	default	160	
-80658184	main	FUN_80658184	default	216	
+80658184	main	index2adr	curated	216	
 8065825c	main	FUN_8065825c	default	40	
 80658284	main	FUN_80658284	default	184	
 8065833c	main	FUN_8065833c	default	100	
@@ -8411,48 +8411,48 @@ address	program	name	name_source	size	src_file
 806583ac	main	FUN_806583ac	default	16	
 806583bc	main	FUN_806583bc	default	96	
 8065841c	main	FUN_8065841c	default	20	
-80658430	main	FUN_80658430	default	80	
-80658480	main	FUN_80658480	default	104	
-806584e8	main	FUN_806584e8	default	120	
-80658560	main	FUN_80658560	default	312	
-80658698	main	FUN_80658698	default	72	
-806586e0	main	FUN_806586e0	default	48	
-80658710	main	FUN_80658710	default	44	
+80658430	main	lua_settop	lua_api	80	
+80658480	main	lua_remove	lua_api	104	
+806584e8	main	lua_insert	lua_api	120	
+80658560	main	lua_replace	lua_api	312	
+80658698	main	lua_pushvalue	lua_api	72	
+806586e0	main	lua_type	lua_api	48	
+80658710	main	lua_typename	lua_api	44	
 8065873c	main	FUN_8065873c	default	64	
 8065877c	main	FUN_8065877c	default	72	
 806587c4	main	FUN_806587c4	default	36	
-806587e8	main	FUN_806587e8	default	120	
+806587e8	main	lua_rawequal	lua_api	120	
 80658860	main	FUN_80658860	default	124	
 806588dc	main	FUN_806588dc	default	84	
 80658930	main	FUN_80658930	default	72	
 80658978	main	FUN_80658978	default	84	
 806589cc	main	FUN_806589cc	default	192	
-80658a8c	main	FUN_80658a8c	default	200	
-80658b54	main	FUN_80658b54	default	72	
-80658b9c	main	FUN_80658b9c	default	84	
-80658bf0	main	FUN_80658bf0	default	56	
-80658c28	main	FUN_80658c28	default	144	
-80658cdc	main	FUN_80658cdc	default	20	
-80658cf0	main	FUN_80658cf0	default	36	
-80658d14	main	FUN_80658d14	default	80	
-80658d64	main	FUN_80658d64	default	116	
-80658dd8	main	FUN_80658dd8	default	92	
-80658e34	main	FUN_80658e34	default	76	
-80658e80	main	FUN_80658e80	default	92	
-80658edc	main	FUN_80658edc	default	264	
-80658fe4	main	FUN_80658fe4	default	36	
-80659008	main	FUN_80659008	default	32	
-80659028	main	FUN_80659028	default	48	
-80659058	main	FUN_80659058	default	56	
-80659090	main	FUN_80659090	default	128	
-80659110	main	FUN_80659110	default	80	
-80659160	main	FUN_80659160	default	96	
-806591c0	main	FUN_806591c0	default	116	
-80659234	main	FUN_80659234	default	152	
-806592cc	main	FUN_806592cc	default	192	
-8065938c	main	FUN_8065938c	default	72	
-806593d4	main	FUN_806593d4	default	132	
-80659458	main	FUN_80659458	default	212	
+80658a8c	main	lua_objlen	lua_api	200	
+80658b54	main	lua_tocfunction	lua_api	72	
+80658b9c	main	lua_touserdata	lua_api	84	
+80658bf0	main	lua_tothread	lua_api	56	
+80658c28	main	lua_topointer	lua_api	144	
+80658cdc	main	lua_pushnil	lua_api	20	
+80658cf0	main	lua_pushnumber	lua_api	36	
+80658d14	main	lua_pushinteger	lua_api	80	
+80658d64	main	lua_pushlstring	lua_api	116	
+80658dd8	main	lua_pushstring	lua_api	92	
+80658e34	main	lua_pushvfstring	lua_api	76	
+80658e80	main	lua_pushfstring	lua_api	92	
+80658edc	main	lua_pushcclosure	lua_api	264	
+80658fe4	main	lua_pushboolean	lua_api	36	
+80659008	main	lua_pushlightuserdata	lua_api	32	
+80659028	main	lua_pushthread	lua_api	48	
+80659058	main	lua_gettable	lua_api	56	
+80659090	main	lua_getfield	lua_api	128	
+80659110	main	lua_rawget	lua_api	80	
+80659160	main	lua_rawgeti	lua_api	96	
+806591c0	main	lua_createtable	lua_api	116	
+80659234	main	lua_getmetatable	lua_api	152	
+806592cc	main	lua_getfenv	lua_api	192	
+8065938c	main	lua_settable	lua_api	72	
+806593d4	main	lua_setfield	lua_api	132	
+80659458	main	lua_rawset	lua_api	212	
 8065952c	main	FUN_8065952c	default	216	
 80659604	main	FUN_80659604	default	264	
 8065970c	main	FUN_8065970c	default	236	
@@ -8461,85 +8461,85 @@ address	program	name	name_source	size	src_file
 80659930	main	FUN_80659930	default	148	
 806599c4	main	FUN_806599c4	default	80	
 80659a14	main	FUN_80659a14	default	8	
-80659a1c	main	FUN_80659a1c	default	380	
-80659bb8	main	FUN_80659bb8	default	32	
-80659bd8	main	FUN_80659bd8	default	96	
+80659a1c	main	lua_gc	lua_api	380	
+80659bb8	main	lua_error	lua_api	32	
+80659bd8	main	lua_next	lua_api	96	
 80659c38	main	FUN_80659c38	default	220	
 80659d14	main	FUN_80659d14	default	204	
 80659de0	main	FUN_80659de0	default	108	
 80659e4c	main	FUN_80659e4c	default	216	
 8065a10c	main	FUN_8065a10c	default	112	
-8065a17c	main	FUN_8065a17c	default	140	
+8065a17c	main	errfile	calls	140	
 8065a208	main	FUN_8065a208	default	176	
 8065a318	main	FUN_8065a318	default	164	
 8065a3bc	main	FUN_8065a3bc	default	132	
 8065a440	main	FUN_8065a440	default	104	
-8065a4a8	main	FUN_8065a4a8	default	244	
-8065a59c	main	FUN_8065a59c	default	100	
+8065a4a8	main	luaL_argerror	calls	244	
+8065a59c	main	luaL_typerror	calls	100	
 8065a600	main	FUN_8065a600	default	64	
 8065a640	main	FUN_8065a640	default	156	
 8065a6dc	main	FUN_8065a6dc	default	196	
-8065a7a0	main	FUN_8065a7a0	default	84	
-8065a7f4	main	FUN_8065a7f4	default	96	
-8065a854	main	FUN_8065a854	default	88	
-8065a8ac	main	FUN_8065a8ac	default	96	
+8065a7a0	main	luaL_checkstack	calls	84	
+8065a7f4	main	luaL_checktype	lua_api	96	
+8065a854	main	luaL_checkany	lua_api	88	
+8065a8ac	main	luaL_checklstring	lua_api	96	
 8065a90c	main	FUN_8065a90c	default	148	
-8065a9a0	main	FUN_8065a9a0	default	220	
-8065aa7c	main	FUN_8065aa7c	default	180	
-8065ab30	main	FUN_8065ab30	default	132	
-8065abb4	main	FUN_8065abb4	default	96	
-8065ac14	main	FUN_8065ac14	default	164	
+8065a9a0	main	luaL_checkoption	calls	220	
+8065aa7c	main	luaL_checknumber	lua_api	180	
+8065ab30	main	luaL_checkinteger	lua_api	132	
+8065abb4	main	luaL_optinteger	lua_api	96	
+8065ac14	main	luaL_getmetafield	lua_api	164	
 8065acb8	main	FUN_8065acb8	default	152	
 8065ad50	main	FUN_8065ad50	default	384	
-8065aed0	main	FUN_8065aed0	default	432	
+8065aed0	main	luaI_openlib	calls	432	
 8065b080	main	FUN_8065b080	default	8	
 8065b088	main	FUN_8065b088	default	88	
-8065b0e0	main	FUN_8065b0e0	default	152	
-8065b178	main	FUN_8065b178	default	56	
-8065b1b0	main	FUN_8065b1b0	default	56	
+8065b0e0	main	luaL_addlstring	lua_api	152	
+8065b178	main	luaL_addstring	lua_api	56	
+8065b1b0	main	luaL_pushresult	lua_api	56	
 8065b1e8	main	FUN_8065b1e8	default	200	
 8065b2b0	main	FUN_8065b2b0	default	224	
-8065b390	main	FUN_8065b390	default	20	
+8065b390	main	luaL_buffinit	lua_api	20	
 8065b3a4	main	FUN_8065b3a4	default	440	
 8065b55c	main	FUN_8065b55c	default	44	
 8065b588	main	FUN_8065b588	default	60	
 8065b5c4	main	FUN_8065b5c4	default	72	
-8065b60c	main	luaB_co_yield	imported	44	
-8065b638	main	luaB_co_running	imported	56	
-8065ba44	main	luaB_co_create	imported	192	
-8065bb04	main	luaB_co_wrap	imported	60	
-8065bb40	main	luaB_pcall	imported	96	
-8065bba0	main	luaB_xpcall	imported	112	
+8065b60c	main	luaB_co_yield	name_table	44	
+8065b638	main	luaB_co_running	name_table	56	
+8065ba44	main	luaB_co_create	name_table	192	
+8065bb04	main	luaB_co_wrap	name_table	60	
+8065bb40	main	luaB_pcall	name_table	96	
+8065bba0	main	luaB_xpcall	name_table	112	
 8065bc10	main	FUN_8065bc10	default	80	
-8065bc60	main	luaB_error	imported	132	
-8065bce4	main	luaB_unpack	imported	312	
-8065be1c	main	luaB_type	imported	80	
-8065be6c	main	luaB_tonumber	imported	356	
-8065bfd0	main	luaB_setmetatable	imported	172	
+8065bc60	main	luaB_error	name_table	132	
+8065bce4	main	luaB_unpack	name_table	312	
+8065be1c	main	luaB_type	name_table	80	
+8065be6c	main	luaB_tonumber	name_table	356	
+8065bfd0	main	luaB_setmetatable	name_table	172	
 8065c07c	main	FUN_8065c07c	default	340	
-8065c1d0	main	luaB_setfenv	imported	248	
-8065c2c8	main	luaB_select	imported	200	
+8065c1d0	main	luaB_setfenv	name_table	248	
+8065c2c8	main	luaB_select	name_table	200	
 8065c408	main	FUN_8065c408	default	84	
-8065c45c	main	luaB_rawset	imported	96	
-8065c4bc	main	luaB_rawget	imported	84	
-8065c510	main	luaB_rawequal	imported	84	
-8065c564	main	luaB_print	imported	472	
-8065c7fc	main	luaB_dofile	imported	136	
-8065c884	main	luaB_getfenv	imported	100	
-8065c8e8	main	luaB_gcinfo	imported	60	
-8065c924	main	luaB_collectgarbage	imported	364	
-8065ca90	main	luaB_next	imported	104	
+8065c45c	main	luaB_rawset	name_table	96	
+8065c4bc	main	luaB_rawget	name_table	84	
+8065c510	main	luaB_rawequal	name_table	84	
+8065c564	main	luaB_print	name_table	472	
+8065c7fc	main	luaB_dofile	name_table	136	
+8065c884	main	luaB_getfenv	name_table	100	
+8065c8e8	main	luaB_gcinfo	name_table	60	
+8065c924	main	luaB_collectgarbage	name_table	364	
+8065ca90	main	luaB_next	name_table	104	
 8065caf8	main	FUN_8065caf8	default	160	
 8065cb98	main	FUN_8065cb98	default	304	
-8065ccc8	main	luaB_co_status	imported	128	
-8065cdfc	main	luaB_co_resume	imported	192	
-8065cebc	main	luaB_tostring	imported	328	
-8065d004	main	luaB_assert	imported	116	
-8065d078	main	luaB_getmetatable	imported	108	
+8065ccc8	main	luaB_co_status	name_table	128	
+8065cdfc	main	luaB_co_resume	name_table	192	
+8065cebc	main	luaB_tostring	name_table	328	
+8065d004	main	luaB_assert	name_table	116	
+8065d078	main	luaB_getmetatable	name_table	108	
 8065d0e4	main	FUN_8065d0e4	default	300	
-8065d210	main	luaB_loadfile	imported	108	
-8065d27c	main	luaB_load	imported	168	
-8065d324	main	luaB_loadstring	imported	148	
+8065d210	main	luaB_loadfile	name_table	108	
+8065d27c	main	luaB_load	name_table	168	
+8065d324	main	luaB_loadstring	name_table	148	
 8065d3b8	main	FUN_8065d3b8	default	396	
 8065d698	main	FUN_8065d698	default	132	
 8065d71c	main	FUN_8065d71c	default	160	
@@ -8548,14 +8548,14 @@ address	program	name	name_source	size	src_file
 8065d91c	main	FUN_8065d91c	default	132	
 8065d9a0	main	FUN_8065d9a0	default	236	
 8065da8c	main	FUN_8065da8c	default	340	
-8065dbe0	main	FUN_8065dbe0	default	444	
+8065dbe0	main	addk	curated	444	
 8065dd9c	main	FUN_8065dd9c	default	48	
 8065ddcc	main	FUN_8065ddcc	default	32	
 8065ddec	main	FUN_8065ddec	default	12	
 8065ddf8	main	FUN_8065ddf8	default	136	
 8065de80	main	FUN_8065de80	default	20	
 8065de94	main	FUN_8065de94	default	52	
-8065dec8	main	FUN_8065dec8	default	100	
+8065dec8	main	luaK_checkstack	calls	100	
 8065df2c	main	FUN_8065df2c	default	60	
 8065df68	main	FUN_8065df68	default	44	
 8065df94	main	FUN_8065df94	default	48	
@@ -8586,25 +8586,25 @@ address	program	name	name_source	size	src_file
 8065f6a8	main	FUN_8065f6a8	default	344	
 8065f800	main	FUN_8065f800	default	196	
 8065f8c4	main	FUN_8065f8c4	default	196	
-8065f988	main	db_setupvalue	imported	48	
-8065f9b8	main	db_getupvalue	imported	8	
-8065fb58	main	db_setmetatable	imported	112	
-8065fbc8	main	db_getregistry	imported	32	
-8065fbe8	main	db_setfenv	imported	96	
-8065fc48	main	db_getmetatable	imported	72	
+8065f988	main	db_setupvalue	name_table	48	
+8065f9b8	main	db_getupvalue	name_table	8	
+8065fb58	main	db_setmetatable	name_table	112	
+8065fbc8	main	db_getregistry	name_table	32	
+8065fbe8	main	db_setfenv	name_table	96	
+8065fc48	main	db_getmetatable	name_table	72	
 8065fc90	main	FUN_8065fc90	default	64	
 8065fcd0	main	FUN_8065fcd0	default	64	
 8065fd10	main	FUN_8065fd10	default	128	
-8065fd90	main	db_getfenv	imported	32	
-8065fdb0	main	db_debug	imported	348	
+8065fd90	main	db_getfenv	name_table	32	
+8065fdb0	main	db_debug	name_table	348	
 8065ff0c	main	FUN_8065ff0c	default	104	
-8065ff74	main	db_traceback	imported	796	
-80660290	main	db_setlocal	imported	220	
-8066036c	main	db_getlocal	imported	236	
-80660458	main	db_getinfo	imported	792	
+8065ff74	main	db_traceback	name_table	796	
+80660290	main	db_setlocal	name_table	220	
+8066036c	main	db_getlocal	name_table	236	
+80660458	main	db_getinfo	name_table	792	
 80660770	main	FUN_80660770	default	164	
-80660814	main	db_sethook	imported	348	
-80660970	main	db_gethook	imported	292	
+80660814	main	db_sethook	name_table	348	
+80660970	main	db_gethook	name_table	292	
 80660c24	main	FUN_80660c24	default	116	
 80660c98	main	FUN_80660c98	default	96	
 80660cf8	main	FUN_80660cf8	default	136	
@@ -8621,26 +8621,26 @@ address	program	name	name_source	size	src_file
 80661ae0	main	FUN_80661ae0	default	140	
 80661b6c	main	FUN_80661b6c	default	1164	
 806620a0	main	FUN_806620a0	default	36	
-806620c4	main	FUN_806620c4	default	200	
-8066218c	main	FUN_8066218c	default	276	
-806622a0	main	FUN_806622a0	default	116	
-80662314	main	FUN_80662314	default	236	
-80662400	main	FUN_80662400	default	92	
-8066245c	main	FUN_8066245c	default	28	
-8066252c	main	FUN_8066252c	default	256	
+806620c4	main	luaG_errormsg	curated	200	
+8066218c	main	luaG_runerror	curated	276	
+806622a0	main	luaG_ordererror	calls	116	
+80662314	main	luaG_typeerror	calls	236	
+80662400	main	luaG_aritherror	calls	92	
+8066245c	main	luaG_concaterror	calls	28	
+8066252c	main	luaD_seterrorobj	calls	256	
 8066262c	main	FUN_8066262c	default	100	
 80662690	main	FUN_80662690	default	348	
 806627ec	main	FUN_806627ec	default	184	
 806628a4	main	FUN_806628a4	default	208	
-80662974	main	FUN_80662974	default	104	
+80662974	main	luaD_growCI	calls	104	
 806629dc	main	FUN_806629dc	default	32	
 80662b38	main	FUN_80662b38	default	140	
 80662bc4	main	FUN_80662bc4	default	264	
 80662ccc	main	FUN_80662ccc	default	404	
 80662e60	main	FUN_80662e60	default	1380	
 806634c0	main	FUN_806634c0	default	212	
-80663594	main	FUN_80663594	default	240	
-80663684	main	FUN_80663684	default	100	
+80663594	main	lua_resume	calls	240	
+80663684	main	lua_yield	calls	100	
 806636e8	main	FUN_806636e8	default	268	
 806637f4	main	FUN_806637f4	default	120	
 8066386c	main	FUN_8066386c	default	72	
@@ -8649,7 +8649,7 @@ address	program	name	name_source	size	src_file
 80663904	main	FUN_80663904	default	136	
 8066398c	main	FUN_8066398c	default	780	
 80663c98	main	FUN_80663c98	default	100	
-80663cfc	main	FUN_80663cfc	default	116	
+80663cfc	main	luaF_newCclosure	curated	116	
 80663d70	main	FUN_80663d70	default	164	
 80663e14	main	FUN_80663e14	default	84	
 80663e68	main	FUN_80663e68	default	252	
@@ -8670,7 +8670,7 @@ address	program	name	name_source	size	src_file
 806651d8	main	FUN_806651d8	default	304	
 80665308	main	FUN_80665308	default	1252	
 80665844	main	FUN_80665844	default	128	
-806658c4	main	FUN_806658c4	default	256	
+806658c4	main	luaC_step	curated	256	
 806659c4	main	FUN_806659c4	default	212	
 80665a98	main	FUN_80665a98	default	56	
 80665ad0	main	FUN_80665ad0	default	32	
@@ -8681,85 +8681,85 @@ address	program	name	name_source	size	src_file
 80665e90	main	FUN_80665e90	default	304	
 80665ffc	main	FUN_80665ffc	default	92	
 80666058	main	FUN_80666058	default	252	
-80666154	main	io_popen	imported	132	
-806661d8	main	io_open	imported	188	
-80666294	main	FUN_80666294	default	108	
-80666300	main	f_write	imported	48	
+80666154	main	io_popen	name_table	132	
+806661d8	main	io_open	name_table	188	
+80666294	main	tofile	calls	108	
+80666300	main	f_write	name_table	48	
 80666330	main	FUN_80666330	default	64	
 80666370	main	FUN_80666370	default	96	
 806663d0	main	FUN_806663d0	default	80	
-80666420	main	io_close	imported	104	
-80666488	main	f___gc	imported	72	
-806664d0	main	f_flush	imported	56	
+80666420	main	io_close	name_table	104	
+80666488	main	f___gc	name_table	72	
+806664d0	main	f_flush	name_table	56	
 80666508	main	FUN_80666508	default	144	
-80666598	main	f_setvbuf	imported	148	
+80666598	main	f_setvbuf	name_table	148	
 8066662c	main	FUN_8066662c	default	88	
 80666684	main	FUN_80666684	default	156	
-80666720	main	io_write	imported	52	
-80666754	main	io_flush	imported	60	
-80666790	main	io_type	imported	216	
-80666868	main	io_tmpfile	imported	112	
+80666720	main	io_write	name_table	52	
+80666754	main	io_flush	name_table	60	
+80666790	main	io_type	name_table	216	
+80666868	main	io_tmpfile	name_table	112	
 806668d8	main	FUN_806668d8	default	248	
 806669d0	main	FUN_806669d0	default	772	
-80666cd4	main	io_read	imported	52	
-80666d08	main	f_read	imported	48	
-80666d38	main	f___tostring	imported	112	
-80666da8	main	FUN_80666da8	default	292	
-80666ecc	main	f_seek	imported	212	
+80666cd4	main	io_read	name_table	52	
+80666d08	main	f_read	name_table	48	
+80666d38	main	f___tostring	name_table	112	
+80666da8	main	io_readline	calls	292	
+80666ecc	main	f_seek	name_table	212	
 80666fa0	main	FUN_80666fa0	default	108	
 8066700c	main	FUN_8066700c	default	240	
-806670fc	main	io_output	imported	16	
-8066710c	main	io_input	imported	16	
-8066711c	main	f_lines	imported	84	
-80667170	main	io_lines	imported	248	
+806670fc	main	io_output	name_table	16	
+8066710c	main	io_input	name_table	16	
+8066711c	main	f_lines	name_table	84	
+80667170	main	io_lines	name_table	248	
 806674a8	main	FUN_806674a8	default	136	
 806676dc	main	FUN_806676dc	default	96	
-8066773c	main	FUN_8066773c	default	244	
+8066773c	main	luaX_lexerror	calls	244	
 80667830	main	FUN_80667830	default	268	
 8066793c	main	FUN_8066793c	default	240	
 80667a2c	main	FUN_80667a2c	default	156	
-80667ac8	main	FUN_80667ac8	default	668	
+80667ac8	main	read_numeral	calls	668	
 80667d64	main	FUN_80667d64	default	8	
-80667d6c	main	FUN_80667d6c	default	272	
+80667d6c	main	inclinenumber	calls	272	
 80667e7c	main	FUN_80667e7c	default	112	
-80667eec	main	FUN_80667eec	default	668	
+80667eec	main	read_long_string	calls	668	
 80668188	main	FUN_80668188	default	2616	
 80668bc0	main	FUN_80668bc0	default	192	
 80668c80	main	FUN_80668c80	default	112	
 80668cf0	main	FUN_80668cf0	default	44	
-80668d9c	main	math_rad	imported	84	
-80668df0	main	math_deg	imported	84	
-80668e44	main	math_abs	imported	64	
-80668e84	main	math_tan	imported	72	
-80668ecc	main	math_tanh	imported	72	
-80668f14	main	math_sqrt	imported	72	
-80668f5c	main	math_sin	imported	72	
-80668fa4	main	math_sinh	imported	72	
-80668fec	main	math_randomseed	imported	40	
-80669014	main	math_min	imported	204	
-806690e0	main	math_max	imported	204	
-806691ac	main	math_floor	imported	72	
-806692e0	main	math_random	imported	556	
-8066950c	main	math_pow	imported	116	
-80669580	main	math_modf	imported	108	
-806695ec	main	math_log	imported	72	
-80669634	main	math_log10	imported	72	
-8066967c	main	math_ldexp	imported	112	
-806696ec	main	math_frexp	imported	88	
-80669744	main	math_fmod	imported	116	
-806697b8	main	math_exp	imported	72	
-80669800	main	math_cos	imported	72	
-80669848	main	math_cosh	imported	72	
-80669890	main	math_ceil	imported	72	
-806698d8	main	math_atan	imported	72	
-80669920	main	math_atan2	imported	116	
-80669994	main	math_asin	imported	72	
-806699dc	main	math_acos	imported	72	
-80669c08	main	FUN_80669c08	default	36	
+80668d9c	main	math_rad	name_table	84	
+80668df0	main	math_deg	name_table	84	
+80668e44	main	math_abs	name_table	64	
+80668e84	main	math_tan	name_table	72	
+80668ecc	main	math_tanh	name_table	72	
+80668f14	main	math_sqrt	name_table	72	
+80668f5c	main	math_sin	name_table	72	
+80668fa4	main	math_sinh	name_table	72	
+80668fec	main	math_randomseed	name_table	40	
+80669014	main	math_min	name_table	204	
+806690e0	main	math_max	name_table	204	
+806691ac	main	math_floor	name_table	72	
+806692e0	main	math_random	name_table	556	
+8066950c	main	math_pow	name_table	116	
+80669580	main	math_modf	name_table	108	
+806695ec	main	math_log	name_table	72	
+80669634	main	math_log10	name_table	72	
+8066967c	main	math_ldexp	name_table	112	
+806696ec	main	math_frexp	name_table	88	
+80669744	main	math_fmod	name_table	116	
+806697b8	main	math_exp	name_table	72	
+80669800	main	math_cos	name_table	72	
+80669848	main	math_cosh	name_table	72	
+80669890	main	math_ceil	name_table	72	
+806698d8	main	math_atan	name_table	72	
+80669920	main	math_atan2	name_table	116	
+80669994	main	math_asin	name_table	72	
+806699dc	main	math_acos	name_table	72	
+80669c08	main	luaM_toobig	curated	36	
 80669c2c	main	FUN_80669c2c	default	136	
-80669cb4	main	FUN_80669cb4	default	320	
+80669cb4	main	luaM_growaux_	curated	320	
 8066a12c	main	FUN_8066a12c	default	112	
-8066a19c	main	FUN_8066a19c	default	732	
+8066a19c	main	ll_require	calls	732	
 8066a7b8	main	FUN_8066a7b8	default	128	
 8066a838	main	FUN_8066a838	default	540	
 8066aadc	main	FUN_8066aadc	default	140	
@@ -8774,7 +8774,7 @@ address	program	name	name_source	size	src_file
 8066b2e4	main	FUN_8066b2e4	default	52	
 8066b318	main	FUN_8066b318	default	136	
 8066b3a0	main	FUN_8066b3a0	default	264	
-8066b4c4	main	FUN_8066b4c4	default	752	
+8066b4c4	main	luaO_pushvfstring	curated	752	
 8066b7b4	main	FUN_8066b7b4	default	44	
 8066b7e0	main	FUN_8066b7e0	default	356	
 8066ba90	main	FUN_8066ba90	default	140	
@@ -8789,21 +8789,21 @@ address	program	name	name_source	size	src_file
 8066c1d8	main	FUN_8066c1d8	default	136	
 8066c260	main	FUN_8066c260	default	412	
 8066c3fc	main	FUN_8066c3fc	default	780	
-8066c708	main	FUN_8066c708	default	76	
+8066c708	main	error_expected	calls	76	
 8066c754	main	FUN_8066c754	default	248	
 8066c84c	main	FUN_8066c84c	default	752	
-8066cb3c	main	FUN_8066cb3c	default	52	
-8066cb70	main	FUN_8066cb70	default	224	
+8066cb3c	main	enterlevel	calls	52	
+8066cb70	main	check_match	calls	224	
 8066cc50	main	FUN_8066cc50	default	76	
 8066cc9c	main	FUN_8066cc9c	default	132	
 8066cd20	main	FUN_8066cd20	default	52	
 8066cd54	main	FUN_8066cd54	default	84	
 8066cda8	main	FUN_8066cda8	default	100	
-8066ce0c	main	FUN_8066ce0c	default	440	
-8066cfc4	main	FUN_8066cfc4	default	420	
-8066d168	main	FUN_8066d168	default	2564	
+8066ce0c	main	funcargs	calls	440	
+8066cfc4	main	prefixexp	calls	420	
+8066d168	main	forstat	calls	2564	
 8066dbbc	main	FUN_8066dbbc	default	856	
-8066df14	main	FUN_8066df14	default	1080	
+8066df14	main	simpleexp	calls	1080	
 8066e34c	main	FUN_8066e34c	default	8	
 8066e354	main	FUN_8066e354	default	80	
 8066e3a4	main	FUN_8066e3a4	default	80	
@@ -8825,40 +8825,40 @@ address	program	name	name_source	size	src_file
 8066f220	main	FUN_8066f220	default	404	
 8066f3b4	main	FUN_8066f3b4	default	136	
 8066f43c	main	FUN_8066f43c	default	300	
-8066f568	main	FUN_8066f568	default	564	
+8066f568	main	luaS_newlstr	curated	564	
 8066f79c	main	FUN_8066f79c	default	156	
-8066f838	main	str_upper	imported	220	
-8066f914	main	str_reverse	imported	224	
-8066fc74	main	str_sub	imported	256	
-8066fd74	main	str_rep	imported	152	
+8066f838	main	str_upper	name_table	220	
+8066f914	main	str_reverse	name_table	224	
+8066fc74	main	str_sub	name_table	256	
+8066fd74	main	str_rep	name_table	152	
 8066fe0c	main	FUN_8066fe0c	default	32	
-8066fe2c	main	str_len	imported	60	
-8066fe68	main	str_gfind	imported	12	
+8066fe2c	main	str_len	name_table	60	
+8066fe68	main	str_gfind	name_table	12	
 8066fe74	main	FUN_8066fe74	default	388	
 80670060	main	FUN_80670060	default	264	
-80670168	main	str_lower	imported	220	
-80670244	main	str_byte	imported	360	
-806703ac	main	str_gmatch	imported	108	
+80670168	main	str_lower	name_table	220	
+80670244	main	str_byte	name_table	360	
+806703ac	main	str_gmatch	name_table	108	
 80670418	main	FUN_80670418	default	72	
-80670460	main	str_format	imported	1516	
-80670b1c	main	str_dump	imported	120	
-80670b94	main	str_char	imported	240	
+80670460	main	str_format	name_table	1516	
+80670b1c	main	str_dump	name_table	120	
+80670b94	main	str_char	name_table	240	
 80670c84	main	FUN_80670c84	default	332	
 80670dd0	main	FUN_80670dd0	default	232	
 80670eb8	main	FUN_80670eb8	default	208	
 80670f88	main	FUN_80670f88	default	76	
-80670fd4	main	FUN_80670fd4	default	1632	
+80670fd4	main	capture_to_close	calls	1632	
 806716dc	main	FUN_806716dc	default	652	
-80671968	main	str_match	imported	8	
-80671970	main	str_find	imported	8	
-80671978	main	str_gsub	imported	1056	
+80671968	main	str_match	name_table	8	
+80671970	main	str_find	name_table	8	
+80671978	main	str_gsub	name_table	1056	
 8067200c	main	FUN_8067200c	default	224	
 806720ec	main	FUN_806720ec	default	156	
-806721d8	main	FUN_806721d8	default	308	
+806721d8	main	setnodevector	calls	308	
 8067230c	main	FUN_8067230c	default	72	
 80672354	main	FUN_80672354	default	300	
-80672480	main	FUN_80672480	default	696	
-80672738	main	FUN_80672738	default	172	
+80672480	main	findindex	calls	696	
+80672738	main	luaH_new	curated	172	
 806727e4	main	FUN_806727e4	default	120	
 8067285c	main	FUN_8067285c	default	252	
 80672958	main	FUN_80672958	default	92	
@@ -8866,23 +8866,23 @@ address	program	name	name_source	size	src_file
 80672af0	main	FUN_80672af0	default	144	
 80672b80	main	FUN_80672b80	default	532	
 80672d94	main	FUN_80672d94	default	908	
-80673120	main	FUN_80673120	default	212	
+80673120	main	luaH_set	calls	212	
 806731f4	main	FUN_806731f4	default	40	
 8067321c	main	FUN_8067321c	default	132	
 806732a0	main	FUN_806732a0	default	352	
-806734fc	main	tab_setn	imported	76	
+806734fc	main	tab_setn	name_table	76	
 80673548	main	FUN_80673548	default	72	
-80673590	main	tab_remove	imported	248	
-80673688	main	tab_insert	imported	300	
-806737b4	main	tab_foreach	imported	200	
-8067387c	main	tab_maxn	imported	244	
-80673970	main	tab_getn	imported	72	
-806739b8	main	tab_foreachi	imported	240	
+80673590	main	tab_remove	name_table	248	
+80673688	main	tab_insert	name_table	300	
+806737b4	main	tab_foreach	name_table	200	
+8067387c	main	tab_maxn	name_table	244	
+80673970	main	tab_getn	name_table	72	
+806739b8	main	tab_foreachi	name_table	240	
 80673aa8	main	FUN_80673aa8	default	136	
-80673b30	main	tab_concat	imported	332	
+80673b30	main	tab_concat	name_table	332	
 80673c7c	main	FUN_80673c7c	default	184	
 80673d34	main	FUN_80673d34	default	796	
-80674050	main	tab_sort	imported	152	
+80674050	main	tab_sort	name_table	152	
 80674164	main	FUN_80674164	default	172	
 80674210	main	FUN_80674210	default	104	
 80674278	main	FUN_80674278	default	104	
@@ -8892,7 +8892,7 @@ address	program	name	name_source	size	src_file
 806745b4	main	FUN_806745b4	default	464	
 806747b4	main	FUN_806747b4	default	192	
 80674864	main	FUN_80674864	default	908	
-80674c80	main	FUN_80674c80	default	64	
+80674c80	main	error	calls	64	
 80674cc0	main	FUN_80674cc0	default	72	
 80674d08	main	FUN_80674d08	default	36	
 80674d2c	main	FUN_80674d2c	default	88	
@@ -8908,46 +8908,46 @@ address	program	name	name_source	size	src_file
 806758c8	main	FUN_806758c8	default	132	
 8067594c	main	FUN_8067594c	default	588	
 80675c70	main	FUN_80675c70	default	144	
-80675d00	main	FUN_80675d00	default	460	
-80675ecc	main	FUN_80675ecc	default	684	
+80675d00	main	luaV_gettable	calls	460	
+80675ecc	main	luaV_settable	calls	684	
 80676178	main	FUN_80676178	default	204	
 80676244	main	FUN_80676244	default	312	
-8067639c	main	FUN_8067639c	default	592	
-806765ec	main	FUN_806765ec	default	5776	
+8067639c	main	luaV_concat	calls	592	
+806765ec	main	luaV_execute	calls	5776	
 80677d14	main	FUN_80677d14	default	96	
 80677d74	main	FUN_80677d74	default	96	
 80677dd4	main	FUN_80677dd4	default	24	
 80677dec	main	FUN_80677dec	default	212	
 80677ec0	main	FUN_80677ec0	default	156	
 80677f5c	main	FUN_80677f5c	default	132	
-80678c60	main	rfi_rfibat	imported	264	../src/system/lua/RfiLua.c
-80678d68	main	rfi_uartwrite	imported	168	../src/system/lua/RfiLua.c
+80678c60	main	rfi_rfibat	lua_binding	264	../src/system/lua/RfiLua.c
+80678d68	main	rfi_uartwrite	lua_binding	168	../src/system/lua/RfiLua.c
 80678e10	main	FUN_80678e10	default	268	../src/system/lua/RfiLua.c
-80678f1c	main	rfi_uartflush	imported	224	../src/system/lua/RfiLua.c
-80678ffc	main	rfi_dir	imported	436	../src/system/lua/RfiLua.c
-806791b0	main	rfi_fileclose	imported	188	../src/system/lua/RfiLua.c
-8067926c	main	rfi_filewrite	imported	232	../src/system/lua/RfiLua.c
+80678f1c	main	rfi_uartflush	lua_binding	224	../src/system/lua/RfiLua.c
+80678ffc	main	rfi_dir	lua_binding	436	../src/system/lua/RfiLua.c
+806791b0	main	rfi_fileclose	lua_binding	188	../src/system/lua/RfiLua.c
+8067926c	main	rfi_filewrite	lua_binding	232	../src/system/lua/RfiLua.c
 80679354	main	FUN_80679354	default	284	../src/system/lua/RfiLua.c
-8067961c	main	rfi_getpendingcaptures	imported	152	../src/system/lua/RfiLua.c
-806796b4	main	rfi_inspectpending	imported	184	../src/system/lua/RfiLua.c
-8067976c	main	rfi_inspectcrosshairs	imported	292	../src/system/lua/RfiLua.c
-80679890	main	rfi_inspectoverlay	imported	212	../src/system/lua/RfiLua.c
-80679964	main	rfi_inspectdrawer	imported	212	../src/system/lua/RfiLua.c
-80679a38	main	rfi_inspectdcf	imported	704	../src/system/lua/RfiLua.c
-80679e4c	main	rfi_setdouble	imported	360	../src/system/lua/RfiLua.c
-80679fb4	main	rfi_setint	imported	344	../src/system/lua/RfiLua.c
-8067a10c	main	rfi_setbool	imported	344	../src/system/lua/RfiLua.c
-8067a264	main	rfi_realtimeclock	imported	644	../src/system/lua/RfiLua.c
-8067a4e8	main	rfi_calibrated	imported	220	../src/system/lua/RfiLua.c
-8067a6d0	main	rfi_focus	imported	364	../src/system/lua/RfiLua.c
-8067a9a8	main	rfi_inputunmask	imported	372	../src/system/lua/RfiLua.c
-8067ab1c	main	rfi_inputmask	imported	376	../src/system/lua/RfiLua.c
-8067ac94	main	rfi_lensoffset	imported	352	../src/system/lua/RfiLua.c
-8067adf4	main	rfi_saveraw	imported	280	../src/system/lua/RfiLua.c
-8067b024	main	rfi_calibration	imported	312	../src/system/lua/RfiLua.c
-8067b15c	main	rfi_inputclear	imported	152	../src/system/lua/RfiLua.c
-8067b1f4	main	rfi_inputwait	imported	368	../src/system/lua/RfiLua.c
-8067b46c	main	rfi_scripts	imported	560	../src/system/lua/RfiLua.c
+8067961c	main	rfi_getpendingcaptures	lua_binding	152	../src/system/lua/RfiLua.c
+806796b4	main	rfi_inspectpending	lua_binding	184	../src/system/lua/RfiLua.c
+8067976c	main	rfi_inspectcrosshairs	lua_binding	292	../src/system/lua/RfiLua.c
+80679890	main	rfi_inspectoverlay	lua_binding	212	../src/system/lua/RfiLua.c
+80679964	main	rfi_inspectdrawer	lua_binding	212	../src/system/lua/RfiLua.c
+80679a38	main	rfi_inspectdcf	lua_binding	704	../src/system/lua/RfiLua.c
+80679e4c	main	rfi_setdouble	lua_binding	360	../src/system/lua/RfiLua.c
+80679fb4	main	rfi_setint	lua_binding	344	../src/system/lua/RfiLua.c
+8067a10c	main	rfi_setbool	lua_binding	344	../src/system/lua/RfiLua.c
+8067a264	main	rfi_realtimeclock	lua_binding	644	../src/system/lua/RfiLua.c
+8067a4e8	main	rfi_calibrated	lua_binding	220	../src/system/lua/RfiLua.c
+8067a6d0	main	rfi_focus	lua_binding	364	../src/system/lua/RfiLua.c
+8067a9a8	main	rfi_inputunmask	lua_binding	372	../src/system/lua/RfiLua.c
+8067ab1c	main	rfi_inputmask	lua_binding	376	../src/system/lua/RfiLua.c
+8067ac94	main	rfi_lensoffset	lua_binding	352	../src/system/lua/RfiLua.c
+8067adf4	main	rfi_saveraw	lua_binding	280	../src/system/lua/RfiLua.c
+8067b024	main	rfi_calibration	lua_binding	312	../src/system/lua/RfiLua.c
+8067b15c	main	rfi_inputclear	lua_binding	152	../src/system/lua/RfiLua.c
+8067b1f4	main	rfi_inputwait	lua_binding	368	../src/system/lua/RfiLua.c
+8067b46c	main	rfi_scripts	lua_binding	560	../src/system/lua/RfiLua.c
 8067b764	main	FUN_8067b764	default	452	../src/system/lua/RfiLua.c
 8067b928	main	FUN_8067b928	default	712	../src/system/lua/RfiLua.c
 8067bbf0	main	FUN_8067bbf0	default	164	../src/system/lua/RfiLua.c
@@ -8971,76 +8971,76 @@ address	program	name	name_source	size	src_file
 807e81b4	main	FUN_807e81b4	default	908	Zburn/Burn/Burn.c
 807e9640	main	FUN_807e9640	default	136	
 807e96c8	main	FUN_807e96c8	default	416	
-807e9868	main	cmd_wl	imported	16	
+807e9868	main	cmd_wl	command	16	
 807e9878	main	FUN_807e9878	default	520	
-807e9a80	main	cmd_rl	imported	16	
-807e9a90	main	cmd_mf	imported	100	
+807e9a80	main	cmd_rl	command	16	
+807e9a90	main	cmd_mf	command	100	
 807e9af4	main	FUN_807e9af4	default	476	
-807e9cd0	main	cmd_rv	imported	16	
-807e9ce0	main	cmd_wv	imported	648	Zcam/Zmisc/Monitor/Memory.c
+807e9cd0	main	cmd_rv	command	16	
+807e9ce0	main	cmd_wv	command	648	Zcam/Zmisc/Monitor/Memory.c
 807e9f7c	main	FUN_807e9f7c	default	296	
-807ea0a4	main	cmd_dumpx	imported	76	
-807ea0f0	main	cmd_dump	imported	168	
-807ea198	main	cmd_mi	imported	404	Zcam/Zmisc/Monitor/Memory.c
-807ea32c	main	cmd_mls	imported	432	
+807ea0a4	main	cmd_dumpx	command	76	
+807ea0f0	main	cmd_dump	command	168	
+807ea198	main	cmd_mi	command	404	Zcam/Zmisc/Monitor/Memory.c
+807ea32c	main	cmd_mls	command	432	
 807ea4dc	main	FUN_807ea4dc	default	780	
-807ea7e8	main	cmd_mxt	imported	120	
-807ea860	main	cmd_mt	imported	132	
-807ea8e4	main	cmd_dumpf	imported	352	Zcam/Zmisc/Monitor/Memory.c
-807eaa44	main	cmd_dramsize	imported	316	
-807eab80	main	cmd_ldstart	imported	48	
-807eabb0	main	cmd_ldstop	imported	16	
-807eabc0	main	cmd_hmpp	imported	1312	
-807eb0e0	main	cmd_hmpoff	imported	244	
-807eb1f0	main	cmd_dmstat	imported	1260	
-807eb6dc	main	cmd_hmpstat	imported	224	
-807eb7bc	main	cmd_npon	imported	308	
-807eb8f0	main	cmd_npoff	imported	52	
+807ea7e8	main	cmd_mxt	command	120	
+807ea860	main	cmd_mt	command	132	
+807ea8e4	main	cmd_dumpf	command	352	Zcam/Zmisc/Monitor/Memory.c
+807eaa44	main	cmd_dramsize	command	316	
+807eab80	main	cmd_ldstart	command	48	
+807eabb0	main	cmd_ldstop	command	16	
+807eabc0	main	cmd_hmpp	command	1312	
+807eb0e0	main	cmd_hmpoff	command	244	
+807eb1f0	main	cmd_dmstat	command	1260	
+807eb6dc	main	cmd_hmpstat	command	224	
+807eb7bc	main	cmd_npon	command	308	
+807eb8f0	main	cmd_npoff	command	52	
 807ec4fc	main	FUN_807ec4fc	default	420	
 807ec6a0	main	FUN_807ec6a0	default	200	
 807ec768	main	FUN_807ec768	default	244	
 807ec85c	main	FUN_807ec85c	default	252	
-807ec958	main	cmd_sdioi	imported	468	
-807ecb2c	main	cmd_sdiori	imported	920	
-807ecec4	main	cmd_sdiorc	imported	388	Zcam/Zmisc/Monitor/Sdio.c
-807ed048	main	cmd_sdiosb	imported	320	
-807ed188	main	cmd_sdiowr	imported	176	
-807ed238	main	cmd_sdiorr	imported	168	
-807ed2e0	main	cmd_sdiowm	imported	332	Zcam/Zmisc/Monitor/Sdio.c
-807ed42c	main	cmd_sdiorm	imported	336	Zcam/Zmisc/Monitor/Sdio.c
-807ed57c	main	cmd_sdiowmb	imported	468	Zcam/Zmisc/Monitor/Sdio.c
-807ed750	main	cmd_sdiormb	imported	488	Zcam/Zmisc/Monitor/Sdio.c
-807ed938	main	cmd_sdioset	imported	148	
-807ed9cc	main	cmd_sdioget	imported	144	
-807eda5c	main	cmd_sdiow	imported	404	
-807ee3f0	main	cmd_rtc	imported	148	
-807ee484	main	cmd_rtcset	imported	872	
-807ee7ec	main	cmd_rtcget	imported	232	
+807ec958	main	cmd_sdioi	command	468	
+807ecb2c	main	cmd_sdiori	command	920	
+807ecec4	main	cmd_sdiorc	command	388	Zcam/Zmisc/Monitor/Sdio.c
+807ed048	main	cmd_sdiosb	command	320	
+807ed188	main	cmd_sdiowr	command	176	
+807ed238	main	cmd_sdiorr	command	168	
+807ed2e0	main	cmd_sdiowm	command	332	Zcam/Zmisc/Monitor/Sdio.c
+807ed42c	main	cmd_sdiorm	command	336	Zcam/Zmisc/Monitor/Sdio.c
+807ed57c	main	cmd_sdiowmb	command	468	Zcam/Zmisc/Monitor/Sdio.c
+807ed750	main	cmd_sdiormb	command	488	Zcam/Zmisc/Monitor/Sdio.c
+807ed938	main	cmd_sdioset	command	148	
+807ed9cc	main	cmd_sdioget	command	144	
+807eda5c	main	cmd_sdiow	command	404	
+807ee3f0	main	cmd_rtc	command	148	
+807ee484	main	cmd_rtcset	command	872	
+807ee7ec	main	cmd_rtcget	command	232	
 807ee93c	main	FUN_807ee93c	default	1160	
 807eedc4	main	FUN_807eedc4	default	96	
-807eee24	main	cmd_rtcset_timeout	imported	472	
-807eeffc	main	cmd_rtcget_timeout	imported	152	
-807ef094	main	cmd_rtcset_inforeg	imported	204	
-807ef160	main	cmd_rtcget_inforeg	imported	152	
-807ef1f8	main	cmd_sleep	imported	120	
+807eee24	main	cmd_rtcset_timeout	command	472	
+807eeffc	main	cmd_rtcget_timeout	command	152	
+807ef094	main	cmd_rtcset_inforeg	command	204	
+807ef160	main	cmd_rtcget_inforeg	command	152	
+807ef1f8	main	cmd_sleep	command	120	
 807ef2dc	main	FUN_807ef2dc	default	348	Zcam/Zmisc/Services/Script.c
 807ef438	main	FUN_807ef438	default	80	Zcam/Zmisc/Services/Script.c
 807ef488	main	FUN_807ef488	default	132	
-807ef9d4	main	cmd_cr	imported	416	
-807efb74	main	cmd_getexp	imported	256	
-807efc74	main	cmd_setexp	imported	200	
-807efd3c	main	cmd_wbs	imported	156	
-807efdd8	main	cmd_wbg	imported	84	
-807efe2c	main	cmd_wbm	imported	92	
-807efe88	main	cmd_aem	imported	104	
-807efef0	main	cmd_afwinget	imported	76	
-807eff3c	main	cmd_afwinset	imported	92	
-807eff98	main	cmd_wbcalib	imported	16	
-807effa8	main	cmd_stat	imported	88	
-807f0000	main	cmd_statdebug	imported	48	
-807f0030	main	cmd_ei	imported	112	
-807f00a0	main	cmd_algtime	imported	8	
-807f00a8	main	cmd_aecfg	imported	80	
+807ef9d4	main	cmd_cr	command	416	
+807efb74	main	cmd_getexp	command	256	
+807efc74	main	cmd_setexp	command	200	
+807efd3c	main	cmd_wbs	command	156	
+807efdd8	main	cmd_wbg	command	84	
+807efe2c	main	cmd_wbm	command	92	
+807efe88	main	cmd_aem	command	104	
+807efef0	main	cmd_afwinget	command	76	
+807eff3c	main	cmd_afwinset	command	92	
+807eff98	main	cmd_wbcalib	command	16	
+807effa8	main	cmd_stat	command	88	
+807f0000	main	cmd_statdebug	command	48	
+807f0030	main	cmd_ei	command	112	
+807f00a0	main	cmd_algtime	command	8	
+807f00a8	main	cmd_aecfg	command	80	
 807f023c	main	FUN_807f023c	default	1204	Zcam/Zmisc/Monitor/SymbolUtils.c
 807f06f0	main	FUN_807f06f0	default	1124	Zcam/Zmisc/Monitor/SymbolUtils.c
 807f0b54	main	FUN_807f0b54	default	180	Zcam/Zmisc/Monitor/SymbolUtils.c
@@ -9048,15 +9048,15 @@ address	program	name	name_source	size	src_file
 807f0c38	main	FUN_807f0c38	default	528	Zcam/Zmisc/Monitor/SymbolUtils.c
 807f1178	main	FUN_807f1178	default	204	
 807f1244	main	FUN_807f1244	default	164	
-807f130c	main	psBlock	func_string	1288	Zcam/Zmisc/Services/Utils.c
+807f130c	main	FUN_807f130c	default	1288	Zcam/Zmisc/Services/Utils.c
 807f1814	main	FUN_807f1814	default	304	Zcam/Zmisc/Services/Utils.c
 807f1948	main	FUN_807f1948	default	956	
 807f1d04	main	FUN_807f1d04	default	3020	Zcam/Zmisc/Services/Utils.c
 807f2ae0	main	FUN_807f2ae0	default	920	Zcam/Zmisc/Services/Utils.c
 807f2ee8	main	FUN_807f2ee8	default	280	
-807f3294	main	cmd_custom	imported	276	Zcam/Zmisc/Monitor/Custom.c
-807f33a8	main	cmd_typer	imported	160	
-807f3448	main	cmd_typerdebug	imported	116	
+807f3294	main	cmd_custom	command	276	Zcam/Zmisc/Monitor/Custom.c
+807f33a8	main	cmd_typer	command	160	
+807f3448	main	cmd_typerdebug	command	116	
 807fcf54	main	FUN_807fcf54	default	124	
 807fcfd0	main	FUN_807fcfd0	default	92	
 807fd244	main	FUN_807fd244	default	468	
@@ -9157,120 +9157,120 @@ address	program	name	name_source	size	src_file
 8081198c	main	FUN_8081198c	default	204	
 80811c0c	main	FUN_80811c0c	default	252	Zcam/Zmisc/Monitor/Basic.c
 80811d08	main	FUN_80811d08	default	172	Zcam/Zmisc/Monitor/Basic.c
-808143e8	main	cmd_smed	imported	684	
-80814694	main	cmd_mountdram	imported	136	
-8081471c	main	cmd_mount	imported	292	
-80814840	main	cmd_mountx	imported	272	
-80814950	main	cmd_setfat	imported	296	
-80814a78	main	cmd_format	imported	364	
-80814be4	main	cmd_flush	imported	296	
-80814d0c	main	cmd_gms	imported	168	
-80814db4	main	cmd_goms	imported	220	
+808143e8	main	cmd_smed	command	684	
+80814694	main	cmd_mountdram	command	136	
+8081471c	main	cmd_mount	command	292	
+80814840	main	cmd_mountx	command	272	
+80814950	main	cmd_setfat	command	296	
+80814a78	main	cmd_format	command	364	
+80814be4	main	cmd_flush	command	296	
+80814d0c	main	cmd_gms	command	168	
+80814db4	main	cmd_goms	command	220	
 80814e90	main	FUN_80814e90	default	388	
-80815014	main	cmd_lock	imported	28	
-80815030	main	cmd_unlock	imported	28	
-8081504c	main	cmd_delete	imported	28	
-80815068	main	cmd_copy	imported	28	
-80815084	main	cmd_move	imported	28	
-808150a0	main	cmd_copyto	imported	232	Zcam/Zmisc/Monitor/Fs.c
-80815188	main	cmd_delall	imported	216	
-80815260	main	cmd_dcfdump	imported	256	Zcam/Zmisc/Monitor/Fs.c
-80815360	main	cmd_dcfdumpraw	imported	152	Zcam/Zmisc/Monitor/Fs.c
-808153f8	main	cmd_dcfdumpobj	imported	152	Zcam/Zmisc/Monitor/Fs.c
-80815490	main	cmd_dcfdumpobjindex	imported	276	Zcam/Zmisc/Monitor/Fs.c
+80815014	main	cmd_lock	command	28	
+80815030	main	cmd_unlock	command	28	
+8081504c	main	cmd_delete	command	28	
+80815068	main	cmd_copy	command	28	
+80815084	main	cmd_move	command	28	
+808150a0	main	cmd_copyto	command	232	Zcam/Zmisc/Monitor/Fs.c
+80815188	main	cmd_delall	command	216	
+80815260	main	cmd_dcfdump	command	256	Zcam/Zmisc/Monitor/Fs.c
+80815360	main	cmd_dcfdumpraw	command	152	Zcam/Zmisc/Monitor/Fs.c
+808153f8	main	cmd_dcfdumpobj	command	152	Zcam/Zmisc/Monitor/Fs.c
+80815490	main	cmd_dcfdumpobjindex	command	276	Zcam/Zmisc/Monitor/Fs.c
 808155a4	main	FUN_808155a4	default	1112	Zcam/Zmisc/Monitor/Fs.c
-808159fc	main	cmd_cfread	imported	20	
-80815a10	main	cmd_ideread	imported	20	
-80815a24	main	cmd_ataread	imported	20	
-80815a38	main	cmd_sdread	imported	144	
-80815ac8	main	cmd_msread	imported	20	
-80815adc	main	cmd_nandread	imported	20	
-80815af0	main	cmd_nandnsread	imported	20	
-80815b04	main	cmd_noraread	imported	20	
-80815b18	main	cmd_noriread	imported	20	
-80815b2c	main	cmd_ssfdcread	imported	20	
-80816008	main	cmd_cfflush	imported	24	
-80816020	main	cmd_msflush	imported	24	
-80816038	main	cmd_msflushp	imported	1048	Zcam/Zmisc/Monitor/Fs.c
-80816450	main	cmd_nandflush	imported	24	
-80816468	main	cmd_nandnsrflush	imported	24	
-80816480	main	cmd_ssfdcerase	imported	564	
-808166b4	main	cmd_nanderase	imported	532	
-808168c8	main	cmd_norerase	imported	264	Zcam/Zmisc/Monitor/Fs.c
-808169d0	main	cmd_cferase	imported	496	Zcam/Zmisc/Monitor/Fs.c
-80816bc0	main	cmd_cd	imported	184	
-80816c78	main	cmd_cdc	imported	240	Zcam/Zmisc/Monitor/Fs.c
-80816d68	main	cmd_dir	imported	804	Zcam/Zmisc/Monitor/Fs.c
-8081708c	main	cmd_ren	imported	200	
-80817154	main	cmd_mkdir	imported	156	
-808171f0	main	cmd_del	imported	236	
-808172dc	main	cmd_burstmode	imported	120	
-8081783c	main	cmd_msextra	imported	24	
-80817854	main	cmd_nandextra	imported	24	
-8081786c	main	cmd_ssfdcextra	imported	24	
-80817c30	main	cmd_ssfdcreadp	imported	20	
-80817c44	main	cmd_nandreadp	imported	20	
-80817c58	main	cmd_nandnsreadp	imported	20	
-80817f64	main	cmd_ssfdcwritep	imported	20	
-80817f78	main	cmd_nandwritep	imported	20	
-8081813c	main	cmd_cfwrite	imported	20	
-80818150	main	cmd_atawrite	imported	20	
-80818164	main	cmd_sdwrite	imported	456	Zcam/Zmisc/Monitor/Fs.c
-8081832c	main	cmd_ssfdcreset	imported	108	
-80818398	main	cmd_msreadp	imported	532	Zcam/Zmisc/Monitor/Fs.c
-808185ac	main	cmd_norreadp	imported	476	Zcam/Zmisc/Monitor/Fs.c
-80818788	main	cmd_atadma	imported	104	
-808187f0	main	cmd_nandimg	imported	720	Zcam/Zmisc/Monitor/Fs.c
-80818ac0	main	cmd_fcuram	imported	424	Zcam/Zmisc/Monitor/Fs.c
-80818c68	main	cmd_sdblen	imported	120	
+808159fc	main	cmd_cfread	command	20	
+80815a10	main	cmd_ideread	command	20	
+80815a24	main	cmd_ataread	command	20	
+80815a38	main	cmd_sdread	command	144	
+80815ac8	main	cmd_msread	command	20	
+80815adc	main	cmd_nandread	command	20	
+80815af0	main	cmd_nandnsread	command	20	
+80815b04	main	cmd_noraread	command	20	
+80815b18	main	cmd_noriread	command	20	
+80815b2c	main	cmd_ssfdcread	command	20	
+80816008	main	cmd_cfflush	command	24	
+80816020	main	cmd_msflush	command	24	
+80816038	main	cmd_msflushp	command	1048	Zcam/Zmisc/Monitor/Fs.c
+80816450	main	cmd_nandflush	command	24	
+80816468	main	cmd_nandnsrflush	command	24	
+80816480	main	cmd_ssfdcerase	command	564	
+808166b4	main	cmd_nanderase	command	532	
+808168c8	main	cmd_norerase	command	264	Zcam/Zmisc/Monitor/Fs.c
+808169d0	main	cmd_cferase	command	496	Zcam/Zmisc/Monitor/Fs.c
+80816bc0	main	cmd_cd	command	184	
+80816c78	main	cmd_cdc	command	240	Zcam/Zmisc/Monitor/Fs.c
+80816d68	main	cmd_dir	command	804	Zcam/Zmisc/Monitor/Fs.c
+8081708c	main	cmd_ren	command	200	
+80817154	main	cmd_mkdir	command	156	
+808171f0	main	cmd_del	command	236	
+808172dc	main	cmd_burstmode	command	120	
+8081783c	main	cmd_msextra	command	24	
+80817854	main	cmd_nandextra	command	24	
+8081786c	main	cmd_ssfdcextra	command	24	
+80817c30	main	cmd_ssfdcreadp	command	20	
+80817c44	main	cmd_nandreadp	command	20	
+80817c58	main	cmd_nandnsreadp	command	20	
+80817f64	main	cmd_ssfdcwritep	command	20	
+80817f78	main	cmd_nandwritep	command	20	
+8081813c	main	cmd_cfwrite	command	20	
+80818150	main	cmd_atawrite	command	20	
+80818164	main	cmd_sdwrite	command	456	Zcam/Zmisc/Monitor/Fs.c
+8081832c	main	cmd_ssfdcreset	command	108	
+80818398	main	cmd_msreadp	command	532	Zcam/Zmisc/Monitor/Fs.c
+808185ac	main	cmd_norreadp	command	476	Zcam/Zmisc/Monitor/Fs.c
+80818788	main	cmd_atadma	command	104	
+808187f0	main	cmd_nandimg	command	720	Zcam/Zmisc/Monitor/Fs.c
+80818ac0	main	cmd_fcuram	command	424	Zcam/Zmisc/Monitor/Fs.c
+80818c68	main	cmd_sdblen	command	120	
 80818ce0	main	FUN_80818ce0	default	296	Zcam/Zmisc/Monitor/Fs.c
 80818fb4	main	FUN_80818fb4	default	336	Zcam/Zmisc/Monitor/Fs.c
-80819104	main	cmd_msleep	imported	168	
-808191ac	main	cmd_getmattr	imported	248	
-808192a4	main	cmd_mretry	imported	712	
-8081956c	main	cmd_mreset	imported	216	
-80819644	main	cmd_mserial	imported	272	
-80819754	main	cmd_merase	imported	148	
-808197e8	main	cmd_msetibd	imported	228	
-808198cc	main	cmd_mgetibd	imported	232	
-808199b4	main	cmd_mspeedtest	imported	1328	Zcam/Zmisc/Monitor/Fs.c
-80819ee4	main	cmd_mdirect	imported	964	Zcam/Zmisc/Monitor/Fs.c
-8081a2a8	main	cmd_mparam	imported	688	
+80819104	main	cmd_msleep	command	168	
+808191ac	main	cmd_getmattr	command	248	
+808192a4	main	cmd_mretry	command	712	
+8081956c	main	cmd_mreset	command	216	
+80819644	main	cmd_mserial	command	272	
+80819754	main	cmd_merase	command	148	
+808197e8	main	cmd_msetibd	command	228	
+808198cc	main	cmd_mgetibd	command	232	
+808199b4	main	cmd_mspeedtest	command	1328	Zcam/Zmisc/Monitor/Fs.c
+80819ee4	main	cmd_mdirect	command	964	Zcam/Zmisc/Monitor/Fs.c
+8081a2a8	main	cmd_mparam	command	688	
 8081a558	main	FUN_8081a558	default	160	
-8081a5f8	main	cmd_flashdump	imported	2416	Zcam/Zmisc/Monitor/Fs.c
-8081bbe0	main	cmd_tt	imported	64	
-8081bcac	main	cmd_tt2	imported	2692	Zcam/Zmisc/Monitor/MonitorOs.cpp
-8081c730	main	cmd_tcreset	imported	16	
-8081c740	main	cmd_txt	imported	832	
+8081a5f8	main	cmd_flashdump	command	2416	Zcam/Zmisc/Monitor/Fs.c
+8081bbe0	main	cmd_tt	command	64	
+8081bcac	main	cmd_tt2	command	2692	Zcam/Zmisc/Monitor/MonitorOs.cpp
+8081c730	main	cmd_tcreset	command	16	
+8081c740	main	cmd_txt	command	832	
 8081ca80	main	thunk_FUN_803d92e4	default	16	
 8081ca90	main	thunk_FUN_803d4974	default	16	
 8081caa0	main	thunk_FUN_801bd8a0	default	16	
-8081cab0	main	cmd_ipcqreset	imported	60	
-8081caec	main	cmd_ipcqi	imported	1020	
-8081cee8	main	cmd_qi	imported	928	
+8081cab0	main	cmd_ipcqreset	command	60	
+8081caec	main	cmd_ipcqi	command	1020	
+8081cee8	main	cmd_qi	command	928	
 8081d288	main	thunk_FUN_803d4c20	default	16	
-8081d298	main	cmd_smt	imported	60	
-8081d2d8	main	cmd_isrt2	imported	1816	Zcam/Zmisc/Monitor/MonitorOs.cpp
+8081d298	main	cmd_smt	command	60	
+8081d2d8	main	cmd_isrt2	command	1816	Zcam/Zmisc/Monitor/MonitorOs.cpp
 8081d9f0	main	thunk_FUN_803d5280	default	16	
-8081da00	main	cmd_isrt2cop	imported	24	
-8081da18	main	cmd_tt2cop	imported	24	
-8081da30	main	cmd_isrtcop	imported	24	
-8081da48	main	cmd_ttcop	imported	24	
-8081da60	main	cmd_tcresetcop	imported	24	
-8081da78	main	cmd_txtcop	imported	24	
-8081da90	main	cmd_tmrtcop	imported	24	
-8081daa8	main	cmd_qtcop	imported	24	
-8081dac0	main	cmd_qicop	imported	24	
-8081dad8	main	cmd_etcop	imported	24	
-8081daf0	main	cmd_smtcop	imported	24	
-8081db10	main	cmd_top	imported	920	
-8081dea8	main	cmd_csw	imported	32	
-8081e444	main	cmd_configpack	imported	60	
+8081da00	main	cmd_isrt2cop	command	24	
+8081da18	main	cmd_tt2cop	command	24	
+8081da30	main	cmd_isrtcop	command	24	
+8081da48	main	cmd_ttcop	command	24	
+8081da60	main	cmd_tcresetcop	command	24	
+8081da78	main	cmd_txtcop	command	24	
+8081da90	main	cmd_tmrtcop	command	24	
+8081daa8	main	cmd_qtcop	command	24	
+8081dac0	main	cmd_qicop	command	24	
+8081dad8	main	cmd_etcop	command	24	
+8081daf0	main	cmd_smtcop	command	24	
+8081db10	main	cmd_top	command	920	
+8081dea8	main	cmd_csw	command	32	
+8081e444	main	cmd_configpack	command	60	
 8081e480	main	FUN_8081e480	default	556	Zcam/Zmisc/Monitor/Ip.cpp
 8081e6ac	main	FUN_8081e6ac	default	880	
-8081ea1c	main	cmd_loadipu	imported	280	Zcam/Zmisc/Monitor/Ip.cpp
-8081eb34	main	cmd_siit	imported	104	
-8081eb9c	main	cmd_ipucfg	imported	248	
+8081ea1c	main	cmd_loadipu	command	280	Zcam/Zmisc/Monitor/Ip.cpp
+8081eb34	main	cmd_siit	command	104	
+8081eb9c	main	cmd_ipucfg	command	248	
 8081ecb4	main	FUN_8081ecb4	default	220	
 8081eda0	main	FUN_8081eda0	default	744	Os/Jpeg/Read.c
 8081f148	main	FUN_8081f148	default	548	
@@ -9305,7 +9305,7 @@ bfc085ac	main	FUN_bfc085ac	default	172
 810004bc	boot	FUN_810004bc	default	104	
 8100052c	boot	FUN_8100052c	default	116	
 81000a10	boot	FUN_81000a10	default	292	
-81000c9c	boot	entry	imported	20	
+81000c9c	boot	entry	other	20	
 81000cb8	boot	FUN_81000cb8	default	56	
 81000cf4	boot	FUN_81000cf4	default	44	
 81000d24	boot	FUN_81000d24	default	124	

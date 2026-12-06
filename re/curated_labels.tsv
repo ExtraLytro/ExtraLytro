@@ -1,0 +1,16 @@
+803be330	LogPrintf	func	named by curated label: printf-style debug logger; receives 634 format strings ("HDR running in %s memory mode", "timestamp = %lu", ...)
+80190284	RfiAssertFailed	func	named by curated label: Lytro assert handler; receives "Failed assertion: %s" plus a ../src/ file path at 793 call sites
+803beb0c	SdkAssertFailed	func	named by curated label: SDK/libc assert handler; receives "Failed assertion `%s' at line %d of `%s'." at 332 call sites
+80658184	index2adr	func	named by curated label: lapi.c static; first callee of lua_remove/lua_insert/lua_pushvalue/lua_replace/lua_getfield/lua_setfield
+803f2d54	strlen	func	named by curated label: libc; called by luaL_addstring before luaL_addlstring, and by lua_getfield/lua_setfield before luaS_newlstr (luaS_new macro)
+803f2a94	strcmp	func	named by curated label: libc; luaL_checkoption compares the option name against each list entry with it
+8066f568	luaS_newlstr	func	named by curated label: lstring.c; called by lua_getfield/lua_setfield after strlen (luaS_new macro)
+8066b4c4	luaO_pushvfstring	func	named by curated label: lobject.c; called by lua_pushfstring and luaG_runerror
+806620c4	luaG_errormsg	func	named by curated label: ldebug.c; sole callee of lua_error, also called by luaG_runerror
+8066218c	luaG_runerror	func	named by curated label: ldebug.c; calls luaO_pushvfstring + luaG_errormsg; called by lua_replace ("no calling environment") and the luaM_* error paths
+80672738	luaH_new	func	named by curated label: ltable.c; callee of lua_createtable after the GC check
+806658c4	luaC_step	func	named by curated label: lgc.c; luaC_checkGC target called first by lua_createtable/lua_pushfstring/lua_pushcclosure
+80663cfc	luaF_newCclosure	func	named by curated label: lfunc.c; callee of lua_pushcclosure besides the GC step
+80669c08	luaM_toobig	func	named by curated label: lmem.c; references "memory allocation error: block too big" and only calls luaG_runerror
+80669cb4	luaM_growaux_	func	named by curated label: lmem.c; also references the block-too-big message (inlined luaM_toobig) and calls luaG_runerror twice
+8065dbe0	addk	func	named by curated label: lcode.c; references "constant table overflow" and calls luaH_set then luaM_growaux_

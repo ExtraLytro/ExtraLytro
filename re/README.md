@@ -13,32 +13,46 @@ $PY -I re/cmdtable.py firmware/stock/1.0a208-u.bin re/commands.tsv   # monitor c
 $PY -I re/carve.py    firmware/stock/1.0a208-u.bin                   # ELFs + segment blobs -> re/build/
 $PY -I re/labels.py                                                  # -> re/build/labels.tsv
 $PY -I re/nametables.py firmware/stock/1.0a208-u.bin                 # Lua lib tables, appends labels
-./re/ghidra/run_headless.sh                                          # Ghidra project + function export (~2.5 min)
+$PY -I re/candidates.py                                              # name-bearing strings -> re/build/candidates.tsv
+./re/ghidra/run_headless.sh                                          # Ghidra project + naming passes + export (~3 min)
+$PY -I re/luainfer.py                                                # Lua C API by call-order -> re/lua_api_labels.tsv
+$PY -I re/labels.py && ./re/ghidra/rename_only.sh                    # fold curated + Lua API labels back in
 $PY -I re/funcmap.py                                                 # -> re/functions.tsv (+ summary)
+$PY -I re/cmddoc.py                                                  # -> re/MONITOR_COMMANDS.md
+./re/ghidra/callgraph.sh                                             # -> re/build/callgraph_main.tsv (read-only)
 ```
 
 After changing a labelling script, `./re/ghidra/rename_only.sh` re-applies labels
 and names to the saved project without re-running auto-analysis.
 
 ## What the map contains so far (2026-12-06)
-- **9,306 functions** in the main program (Ghidra auto-analysis), **~610 named**:
-  - **312 monitor-command handlers** `cmd_<name>` (the help text is the function
-    comment), from 320 commands across the `rfi*` table (130), the Zoran
-    media/NAND table (77), the memory/debug tables, the ThreadX and COP thread
-    tables, AE/AWB and IPU.
-  - **115 Lua 5.1.4 library functions**, named per the Lua sources (`luaB_print`,
-    `str_format`, `io_popen`, `f_write`, …), from their `luaL_Reg` tables.
-  - **26 `rfi.*` Lua bindings** `rfi_<name>` (`rfi_saveraw`, `rfi_inputwait`,
-    `rfi_setint`, …). Each one was checked against its own error/assert strings.
-    The registrations of the rest (e.g. `___monitor`) aren't resolved yet.
-  - ~40 named from `Func()` / `RfiFoo:` log prefixes.
+- **9,300 functions** in the main program (Ghidra auto-analysis), **741 named (8.0%)**.
+  `functions.tsv` column `name_source` says which pass named each one:
+  | Source | Count | How |
+  |---|---|---|
+  | `command` | 298 | monitor-command handlers `cmd_<name>`, help text as comment (320 commands; see `MONITOR_COMMANDS.md`) |
+  | `name_table` | 115 | Lua 5.1.4 library functions (`luaB_print`, `str_format`, …) from their `luaL_Reg` tables |
+  | `lua_api` | 68 | Lua C API / lauxlib (`lua_setfield`, `luaL_checkinteger`, …) by `luainfer.py`: callee-order templates from the Lua 5.1.4 libs, voting, a source-order (LIS) check, then gap fill. Each checked against its own callees |
+  | `calls` | 58 | `NameFromCalls.java`: the call just before a `"Foo failed"` log whose return value (v0, delay-slot aware) feeds the branch, by majority vote; plus ThreadX/NetX services that carry their own name string (`_tx_queue_send`, `nx_tcp_socket_delete`, …) |
+  | `lua_binding` | 26 | `rfi.*` Lua bindings `rfi_<name>` from `___<name>` registrations (`___monitor` etc. still unresolved) |
+  | `func_string` / `log_prefix` | 24 / 10 | `NameFromStrings.java`: `__func__` strings and `RfiFoo():` log prefixes, filtered by a function-name shape check |
+  | `curated` | 16 | `curated_labels.tsv`, hand-checked with evidence: `LogPrintf` (634 format strings), `RfiAssertFailed` (793 sites), `SdkAssertFailed` (332), `strlen`, `strcmp`, Lua internals (`luaS_newlstr`, `luaG_runerror`, `luaH_new`, `luaC_step`, …) |
+  | `callback_table` / other | 9 | event callback tables |
 - **1,927 functions grouped into per-source-file namespaces** (e.g. `RfiCapture::`,
   `RfiGestures::`, `RfiCF001B::`, the lens driver) from the assert file paths.
   Coverage is biggest in control/modes (297), system/coach (128), metadata (102)
   and widgets (100).
-- ThreadX/NetX/Zoran SDK APIs carry **no symbols**. Their names appear only inside
-  log messages, so they're still `FUN_*`. A next pass can name them from those
-  messages or by matching against the now-open Eclipse ThreadX source.
+- **Call graph**: 50,998 call sites exported to `re/build/callgraph_main.tsv`.
+- **The four COP ELFs** (`0xBFC08000`, with symbol tables) are Green Hills-built
+  audio-codec kernels (psychoacoustic masking, NMR, DCT/FFT). They aren't part of
+  the imaging path and can be ignored for CFW work.
+- **Symbol-file lead:** the monitor's `sym`/`dis` commands and `!dumpstack` read an
+  nm-style map from `A:\Main.sort.txt` (`.adr`/`.oft`/`.str`) or
+  `\RESOURCE\main.sort.txt`. Those files aren't on this unit's A: drive, but a dev
+  unit or another firmware dump that has them would give the full symbol table.
+- Most ThreadX/NetX/Zoran SDK functions carry **no symbols** and are still `FUN_*`.
+  The next pass is matching against the now-open Eclipse ThreadX/NetX source
+  (same call-order technique as `luainfer.py`).
 
 ### Key handlers for the RAM-only prototyping step
 | Command | Handler | Args / help |
@@ -97,8 +111,16 @@ use File → Open Project → `F:\ExtraLytro\re\project\lytro_f01.gpr`. Launch i
 | `ghidra/NameLuaBindings.java` | Post-analysis: names `rfi.*` C bindings from their `___<name>` registrations |
 | `ghidra/rename_only.sh` | Re-applies labels/names to the saved project, no re-analysis |
 | `ghidra/NameFromStrings.java` | Post-analysis: names functions from their `__func__` log strings, tags source files, exports TSV |
+| `candidates.py` | Finds name-bearing strings (own-name literals, `"Foo failed"`, assert/format strings, `lua_strings.tsv`) → `re/build/candidates.tsv` |
+| `lua_strings.tsv` | Reviewed Lua 5.1.4 error message → function table used by `candidates.py` |
+| `ghidra/NameFromCalls.java` | Post-analysis: names functions from `candidates.tsv` (own-name strings, failed-call callees) and reports logger/assert targets |
+| `luainfer.py` | Infers Lua C API / lauxlib names from library call-order templates → `lua_api_labels.tsv` |
+| `curated_labels.tsv` | Hand-verified names with evidence (loggers, asserts, libc, Lua internals) |
+| `ghidra/ExportCallGraph.java`, `ghidra/callgraph.sh` | Read-only call-graph export → `re/build/callgraph_main.tsv` |
 | `ghidra/run_headless.sh` | Runs all of the above headless |
 | `funcmap.py` | Merges the Ghidra export into `functions.tsv` and prints coverage stats |
+| `cmddoc.py` | Generates `MONITOR_COMMANDS.md` with each command's safety class from `extralytro/safety.py` |
+| `MONITOR_COMMANDS.md` | **The monitor command reference**, grouped by table |
 | `commands.tsv` | **The monitor command map**: every command, handler address, args, help |
 | `functions.tsv` | **The function map**: address, name, how it was named, source file |
 

@@ -29,6 +29,22 @@ BLOCKED = {
     "cfflush": "writes contents into a CF file",
     "msflush": "writes contents into a file",
     "msflushp": "writes physical contents into a file",
+    # found in the firmware's command tables (re/MONITOR_COMMANDS.md), 2026-12-06
+    "rfical": "re-runs the per-unit calibration (overwrites this camera's calibration)",
+    "rfimcusetserno": "rewrites the camera serial number (the Wi-Fi unlock is derived from it)",
+    "rfideldcf": "deletes all DCF images",
+    "rfiemergencypower": "overrides battery emergency-power limits",
+    "rficharger": "reads/writes charger IC registers",
+    "rfireboottolowbat": "reboots into low-battery mode",
+    "delete": "deletes a media object",
+    "merase": "erases media sectors",
+    "cferase": "erases CF sectors",
+    "norerase": "erases the whole NOR media",
+    "ssfdcerase": "erases the whole SSFDC media",
+    "ssfdcreset": "resets the SSFDC media",
+    "mreset": "resets a media device",
+    "setfat": "changes the FAT format type",
+    "msetibd": "writes dummy IBD data",
 }
 
 # Commands that write memory / lower protections. Allowed, but logged loudly.
@@ -42,6 +58,13 @@ RISKY = {
     "rfireboot": "reboots the camera",
     "jtag": "enables JTAG",
     "rfiunbrick": "clears the bricked flag",
+    "mf": "fills memory with a value",
+    "crash": "forces a system crash (debug console)",
+    "npon": "changes null-pointer protection",
+    "sdiowr": "writes an SDIO (Wi-Fi chip) register",
+    "sdiowm": "writes SDIO (Wi-Fi chip) bytes",
+    "sdiowmb": "writes SDIO (Wi-Fi chip) blocks",
+    "sdblen": "changes the SD block length",
 }
 
 

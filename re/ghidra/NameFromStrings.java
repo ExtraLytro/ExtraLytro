@@ -24,6 +24,39 @@ public class NameFromStrings extends GhidraScript {
         return v == null ? null : v.toString();
     }
 
+    /**
+     * A plausible C function name: CamelCase with at least two capitals (or an
+     * underscore plus a capital), at least 8 chars, not a Hungarian-notation
+     * variable (psBlock, ulSize, bEnable, ...) and not ALL_CAPS / lowercase.
+     */
+    static boolean looksLikeFunction(String s) {
+        if (s.length() < 8 || s.equals(s.toUpperCase()) || s.equals(s.toLowerCase())) return false;
+        if (s.matches("^(p|ps|pu|pv|pp|pf|ul|ui|us|uc|ub|b|h|e|n|f|sz|a|i|l|w|dw|by|s)[A-Z].*")) return false;
+        long caps = s.chars().filter(Character::isUpperCase).count();
+        return caps >= 2 || s.matches(".*_[A-Z].*");
+    }
+
+    static void addComment(Function fn, String s) {
+        String c = fn.getComment();
+        if (c == null || !c.contains(s)) fn.setComment((c == null ? "" : c + "\n") + s);
+    }
+
+    /** Which pass named a function, read back from the marker each pass leaves. */
+    static String howNamed(Function fn) {
+        if (fn.getSymbol().getSource() == SourceType.DEFAULT) return "default";
+        String c = fn.getComment() == null ? "" : fn.getComment();
+        if (c.contains("named by curated label")) return "curated";
+        if (c.contains("named by luainfer")) return "lua_api";
+        if (c.contains("monitor command")) return "command";
+        if (c.contains("callback-table entry")) return "callback_table";
+        if (c.contains("registered as")) return "name_table";
+        if (c.contains("Lua binding")) return "lua_binding";
+        if (c.contains("named by NameFromCalls")) return "calls";
+        if (c.contains("named by NameFromStrings: log_prefix")) return "log_prefix";
+        if (c.contains("named by NameFromStrings: func_string")) return "func_string";
+        return "other";
+    }
+
     @Override
     protected void run() throws Exception {
         Listing listing = currentProgram.getListing();
@@ -56,20 +89,22 @@ public class NameFromStrings extends GhidraScript {
             Map<String, Integer> pref = new HashMap<>();
             for (String s : l) {
                 java.util.regex.Matcher m = PREFIX.matcher(s);
-                if (m.matches() && !m.group(1).equals(m.group(1).toUpperCase()) && !m.group(1).equals(m.group(1).toLowerCase())
+                // "Foo() failed" names the callee, not this function (NameFromCalls handles it)
+                boolean calleeMsg = s.matches("(?s)^[\\[<]*\\w+(\\(\\))?:?\\s+(failed|error|returned|fail)\\b.*");
+                if (m.matches() && !calleeMsg && looksLikeFunction(m.group(1))
                         && (m.group(2).equals("()") || m.group(1).matches("(Rfi|I43_|Zr|Coach|Sensor|Lens|Mcu|Wlan|Wifi|Fs|Usb|Lua).*")))
                     pref.merge(m.group(1), 1, Integer::sum);
                 if (s.contains("%s()") || s.contains("%s:") || s.contains("%s -") || s.contains("[%s]")) hasFmt = true;
                 if (SRC.matcher(s).matches()) src = s;
-                if (IDENT.matcher(s).matches() && !s.equals(s.toLowerCase()) && !s.equals(s.toUpperCase())
-                        && users.get(s).size() <= 2) cand.add(s);
+                if (IDENT.matcher(s).matches() && looksLikeFunction(s) && users.get(s).size() <= 2) cand.add(s);
             }
-            String how = fn.getSymbol().getSource() == SourceType.DEFAULT ? "default" : "imported";
+            String how = howNamed(fn);
             if (how.equals("default") && hasFmt && cand.size() == 1) {
                 String n = cand.iterator().next();
                 String nn = n;
                 for (int k = 2; used.contains(nn); k++) nn = n + "_" + k;
                 fn.setName(nn, SourceType.ANALYSIS);
+                addComment(fn, "named by NameFromStrings: func_string");
                 used.add(nn);
                 how = "func_string";
                 named++;
@@ -79,6 +114,7 @@ public class NameFromStrings extends GhidraScript {
                 String nn = n;
                 for (int k = 2; used.contains(nn); k++) nn = n + "_" + k;
                 fn.setName(nn, SourceType.ANALYSIS);
+                addComment(fn, "named by NameFromStrings: log_prefix");
                 used.add(nn);
                 how = "log_prefix";
                 named++;

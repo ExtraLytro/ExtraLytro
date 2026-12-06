@@ -17,6 +17,7 @@ B=$(cd re/build && pwd -W 2>/dev/null || pwd)
   -preScript AddSegments.java "$B/segments.txt" \
   -preScript LabelCommands.java "$B/labels.tsv" \
   -postScript NameLuaBindings.java \
+  -postScript NameFromCalls.java "$B/candidates.tsv" "$B/callreport_main.tsv" \
   -postScript NameFromStrings.java "$B/functions_main.tsv" \
   -log "$B/ghidra_main.log"
 "$GHIDRA/support/analyzeHeadless.bat" "$(cd re/project && pwd -W)" lytro_f01 \
