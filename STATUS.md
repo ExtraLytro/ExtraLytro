@@ -20,8 +20,21 @@ field confirms near/far).
   monitor shell, inline Lua (`rfilua3`), file download, keep-alive.
 - **Download** — fixed the offset bug (the `Read` cmd needs a 4-byte LE offset at
   byte 15; lytroctrl omitted it). Downloads are byte-exact.
-- **Backup** — `scripts/backup.py`, resumable. All 45 RAWs saved to
-  `backups/A100000000/` (~797 MB).
+- **Backup** — `scripts/backup.py`, resumable. **Complete as of 2026-12-06**
+  in `backups/A100000000/` (1.1 GB, 525 files, `SHA256SUMS.txt` manifest):
+  every capture, every `I:\` root log (incl. CRASH000–004, ERR.LOG), and
+  `--system`: the 74 `A:`/`B:`/`C:` files the firmware names, 47 of which exist
+  on this unit, kept under `system/<drive>/`. That covers **the per-unit
+  calibration**: `C:/T1CALIB/MOD_0002.RAW` (white image) + `MLACALIBRATION.TXT`,
+  `C:/T2CALIB/HOTPIXEL.*` + `BIPOS.TXT`, `B:/T2CALIB/BIPOS.BIN`, `C:/L50CALIB`,
+  and `C:/DEVICES/*.TXT` (colour, MLA, sensor, lens, eMMC…). The 8 calibration
+  files were re-downloaded and are byte-identical.
+  - The camera-wide **`calibration.bin` request (LOAD_CALIBRATION) crashes this
+    firmware**: `RfiCommOpenCalibration` tries to create a file on `C:\`, which
+    asserts "File Create on C:\ drive is not allowed" (RfiCoachFile.c:126,
+    CRASH004/ERR.LOG) and the camera reboots. It's now opt-in
+    (`--calib-blob`); don't use it. The file copies above replace it.
+  - Storage is a **Samsung 8 GB eMMC** (7,983,595,520 bytes, `C:/DEVICES/EMMC.TXT`).
 - **Decode pipeline** — `extralytro/pipeline.py`: raw + its `.TXT` ->
   calibrated colour light field in one call (unpack, metadata calibration,
   FFT origin refinement, BGGR demosaic, WB/CCM/gamma, sub-aperture slicing).
@@ -46,13 +59,13 @@ Common commands (always the venv Python):
 
 ## Open items / next steps
 
-- **Backup stragglers (needs camera):** all 45 RAWs are safe, but 7 small files
-  failed on the ANSI-garbled dir listing (now fixed, d0b687c). Re-run
-  `scripts/backup.py` (resumable) to collect them:
-  - 100PHOTO: IMG_0011.TXT, IMG_0023.TXT, IMG_0023.JPG, IMG_0028.TXT
-  - 101PHOTO: IMG_0005.JPG, IMG_0013.TXT, IMG_0019.TXT
-  - camera-wide `calibration.bin` + `settings.bin` timed out (best-effort; each
-    capture's `.TXT` already has the MLA + colour calibration we use).
+- **Backup:** done (see above). Still not captured: a **raw eMMC image**
+  (boot area, Recover Area, partition table). `flashdump` can't do it here
+  because it writes to a file on the same eMMC, and the 8 GB device doesn't fit
+  in `I:`'s ~5.6 GB free. A raw image needs a USB transport or an external eMMC
+  reader. Copy `backups/A100000000` to a second drive too.
+- Over USB the camera only exposes a read-only virtual CD (`Lytro.htm`); all
+  commands go over Wi-Fi. `md5file` ignores drive letters (only checks `I:`).
 - **Light-field effects (offline, done this session — `extralytro/lffx.py`):**
   all-in-focus / extended depth of field (focal stack + per-pixel sharpness),
   depth-from-focus index, wiggle/parallax animation, and red-cyan anaglyph. Run

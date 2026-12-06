@@ -103,9 +103,12 @@ What it takes:
    patch is a few bytes, so the shipped tool is a byte-diff and contains no Lytro
    code.
 5. **Gates before any flash** (from ROADMAP):
-   - **Full backup:** NAND/system partitions via `dumpf`, and above all the
-     **camera-wide `calibration.bin`** (unit-specific MLA calibration; backup still
-     failing). Losing it would degrade every future decode.
+   - **Full backup:** ~~calibration~~ **file-level backup done 2026-12-06**
+     (every per-unit calibration and device file on `A:`/`B:`/`C:`, verified by
+     a second read; see STATUS.md). Still missing: a **raw eMMC image** (boot
+     area, Recover Area). `flashdump` can't write one, because the 8 GB eMMC
+     doesn't fit in `I:`'s free space. This needs a USB transport or an external
+     eMMC reader.
    - **Reverse-engineer the Recover Area fallback trigger** in the bootloader
      (7 KB, quick to read).
    - **Find UART/JTAG pads** on the board (teardown). `jtag` can enable JTAG on all
@@ -173,8 +176,9 @@ Route B will also produce the function and register map that Route C would need.
    proves native code execution and the toolchain.
 3. **RAM loader:** load a module from `I:/` with a stock file API, then run it.
    Develop the CFW entirely this way, since a reboot always recovers.
-4. **Finish the backups** (calibration.bin, NAND/system areas), with `rfiidle 0`
-   on so Wi-Fi stays up.
+4. ~~**Finish the backups**~~ **File-level backup done 2026-12-06.** The
+   `calibration.bin` command crashes the camera and isn't needed; the raw eMMC
+   image is still open (see gates).
 5. **Read the bootloader** (7 KB) for the Recover Area fallback, and find UART/JTAG
    on the PCB.
 6. **Stock re-flash test** with a repacked image (version string + SHA-1 only).
