@@ -26,13 +26,13 @@ After changing a labelling script, `./re/ghidra/rename_only.sh` re-applies label
 and names to the saved project without re-running auto-analysis.
 
 ## What the map contains so far (2026-12-06)
-- **9,300 functions** in the main program (Ghidra auto-analysis), **741 named (8.0%)**.
+- **9,386 functions** in the main program (Ghidra auto-analysis), **906 named (9.7%)**.
   `functions.tsv` column `name_source` says which pass named each one:
   | Source | Count | How |
   |---|---|---|
-  | `command` | 298 | monitor-command handlers `cmd_<name>`, help text as comment (320 commands; see `MONITOR_COMMANDS.md`) |
+  | `command` | 467 | monitor-command handlers `cmd_<name>`, help text as comment (486 commands; see `MONITOR_COMMANDS.md`) |
   | `name_table` | 115 | Lua 5.1.4 library functions (`luaB_print`, `str_format`, …) from their `luaL_Reg` tables |
-  | `lua_api` | 68 | Lua C API / lauxlib (`lua_setfield`, `luaL_checkinteger`, …) by `luainfer.py`: callee-order templates from the Lua 5.1.4 libs, voting, a source-order (LIS) check, then gap fill. Each checked against its own callees |
+  | `lua_api` | 69 | Lua C API / lauxlib (`lua_setfield`, `luaL_checkinteger`, …) by `luainfer.py`: callee-order templates from the Lua 5.1.4 libs, voting, a source-order (LIS) check, then gap fill. Each checked against its own callees |
   | `calls` | 58 | `NameFromCalls.java`: the call just before a `"Foo failed"` log whose return value (v0, delay-slot aware) feeds the branch, by majority vote; plus ThreadX/NetX services that carry their own name string (`_tx_queue_send`, `nx_tcp_socket_delete`, …) |
   | `lua_binding` | 26 | `rfi.*` Lua bindings `rfi_<name>` from `___<name>` registrations (`___monitor` etc. still unresolved) |
   | `func_string` / `log_prefix` | 24 / 10 | `NameFromStrings.java`: `__func__` strings and `RfiFoo():` log prefixes, filtered by a function-name shape check |
@@ -42,6 +42,11 @@ and names to the saved project without re-running auto-analysis.
   `RfiGestures::`, `RfiCF001B::`, the lens driver) from the assert file paths.
   Coverage is biggest in control/modes (297), system/coach (128), metadata (102)
   and widgets (100).
+- **Scanner fix (2026-12-06):** `cmdtable.py` dropped any table whose *first*
+  record had a one-letter name. The Zoran SDK's main debug table (`0x807FAB20`,
+  166 commands: `fc`, `sym`/`dis`, `md5sum`, `reboot`, `jtag`, `gpioset`, DDR
+  tests, calibrations…) starts with a placeholder `p`, so it was missing. It now
+  judges the whole run; the new dangerous ones are in `extralytro/safety.py`.
 - **Call graph**: 50,998 call sites exported to `re/build/callgraph_main.tsv`.
 - **The four COP ELFs** (`0xBFC08000`, with symbol tables) are Green Hills-built
   audio-codec kernels (psychoacoustic masking, NMR, DCT/FFT). They aren't part of
@@ -119,6 +124,7 @@ use File → Open Project → `F:\ExtraLytro\re\project\lytro_f01.gpr`. Launch i
 | `ghidra/ExportCallGraph.java`, `ghidra/callgraph.sh` | Read-only call-graph export → `re/build/callgraph_main.tsv` |
 | `ghidra/run_headless.sh` | Runs all of the above headless |
 | `funcmap.py` | Merges the Ghidra export into `functions.tsv` and prints coverage stats |
+| `disasm.py` | `python -I re/disasm.py <addr or name> [n]`: capstone disassembly with function names and string targets |
 | `cmddoc.py` | Generates `MONITOR_COMMANDS.md` with each command's safety class from `extralytro/safety.py` |
 | `MONITOR_COMMANDS.md` | **The monitor command reference**, grouped by table |
 | `commands.tsv` | **The monitor command map**: every command, handler address, args, help |

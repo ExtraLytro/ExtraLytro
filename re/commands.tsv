@@ -238,6 +238,172 @@ table	record_va	name	handler	args	help
 0x807f3244	0x807f3244	custom	0x807f3294	<var 1> <var 2>	Print the input numbers
 0x807f3244	0x807f3254	typer	0x807f33a8	<th x> <th y> <th confidence>	Thresholds for typer
 0x807f3244	0x807f3264	typerdebug	0x807f3448	<0/1>	Debug prints for typer
+0x807fab20	0x807fab20	p	0x80810b88	p	p
+0x807fab20	0x807fab30	wdi_timer_on_cop	0x80811c0c		test wdi timer on cop
+0x807fab20	0x807fab40	dump_log_wdi_timer	0x80811d08		dump logs from test wdi timer on cop
+0x807fab20	0x807fab50	read	0x8080c9b8		run lsc calibration
+0x807fab20	0x807fab60	lsccal	0x8080d044		run lsc calibration
+0x807fab20	0x807fab70	lsccshc	0x8080d1bc	dumpBuffers width height color filename	run lsc & csh calibration with captured frame
+0x807fab20	0x807fab80	lsccsh	0x8080d498	dumpBuffers width height color filename	run lsc & csh calibration with source file
+0x807fab20	0x807fab90	ca	0x80806728	<enable>	MonitorSetIpuCa
+0x807fab20	0x807faba0	lsc	0x80806a5c		MonitorLsc12
+0x807fab20	0x807fabb0	csh	0x8080cc5c		Read back the CSH config resource data
+0x807fab20	0x807fabc0	mixf	0x80804758		Test iMix for smear purposes
+0x807fab20	0x807fabd0	mixd	0x808040f4		Test iMix for dblemishes purposes
+0x807fab20	0x807fabe0	smearsim	0x80805e50		Run smear simulator (read raw input from sd card)
+0x807fab20	0x807fabf0	smear	0x80804e54	apply / debug / nextframe	Control current instance of smear
+0x807fab20	0x807fac00	mixd	0x808040f4		Test iMix for dblemishes purposes
+0x807fab20	0x807fac10	dblemish	0x80806064	api / TBD	control dark blemishes reduction filter api
+0x807fab20	0x807fac20	dblemish_test	0x801279ac		
+0x807fab20	0x807fac30	dblemish_testi	0x801279b4		
+0x807fab20	0x807fac40	forcedc	0x8080a258	<1/0>	Force DC creation in preview mode
+0x807fab20	0x807fac50	vscale	0x808025c0	<Mode> <Enable> <height> <Bayer Offset>	Test IPU Bayer VScaler
+0x807fab20	0x807fac60	anr	0x80802764	<mode> <enable / disable> <0..8 strengths>	Configure ANR for a given mode
+0x807fab20	0x807fac70	previewFps	0x80802954	<seconds to wait>	Print display frame rate
+0x807fab20	0x807fac80	dist	0x80803278	<enable / disable> <enable / disable bars>	enable disable dist
+0x807fab20	0x807fac90	rg	0x807fe48c	<addr> [dec/bin/hex]	Read 16bit GPP RAM address
+0x807fab20	0x807faca0	fc	0x807fdd64	<addr> [param]+	Call a function
+0x807fab20	0x807facb0	sum	0x807fceb8	<mode>	I43_SetUsbMode
+0x807fab20	0x807facc0	hqd	0x805ba898		Host queue dump
+0x807fab20	0x807facd0	hlqd	0x805ba9a8		Host log queue dump
+0x807fab20	0x807face0	setp	0x807fcf54	<prmid (hex)> <value (dec)>	Set parameter
+0x807fab20	0x807facf0	getp	0x807fcfd0	<prmid>	Get parameter
+0x807fab20	0x807fad00	mode	0x807fd038	<mode id[hex]> <statistics code>	Set functional mode
+0x807fab20	0x807fad10	reboot	0x807fd1f0	<boot cfg.[hex]>	Reboot using given boot configuration
+0x807fab20	0x807fad20	modeconf	0x807fd244	<mode type> <mode conf>	Select mode configuration
+0x807fab20	0x807fad30	cc	0x807fd418	<id (dec)> <value (dec)>	I43_ConfigCapture
+0x807fab20	0x807fad40	cm	0x807fd498	<id> <value>	I43_ConfigMovie
+0x807fab20	0x807fad50	cp	0x807fd4dc	<id> <value>	I43_ConfigPreview
+0x807fab20	0x807fad60	playerdump	0x807fdcb8	<%u - logging level>	Dump player info
+0x807fab20	0x807fad70	getsr	0x807fe500		Dump status registers Sr1 & Sr2
+0x807fab20	0x807fad80	cgut	0x807fe558		Dump CGU table
+0x807fab20	0x807fad90	mips	0x807fe72c	[MillOps]	Get available MIPS
+0x807fab20	0x807fada0	mipscop	0x807fe7f0	[MillOps]	Get available MIPS
+0x807fab20	0x807fadb0	cpu	0x807fe80c	[0/1=short/full]	Print CPU load statistics
+0x807fab20	0x807fadc0	ver	0x807fe8ac		Get version number
+0x807fab20	0x807fadd0	prof	0x807fe8f8	<0/1 StartAdd EndAdd>	Profiling tool
+0x807fab20	0x807fade0	cmdcr	0x807fe90c	<file name>	Command file create
+0x807fab20	0x807fadf0	cmdex	0x807fec60	<file name>	Command file execute
+0x807fab20	0x807fae00	delay	0x807fef04	<ms>	Delay in ms (in a command file)
+0x807fab20	0x807fae10	sci	0x807fe8bc	<cur img>	I43_SetCurrentImage
+0x807fab20	0x807fae20	gci	0x80801898		I43_GetCurrentImage
+0x807fab20	0x807fae30	gcii	0x80801750		I43_GetCurrentDirImage
+0x807fab20	0x807fae40	wav	0x807fef48	<file name>	Play Wav file
+0x807fab20	0x807fae50	mp3	0x807fef9c	<file name>	Play MP3 file
+0x807fab20	0x807fae60	ccc	0x807fefb0		I43_CaptureClipCommand
+0x807fab20	0x807fae70	pcc	0x807feff4		I43_PlaybackClipCommand
+0x807fab20	0x807fae80	mpeg4	0x807ff038		Switch to MPEG4 video
+0x807fab20	0x807fae90	mp4	0x807ff080		Switch to MPEG4 video with AAC audio
+0x807fab20	0x807faea0	h264	0x807ff0c8		Switch to H264 video
+0x807fab20	0x807faeb0	tape	0x807ff164		TapeRecorder
+0x807fab20	0x807faec0	le	0x807ff43c		Print the last error number
+0x807fab20	0x807faed0	photoframe	0x807ff474		Add photo-frame to captured images
+0x807fab20	0x807faee0	ptpdumpdb	0x807ff4f8		
+0x807fab20	0x807faef0	rrs	0x807ff508	<Address>	Read Register Shadow
+0x807fab20	0x807faf00	wrs	0x807ff560	<Address> <Value>	Write Register Shadow
+0x807fab20	0x807faf10	c2ccalib	0x807ff5a4		C2C calibration
+0x807fab20	0x807faf20	imagesize	0x807ffbf4	<mode><width><height>	Set image size
+0x807fab20	0x807faf30	timing	0x807ffc68	[start/stop] <flags> start : -max -gcapture -gsp -gall -gstat -g0x... -nogtemp -thread stop : -log -logname -nodump -script -scriptname -us -thread	
+0x807fab20	0x807faf40	rfstest	0x808007e8	<file name>	Test read File
+0x807fab20	0x807faf50	wfstest	0x80800a04	<file name>	Test write File
+0x807fab20	0x807faf60	g	0x80800968		Start PWR consumption prints
+0x807fab20	0x807faf70	cgucfgen	0x80800eb8	<clk id><frequency><mode>	Configure and Enable Clock
+0x807fab20	0x807faf80	cguop	0x80800be0	<get/set>	get/ set cgu clocks
+0x807fab20	0x807faf90	cguoptest	0x80800dcc		Test cguop
+0x807fab20	0x807fafa0	cgudis	0x808011ac	<clk id>	Disable Clock
+0x807fab20	0x807fafb0	rosc	0x808011f0	<wait ms>	Get CGU ring oscillator counters
+0x807fab20	0x807fafc0	tlb	0x8080134c	<on/off>	
+0x807fab20	0x807fafd0	rsgop	0x8080135c	<gop size>	Set gop size of recorded clips
+0x807fab20	0x807fafe0	rsmaxb	0x808013b8	<max b frames>	Set max b frames of recorded clips
+0x807fab20	0x807faff0	mtmstart	0x80801414		Initialize timing mark of movie group
+0x807fab20	0x807fb000	mtmstop	0x80801444		Dumps timing mark of movie group
+0x807fab20	0x807fb010	pwrtime	0x80801710	<ms> <fileName>	Time power state for <ms>,dump results to <fileName>
+0x807fab20	0x807fb020	addmulticonfig	0x808018d4	<Usb mode>	Add configuration for Usb multi mode
+0x807fab20	0x807fb030	fdprepare	0x8080195c	<0/1/2> - for ratio 4:3 or 3:2 or 16:9	Prepare preview for face detection
+0x807fab20	0x807fb040	fd	0x80801ce0	<0/1/2> - off/on/testmode	Enable/Disable/TestMode face detection
+0x807fab20	0x807fb050	fdps	0x80801bf0	<0/1> - high/low	set fd profile
+0x807fab20	0x807fb060	fdpg	0x80801c70		get fd profile
+0x807fab20	0x807fb070	fdtmstart	0x80801d30		Initialize timing mark of FDTA group
+0x807fab20	0x807fb080	fdtmstop	0x80801d60		Dumps timing mark of FDTA group
+0x807fab20	0x807fb090	fdd	0x80801ed8	<Set WB - 1/0 Manual/Ignore> <Print Level - 0/1 All/IPU only> <Print to ETS LUT 0/1> <TPV1><TPV2><TPV3> <WBR><WBG><WBB> <Exposure>	Dumps timing mark of FDTA group
+0x807fab20	0x807fb0a0	md5sum	0x80802e38	<addr> <size>	Calculate and print the md5 sum <size> bytes at <addr>
+0x807fab20	0x807fb0b0	md5file	0x80802f48	<filename>	Calculate and print the md5 sum of the contents of <filename>
+0x807fab20	0x807fb0c0	shmoo	0x808033f8		ddr calibration
+0x807fab20	0x807fb0d0	shmoom	0x808039bc		ddr calibration
+0x807fab20	0x807fb0e0	ddr3	0x80803a3c		ddr3
+0x807fab20	0x807fb0f0	testpip	0x80803b84	<mode><transparency><effect><mixing time><HW,SW>	TestHWPIP
+0x807fab20	0x807fb100	dimix_a16b	0x80807368		Test DirectImageMix add 16 bit
+0x807fab20	0x807fb110	dimix_c16b	0x808077f8		Test DirectImageMixEx copy 16bit
+0x807fab20	0x807fb120	mix16	0x80807ce0		test 16 bit blending with IMix
+0x807fab20	0x807fb130	mix8	0x808080ec		test 8 bit blending with IMix
+0x807fab20	0x807fb140	imixpd	0x808084ec		
+0x807fab20	0x807fb150	imixlut	0x80808a3c		Test IMIX blending with alpha LUT
+0x807fab20	0x807fb160	gpioset	0x80809abc	<Group ID> <Pin Index> <Value>	Output to GPIO
+0x807fab20	0x807fb170	gpioget	0x80809b84	<Group ID> <Pin Index>	Input/Read from GPIO
+0x807fab20	0x807fb180	fd2log	0x80568094		fdta2 batch log
+0x807fab20	0x807fb190	sym	0x807fe3e8	<addr>	Find Symbol from Address
+0x807fab20	0x807fb1a0	dis	0x803c56cc	<start adr> <end adr>	Disassemble MIPS code
+0x807fab20	0x807fb1b0	tfload	0x8080a0d4		
+0x807fab20	0x807fb1c0	tfconfig	0x8080a0f0		
+0x807fab20	0x807fb1d0	tfenable	0x8080a1e4	<enable/disable	
+0x807fab20	0x807fb1e0	nr12	0x8080aaa0	<var 1> <var 2>	Activate C12 NR
+0x807fab20	0x807fb1f0	nr13	0x8080b874	<var 1> <var 2>	Activate C13 NR
+0x807fab20	0x807fb200	zl12	0x8080a2bc	<var 1> <var 2>	Activate C12 ZLIGHT
+0x807fab20	0x807fb210	zl13	0x8080a688	<var 1> <var 2>	Activate C12 ZLIGHT
+0x807fab20	0x807fb220	scrd	0x8080bc24	<SaveMask>:<0xf/0x8000000f> <NumFrames>:<1/2/3/4/5>	save capture RAW/YUY
+0x807fab20	0x807fb230	sprd	0x8080bce4	<SaveMask>:<0xf/0x8000000f> <NumFrames>:<1/2/3/4/5>	save preview RAW/YUY
+0x807fab20	0x807fb240	srrd	0x8080bda4	<SaveMask>:<0xf/0x8000000f> <NumFrames>:<1/2/3/4/5>	save direct movie Rec/Play RAW/YUY
+0x807fab20	0x807fb250	perfdump	0x8080be3c	<groups>	Print all messages for groups
+0x807fab20	0x807fb260	perfverb	0x8080be7c	<vLevel>	Change the Performance Verbosity Level
+0x807fab20	0x807fb270	perfinit	0x8080befc	<groups>	Init Performance logging groups
+0x807fab20	0x807fb280	perfprint	0x8080bebc	<groups>	Call Print Function on groups
+0x807fab20	0x807fb290	dsyuv	0x8080bf9c	<frame#> <out format: 422 or 420> <file name>	Saves AVI frame# to JPEG with given out format
+0x807fab20	0x807fb2a0	otprepare	0x8080c158		Prepare preview for object tracking
+0x807fab20	0x807fb2b0	ot	0x8080c468	<0/1> - off/on	Enable/Disable object tracking
+0x807fab20	0x807fb2c0	ddrtest	0x808037a0	<bRunCop> <uiIterations> <ulPattern> <ulMemSize>	Start DDR test
+0x807fab20	0x807fb2d0	ippg	0x8080a894	<var 1> <var 2>	Print the input numbers
+0x807fab20	0x807fb2e0	videmu	0x8080c4b8	<width> <height>	
+0x807fab20	0x807fb2f0	rer	0x8080dadc	<enable>	Configure Capture RER
+0x807fab20	0x807fb300	stillfd	0x8080dc64	<mode> <enable	Configure still FD
+0x807fab20	0x807fb310	eefilter	0x8080dd50	<eefilter>	set ee filter
+0x807fab20	0x807fb320	testvec	0x80809578		test Vector font feature
+0x807fab20	0x807fb330	testgvec	0x80808f64		test graphic Vector font feature
+0x807fab20	0x807fb340	test8vec	0x808091d0		test OSD8 Vector font feature
+0x807fab20	0x807fb350	dhry	0x8080def8		run dhrystone
+0x807fab20	0x807fb360	stabmode	0x8080df48	<mode: 0 - legacy, 1 - DVS>	Stabilizer mode (before entering recording!)
+0x807fab20	0x807fb370	dvsenable	0x8080df8c	<enable: 0/1>	Enable/disbale DVS filter
+0x807fab20	0x807fb380	dvsconfig	0x8080dfd8	<width-margin> <height-margin> <fps> <CMOSness> <stabilization-strength> <translation-smooth-ind><CoverageCheckCmosWeightQ8><ToleranceToInconclusiveInput><UseParameterToleranceToInconclusiveInput>	Configure DVS
+0x807fab20	0x807fb390	dvslogtransforms	0x8080e0e4	<target (bitfield): 0x0:none/0x1:log/0x2:monitor>	Logs each bounding box and transform as it is received from DVS
+0x807fab20	0x807fb3a0	dvslogapis	0x8080e11c	<target (bitfield): 0x0:none/0x1:log/0x2:monitor>	Logs each DvsFlowProxy API call
+0x807fab20	0x807fb3b0	dvslogmvs	0x8080e154	<target (bitfield): 0x0:none/0x1:log/0x2:monitor>	Logs DVS motion vectors for debugging purposes
+0x807fab20	0x807fb3c0	dvslogstats	0x8080e18c	<target (bitfield): 0x0:none/0x1:log/0x2:monitor>	Logs DVS statistics for debugging purposes
+0x807fab20	0x807fb3d0	dvsgenboundingbox	0x8080e1c4	<enable: 0/1>	Enable/disable creation of DVS bounding boxes
+0x807fab20	0x807fb3e0	dvsgentransforms	0x8080e200	<enable: 0/1>	Enable/disable creation of DVS transforms
+0x807fab20	0x807fb3f0	dvsoverboundingbox	0x8080e318	<top> <left> <bottom> <right>	Override DVS bounding box for debugging purposes
+0x807fab20	0x807fb400	dvsovertrans	0x8080e23c	<c1> <c2> <c3> <c4> <c5> <c6> <c7> <c8> <c9> <c10> <c11> <c12>	Override DVS transform for debugging purposes
+0x807fab20	0x807fb410	dvsenablehighload	0x8080e374	<enable: 0 - disabled. 1 (or anything else) - enabled>	Enable/disable high load for DVS
+0x807fab20	0x807fb420	dvsarcstop	0x8080e3dc		Stop the arc
+0x807fab20	0x807fb430	rfd	0x8080e444	<var 1>	FDTA in rec
+0x807fab20	0x807fb440	cbcmode	0x8080e60c	<var 1>	cbc activation on video
+0x807fab20	0x807fb450	icacop	0x8080e69c	<var 1>	ICA translator on COP
+0x807fab20	0x807fb460	icatrans	0x8080e72c	<var 1>	ICA translator on COP
+0x807fab20	0x807fb470	saveipfilters	0x8080f768	<filename> [<mode>] [<type> <mask>]*	Dumps filters to binary file
+0x807fab20	0x807fb480	loadipfilters	0x8080ff30	<filename> [<mode>] [<type> <mask>]*	Loads filters from a binary file
+0x807fab20	0x807fb490	disableipfilters	0x8080f320	[<mode>] [<type> <mask>]*	Clear filters(mode or all)
+0x807fab20	0x807fb4a0	enableipfilters	0x8080f36c	[<mode>] [<type> <mask>]*	Enables filters(mode or all)
+0x807fab20	0x807fb4b0	reportipfilters	0x8080f3b8	[<mode>] [<type> <mask>]*	Reports all filters
+0x807fab20	0x807fb4c0	copyipfilters	0x80810914	<src mode> <dest mode>] [<type> <mask>]*	Copy filters from one mode to another
+0x807fab20	0x807fb4d0	altcodecopy	0x80810e8c	<0/1>	Enable/Disable imix code copy
+0x807fab20	0x807fb4e0	setssm	0x80810efc	<mode (0|1)> <sub mode>	set sensor submode
+0x807fab20	0x807fb4f0	jtag	0x80810f6c	<mips/cop/arc/mips-cop/mips-cop-arc>	Enable JTAG for Main CPU (mips), COP CPU (cop) or ARC CPU (arc) or Main & COP CPUs (mips-cop) or Main, COP & ARC CPUs (mips-cop-arc)
+0x807fab20	0x807fb500	syscheckaccuracy	0x80811068	<accuracy in milliseconds>	Set SysCheck thread accuracy (0 to disable)
+0x807fab20	0x807fb510	passistcr	0x808110a4	<num of pictures> <overlap> <direction> <mix type>	Creates Panorama Assist
+0x807fab20	0x807fb520	passistds	0x80811168		Destroys Panorama Assist
+0x807fab20	0x807fb530	mawb	0x80806e1c		AWB configuration
+0x807fab20	0x807fb540	ipslsc	0x80806fa8		IPS LSC test
+0x807fab20	0x807fb550	hfr	0x80811198	<Batch Size> <Display Rate> <EncodingRate>	Creates HFR specific configuration
+0x807fab20	0x807fb560	playhisto1	0x80811230		MonitorHistogram
+0x807fab20	0x807fb570	playhisto2	0x80811688		MonitorTestSoftwareHistogram
 0x80813f04	0x80813f04	set_media	0x808143e8	<media_name>	Choose media types
 0x80813f04	0x80813f14	smed	0x808143e8	<media_name>	Choose media types
 0x80813f04	0x80813f24	format	0x80814a78	<media>	Format a media

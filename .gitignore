@@ -14,3 +14,6 @@ models/
 # Reverse-engineering outputs (derived from the stock image; never commit Lytro code)
 re/build/
 re/project/
+
+# RAM-module build outputs
+cfw/build/

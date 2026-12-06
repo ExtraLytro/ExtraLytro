@@ -24,6 +24,7 @@ TABLES = {
     "0x807ee03c": ("Power / RTC", "Sleep modes and the real-time clock."),
     "0x807ef8d4": ("3A / image tuning", "Exposure, white balance, AF window, statistics."),
     "0x807f3244": ("Misc test", "Small test/debug commands."),
+    "0x807fab20": ("Zoran SDK debug commands", "The SDK's big test/debug table: `fc` (call a function), `sym`/`dis`, `md5sum`/`md5file`, `reboot`, `jtag`, GPIO, clocks, DDR tests, calibrations, codecs, IPU filters."),
     "0x80813f04": ("Media / filesystem / flash", "Zoran media layer: drives, files, DCF, raw NAND/SD/MMC access. Many are destructive."),
     "0x8081ba20": ("ThreadX / OS diagnostics", "Thread, queue, timer, mutex, ISR tables for the main CPU and (`*cop`) the COP CPU."),
     "0x8081e360": ("IPU", "Image-processing-unit configuration."),

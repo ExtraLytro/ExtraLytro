@@ -165,15 +165,19 @@ Route B will also produce the function and register map that Route C would need.
 
 ## 5. Concrete next steps (in order, no flashing until step 6)
 1. ~~**Ghidra project** for the stock image~~ **started 2026-12-06** (see
-   [re/README.md](re/README.md)): 9,306 functions, all 320 monitor commands
-   mapped to handlers, the Lua libraries and 26 `rfi.*` bindings named, 1,927
+   [re/README.md](re/README.md)): 9,386 functions (906 named), all 486 monitor
+   commands mapped to handlers, the Lua libraries and 26 `rfi.*` bindings named, 1,927
    functions grouped by source file. New: the first ELF is an MMC "Patch" boot
    stage with UART logging, so the firmware lives on SD/MMC-type storage
    (a possible external-reflash unbrick path), and `flashdump` type 2 can dump
    it to a file for a full backup.
-2. **RAM "hello world"** over Wi-Fi: build a tiny `mipsel-elf-gcc` blob, write it
-   with `wl`, run it with `fc`, and have it call a stock printf/log function. This
-   proves native code execution and the toolchain.
+2. **RAM "hello world"** over Wi-Fi: build a tiny blob, write it with `wl`, run
+   it with `fc`, and have it call a stock printf/log function. This proves native
+   code execution and the toolchain. **Offline part done 2026-12-06** (see
+   [cfw/README.md](cfw/README.md)): Zig/clang toolchain, stock stubs, `hello`
+   module, `RamLoader` (SysAlloc'd block → wl → rl verify → cache sync → fc →
+   SysFree), a read-only preflight, and 11 tests on an emulator + fake camera.
+   Needs one ~10-minute camera session to confirm on hardware.
 3. **RAM loader:** load a module from `I:/` with a stock file API, then run it.
    Develop the CFW entirely this way, since a reboot always recovers.
 4. ~~**Finish the backups**~~ **File-level backup done 2026-12-06.** The

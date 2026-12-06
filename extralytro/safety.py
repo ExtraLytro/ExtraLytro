@@ -45,6 +45,20 @@ BLOCKED = {
     "mreset": "resets a media device",
     "setfat": "changes the FAT format type",
     "msetibd": "writes dummy IBD data",
+    # from the 166-command main debug table @0x807fab20 (missed by the first scan)
+    "gpioset": "drives a GPIO pin (power, charger and flash write-protect lines are GPIOs)",
+    "shmoo": "re-runs DDR calibration (can hang the memory controller)",
+    "shmoom": "re-runs DDR calibration (can hang the memory controller)",
+    "ddr3": "DDR3 configuration/test",
+    "ddrtest": "DDR test overwrites memory",
+    "lsccal": "runs lens-shading calibration (may overwrite per-unit calibration)",
+    "lsccshc": "runs LSC/CSH calibration (may overwrite per-unit calibration)",
+    "lsccsh": "runs LSC/CSH calibration (may overwrite per-unit calibration)",
+    "c2ccalib": "runs C2C calibration (may overwrite per-unit calibration)",
+    "cgucfgen": "reconfigures a hardware clock",
+    "cgudis": "disables a hardware clock",
+    "cguop": "gets/sets hardware clocks",
+    "cmdex": "executes a command file on the camera, bypassing this filter",
 }
 
 # Commands that write memory / lower protections. Allowed, but logged loudly.
@@ -65,6 +79,17 @@ RISKY = {
     "sdiowm": "writes SDIO (Wi-Fi chip) bytes",
     "sdiowmb": "writes SDIO (Wi-Fi chip) blocks",
     "sdblen": "changes the SD block length",
+    "!script": "stores a monitor script (runs later without this filter)",
+    "wrs": "writes a hardware register shadow",
+    "setp": "sets a firmware parameter",
+    "mode": "switches the functional mode",
+    "tlb": "toggles the TLB",
+    "cmdcr": "creates a command file",
+    "wfstest": "writes a test file",
+    "dumpf": "writes memory to a file",
+    "saveipfilters": "writes filters to a file",
+    "loadipfilters": "loads image-pipeline filters from a file",
+    "sum": "changes USB mode",
 }
 
 

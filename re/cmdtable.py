@@ -57,7 +57,11 @@ def scan(fw):
                 while (e := entry(fw, p)):
                     run.append((p, e)); seen.add(p); p += 16
                 helpful = sum(1 for _, e in run if len(e[2]) > 8 or len(e[1]) > 3)
-                if len(run) >= 3 and helpful * 10 >= len(run) * 6 and len(run[0][1][0]) > 1:
+                # most names longer than one char (filters byte/enum runs) -- but don't
+                # judge by the first record alone: the 166-command main table starts
+                # with a placeholder {"p","p","p"} and was dropped by that test
+                longnames = sum(1 for _, e in run if len(e[0]) > 1)
+                if len(run) >= 3 and helpful * 10 >= len(run) * 6 and longnames * 10 >= len(run) * 8:
                     tables.append(run)
                 va = p if len(run) >= 3 else va + 4
             else:

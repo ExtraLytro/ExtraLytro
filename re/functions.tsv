@@ -2,6 +2,7 @@ address	program	name	name_source	size	src_file
 8000026c	main	FUN_8000026c	default	48	
 800002a4	main	FUN_800002a4	default	92	
 80000608	main	entry	other	80	
+80000658	main	FUN_80000658	default	72	
 80000a00	main	FUN_80000a00	default	52	../src/override/HceUfi.c
 80000a3c	main	FUN_80000a3c	default	168	
 80000ae4	main	FUN_80000ae4	default	216	../src/system/coach/RfiCoach.c
@@ -1872,6 +1873,8 @@ address	program	name	name_source	size	src_file
 80127994	main	FUN_80127994	default	8	
 8012799c	main	FUN_8012799c	default	8	
 801279a4	main	FUN_801279a4	default	8	
+801279ac	main	cmd_dblemish_test	command	8	
+801279b4	main	cmd_dblemish_testi	command	8	
 801279bc	main	FUN_801279bc	default	8	
 801279c4	main	FUN_801279c4	default	8	
 801279cc	main	FUN_801279cc	default	8	
@@ -1902,6 +1905,7 @@ address	program	name	name_source	size	src_file
 80127a94	main	FUN_80127a94	default	8	
 80127a9c	main	FUN_80127a9c	default	8	
 80127aa4	main	FUN_80127aa4	default	8	
+80127aac	main	FUN_80127aac	default	8	
 80127ab4	main	FUN_80127ab4	default	8	
 80127abc	main	FUN_80127abc	default	8	
 80127ac4	main	FUN_80127ac4	default	8	
@@ -2200,7 +2204,7 @@ address	program	name	name_source	size	src_file
 80140148	main	cmd_rfilua	command	288	../src/system/debug/RfiConsole.c
 80140268	main	cmd_rfilayershow	command	112	
 801402d8	main	cmd_rfiosdtest	command	2372	../src/system/debug/RfiConsole.c
-80140c34	main	thunk_FUN_80024678	default	8	
+80140c34	main	cmd_rfiiq	command	8	
 80140c3c	main	cmd_rfiiterd	command	260	../src/system/debug/RfiConsole.c
 80140d40	main	cmd_rfiitewr	command	280	../src/system/debug/RfiConsole.c
 80140e58	main	cmd_rfisenrd	command	32	
@@ -5469,7 +5473,7 @@ address	program	name	name_source	size	src_file
 803beb48	main	FUN_803beb48	default	368	Os/Misc/Debug.c
 803becb8	main	FUN_803becb8	default	972	
 803bf084	main	FUN_803bf084	default	364	
-803bf1f0	main	thunk_FUN_803bf084	default	8	
+803bf1f0	main	cmd_reprintcrash	command	8	
 803bf1f8	main	cmd_dumpall	command	44	
 803bf224	main	FUN_803bf224	default	116	Os/Misc/Debug.c
 803bf298	main	cmd_crash	command	1044	Os/Misc/Debug.c
@@ -5520,7 +5524,7 @@ address	program	name	name_source	size	src_file
 803c4690	main	FUN_803c4690	default	56	
 803c46c8	main	FUN_803c46c8	default	84	
 803c55c8	main	FUN_803c55c8	default	260	
-803c56cc	main	FUN_803c56cc	default	388	Os/Misc/DisMips.c
+803c56cc	main	cmd_dis	command	388	Os/Misc/DisMips.c
 803c5850	main	FUN_803c5850	default	92	
 803c58ac	main	FUN_803c58ac	default	16	
 803c58bc	main	FUN_803c58bc	default	16	
@@ -6041,7 +6045,7 @@ address	program	name	name_source	size	src_file
 803fb724	main	FUN_803fb724	default	256	
 803fb824	main	FUN_803fb824	default	28	
 803fb840	main	FUN_803fb840	default	1032	
-803fbc48	main	thunk_FUN_803fda44	default	8	
+803fbc48	main	sqrt	lua_api	8	
 803fbc68	main	thunk_FUN_803fdc90	default	8	
 803fbc70	main	FUN_803fbc70	default	116	
 803fbce4	main	FUN_803fbce4	default	164	
@@ -6085,6 +6089,7 @@ address	program	name	name_source	size	src_file
 8056738c	main	FUN_8056738c	default	128	
 8056740c	main	FUN_8056740c	default	152	
 805674a4	main	FUN_805674a4	default	3056	
+80568094	main	cmd_fd2log	command	328	Ip/FDTA2/Detect.c
 80568380	main	FUN_80568380	default	252	
 80568498	main	FUN_80568498	default	140	Ip/Cmp.c
 80568524	main	FUN_80568524	default	12	
@@ -6875,8 +6880,8 @@ address	program	name	name_source	size	src_file
 805ba6bc	main	FUN_805ba6bc	default	52	
 805ba6f0	main	FUN_805ba6f0	default	84	
 805ba744	main	FUN_805ba744	default	56	
-805ba898	main	FUN_805ba898	default	272	
-805ba9a8	main	FUN_805ba9a8	default	272	
+805ba898	main	cmd_hqd	command	272	
+805ba9a8	main	cmd_hlqd	command	272	
 805baab8	main	FUN_805baab8	default	344	Zcam/Host/Host.c
 805bac3c	main	FUN_805bac3c	default	436	Zcam/Host/Host.c
 805badf0	main	FUN_805badf0	default	164	
@@ -9057,88 +9062,160 @@ address	program	name	name_source	size	src_file
 807f3294	main	cmd_custom	command	276	Zcam/Zmisc/Monitor/Custom.c
 807f33a8	main	cmd_typer	command	160	
 807f3448	main	cmd_typerdebug	command	116	
-807fcf54	main	FUN_807fcf54	default	124	
-807fcfd0	main	FUN_807fcfd0	default	92	
-807fd244	main	FUN_807fd244	default	468	
-807fd418	main	FUN_807fd418	default	128	
-807fd498	main	FUN_807fd498	default	68	
-807fd4dc	main	FUN_807fd4dc	default	68	
+807fceb8	main	cmd_sum	command	156	
+807fcf54	main	cmd_setp	command	124	
+807fcfd0	main	cmd_getp	command	92	
+807fd038	main	cmd_mode	command	440	
+807fd1f0	main	cmd_reboot	command	84	
+807fd244	main	cmd_modeconf	command	468	
+807fd418	main	cmd_cc	command	128	
+807fd498	main	cmd_cm	command	68	
+807fd4dc	main	cmd_cp	command	68	
 807fd530	main	FUN_807fd530	default	1004	Zcam/Zmisc/Monitor/Basic.c
-807fd91c	main	FUN_807fd91c	default	1024	Zcam/Zmisc/Monitor/Basic.c
-807fe48c	main	FUN_807fe48c	default	116	
-807fe500	main	FUN_807fe500	default	88	
-807fe558	main	FUN_807fe558	default	52	
+807fd91c	main	FUN_807fd91c	default	924	Zcam/Zmisc/Monitor/Basic.c
+807fdcb8	main	cmd_playerdump	command	100	
+807fdd64	main	cmd_fc	command	1668	Zcam/Zmisc/Monitor/Basic.c
+807fe3e8	main	cmd_sym	command	164	
+807fe48c	main	cmd_rg	command	116	
+807fe500	main	cmd_getsr	command	88	
+807fe558	main	cmd_cgut	command	52	
 807fe58c	main	FUN_807fe58c	default	132	
 807fe610	main	FUN_807fe610	default	284	Zcam/Zmisc/Monitor/Basic.c
-807fe72c	main	FUN_807fe72c	default	196	
-807fef48	main	FUN_807fef48	default	84	
-807feff4	main	FUN_807feff4	default	68	
-807ff038	main	FUN_807ff038	default	72	
-807ff164	main	FUN_807ff164	default	728	Zcam/Zmisc/Monitor/Basic.c
-807ff43c	main	FUN_807ff43c	default	56	
-807ff560	main	FUN_807ff560	default	68	
-807ff5a4	main	FUN_807ff5a4	default	1616	
-807ffc68	main	FUN_807ffc68	default	2944	Zcam/Zmisc/Monitor/Basic.c
-80800be0	main	FUN_80800be0	default	492	Zcam/Zmisc/Monitor/Basic.c
-80800eb8	main	FUN_80800eb8	default	756	
-808011f0	main	FUN_808011f0	default	348	
-808013b8	main	FUN_808013b8	default	92	
-80801414	main	FUN_80801414	default	48	
-80801898	main	FUN_80801898	default	60	
-808018d4	main	FUN_808018d4	default	136	
-8080195c	main	FUN_8080195c	default	660	
-80801c70	main	FUN_80801c70	default	112	
-80801ce0	main	FUN_80801ce0	default	80	
-80801d30	main	FUN_80801d30	default	48	
-80802954	main	FUN_80802954	default	1252	
-808033f8	main	FUN_808033f8	default	76	
+807fe72c	main	cmd_mips	command	196	
+807fe7f0	main	cmd_mipscop	command	24	
+807fe80c	main	cmd_cpu	command	160	
+807fe8ac	main	thunk_FUN_803e3828	default	16	
+807fe8bc	main	cmd_sci	command	60	
+807fe8f8	main	cmd_prof	command	20	
+807fe90c	main	cmd_cmdcr	command	852	
+807fec60	main	cmd_cmdex	command	676	Zcam/Zmisc/Monitor/Basic.c
+807fef04	main	cmd_delay	command	68	
+807fef48	main	cmd_wav	command	84	
+807fef9c	main	cmd_mp3	command	28	
+807fefb0	main	cmd_ccc	command	68	
+807feff4	main	cmd_pcc	command	68	
+807ff038	main	cmd_mpeg4	command	72	
+807ff080	main	cmd_mp4	command	72	
+807ff0c8	main	cmd_h264	command	72	
+807ff164	main	cmd_tape	command	728	Zcam/Zmisc/Monitor/Basic.c
+807ff43c	main	cmd_le	command	56	
+807ff474	main	cmd_photoframe	command	132	
+807ff4f8	main	thunk_FUN_80127aac	default	16	
+807ff508	main	cmd_rrs	command	88	
+807ff560	main	cmd_wrs	command	68	
+807ff5a4	main	cmd_c2ccalib	command	1616	
+807ffbf4	main	cmd_imagesize	command	112	
+807ffc68	main	cmd_timing	command	2944	Zcam/Zmisc/Monitor/Basic.c
+808007e8	main	cmd_rfstest	command	384	Zcam/Zmisc/Monitor/Basic.c
+80800968	main	cmd_g	command	156	
+80800a04	main	cmd_wfstest	command	476	Zcam/Zmisc/Monitor/Basic.c
+80800be0	main	cmd_cguop	command	492	Zcam/Zmisc/Monitor/Basic.c
+80800dcc	main	cmd_cguoptest	command	236	
+80800eb8	main	cmd_cgucfgen	command	756	
+808011ac	main	cmd_cgudis	command	68	
+808011f0	main	cmd_rosc	command	348	
+8080134c	main	thunk_FUN_80000658	default	16	
+8080135c	main	cmd_rsgop	command	92	
+808013b8	main	cmd_rsmaxb	command	92	
+80801414	main	cmd_mtmstart	command	48	
+80801444	main	cmd_mtmstop	command	716	
+80801710	main	cmd_pwrtime	command	64	
+80801750	main	cmd_gcii	command	328	
+80801898	main	cmd_gci	command	60	
+808018d4	main	cmd_addmulticonfig	command	136	
+8080195c	main	cmd_fdprepare	command	660	
+80801bf0	main	cmd_fdps	command	128	
+80801c70	main	cmd_fdpg	command	112	
+80801ce0	main	cmd_fd	command	80	
+80801d30	main	cmd_fdtmstart	command	48	
+80801d60	main	cmd_fdtmstop	command	376	
+80801ed8	main	cmd_fdd	command	1680	
+808025c0	main	cmd_vscale	command	420	
+80802764	main	cmd_anr	command	496	
+80802954	main	cmd_previewFps	command	1252	
+80802e38	main	cmd_md5sum	command	272	
+80802f48	main	cmd_md5file	command	804	Zcam/Zmisc/Monitor/Basic.c
+80803278	main	cmd_dist	command	384	
+808033f8	main	cmd_shmoo	command	76	
 8080345c	main	FUN_8080345c	default	120	
 808034d4	main	FUN_808034d4	default	716	Zcam/Zmisc/Monitor/Basic.c
+808037a0	main	cmd_ddrtest	command	456	
 80803908	main	FUN_80803908	default	60	
 80803984	main	FUN_80803984	default	24	
-80806e1c	main	FUN_80806e1c	default	124	
-80807368	main	FUN_80807368	default	1168	Zcam/Zmisc/Monitor/Basic.c
-808077f8	main	FUN_808077f8	default	1256	Zcam/Zmisc/Monitor/Basic.c
-80807ce0	main	FUN_80807ce0	default	1036	Zcam/Zmisc/Monitor/Basic.c
-808080ec	main	FUN_808080ec	default	1024	Zcam/Zmisc/Monitor/Basic.c
-808084ec	main	FUN_808084ec	default	1360	Zcam/Zmisc/Monitor/Basic.c
-80808a3c	main	FUN_80808a3c	default	1144	Zcam/Zmisc/Monitor/Basic.c
+808039bc	main	cmd_shmoom	command	128	
+80803a3c	main	cmd_ddr3	command	320	
+80803b84	main	cmd_testpip	command	1380	
+808040f4	main	cmd_mixd	command	1616	
+80804758	main	cmd_mixf	command	1788	Zcam/Zmisc/Monitor/Basic.c
+80804e54	main	cmd_smear	command	4092	Zcam/Zmisc/Monitor/Basic.c
+80805e50	main	cmd_smearsim	command	512	Zcam/Zmisc/Monitor/Basic.c
+80806064	main	cmd_dblemish	command	1716	Zcam/Zmisc/Monitor/Basic.c
+80806728	main	cmd_ca	command	548	
+80806a5c	main	cmd_lsc	command	960	
+80806e1c	main	cmd_mawb	command	124	
+80806fa8	main	cmd_ipslsc	command	960	
+80807368	main	cmd_dimix_a16b	command	1168	Zcam/Zmisc/Monitor/Basic.c
+808077f8	main	cmd_dimix_c16b	command	1256	Zcam/Zmisc/Monitor/Basic.c
+80807ce0	main	cmd_mix16	command	1036	Zcam/Zmisc/Monitor/Basic.c
+808080ec	main	cmd_mix8	command	1024	Zcam/Zmisc/Monitor/Basic.c
+808084ec	main	cmd_imixpd	command	1360	Zcam/Zmisc/Monitor/Basic.c
+80808a3c	main	cmd_imixlut	command	1144	Zcam/Zmisc/Monitor/Basic.c
 80808eb4	main	FUN_80808eb4	default	176	
-808091d0	main	FUN_808091d0	default	936	
-80809578	main	FUN_80809578	default	1348	
-80809abc	main	FUN_80809abc	default	200	
-80809b84	main	FUN_80809b84	default	192	
+80808f64	main	cmd_testgvec	command	620	
+808091d0	main	cmd_test8vec	command	936	
+80809578	main	cmd_testvec	command	1348	
+80809abc	main	cmd_gpioset	command	200	
+80809b84	main	cmd_gpioget	command	192	
 80809c44	main	FUN_80809c44	default	1168	Zcam/Zmisc/Monitor/Basic.c
-8080a1e4	main	FUN_8080a1e4	default	116	
-8080a258	main	FUN_8080a258	default	100	
-8080a2bc	main	FUN_8080a2bc	default	972	
-8080a854	main	FUN_8080a854	default	428	
-8080a894	main	FUN_8080a894	default	524	
-8080aaa0	main	FUN_8080aaa0	default	2368	
-8080be3c	main	FUN_8080be3c	default	64	
-8080be7c	main	FUN_8080be7c	default	64	
-8080bebc	main	FUN_8080bebc	default	64	
-8080befc	main	FUN_8080befc	default	160	
-8080c4b8	main	FUN_8080c4b8	default	1260	Zcam/Zmisc/Monitor/Basic.c
+8080a0d4	main	cmd_tfload	command	28	
+8080a0f0	main	cmd_tfconfig	command	244	
+8080a1e4	main	cmd_tfenable	command	116	
+8080a258	main	cmd_forcedc	command	100	
+8080a2bc	main	cmd_zl12	command	972	
+8080a688	main	cmd_zl13	command	460	
+8080a854	main	FUN_8080a854	default	64	
+8080a894	main	cmd_ippg	command	524	
+8080aaa0	main	cmd_nr12	command	2368	
+8080b874	main	cmd_nr13	command	932	
+8080bc24	main	cmd_scrd	command	180	
+8080bce4	main	cmd_sprd	command	180	
+8080bda4	main	cmd_srrd	command	152	
+8080be3c	main	cmd_perfdump	command	64	
+8080be7c	main	cmd_perfverb	command	64	
+8080bebc	main	cmd_perfprint	command	64	
+8080befc	main	cmd_perfinit	command	160	
+8080bf9c	main	cmd_dsyuv	command	392	
+8080c158	main	cmd_otprepare	command	784	Zcam/Zmisc/Monitor/Basic.c
+8080c468	main	cmd_ot	command	80	
+8080c4b8	main	cmd_videmu	command	1260	Zcam/Zmisc/Monitor/Basic.c
+8080c9b8	main	cmd_read	command	616	Zcam/Zmisc/Monitor/Basic.c
 8080cc20	main	FUN_8080cc20	default	40	Zcam/Zmisc/Monitor/Basic.c
+8080cc5c	main	cmd_csh	command	976	
+8080d044	main	cmd_lsccal	command	348	
+8080d1bc	main	cmd_lsccshc	command	584	
+8080d498	main	cmd_lsccsh	command	1604	Zcam/Zmisc/Monitor/Basic.c
+8080dadc	main	cmd_rer	command	224	
 8080dbbc	main	FUN_8080dbbc	default	168	
-8080dc64	main	FUN_8080dc64	default	236	
-8080dd50	main	FUN_8080dd50	default	424	
-8080def8	main	FUN_8080def8	default	80	
-8080df48	main	FUN_8080df48	default	68	
-8080df8c	main	FUN_8080df8c	default	76	
-8080dfd8	main	FUN_8080dfd8	default	268	
-8080e0e4	main	FUN_8080e0e4	default	56	
-8080e11c	main	FUN_8080e11c	default	56	
-8080e154	main	FUN_8080e154	default	56	
-8080e18c	main	FUN_8080e18c	default	56	
-8080e1c4	main	FUN_8080e1c4	default	60	
-8080e200	main	FUN_8080e200	default	60	
-8080e23c	main	FUN_8080e23c	default	220	
-8080e374	main	FUN_8080e374	default	104	
-8080e3dc	main	FUN_8080e3dc	default	104	
-8080e69c	main	FUN_8080e69c	default	144	
-8080e72c	main	FUN_8080e72c	default	144	
+8080dc64	main	cmd_stillfd	command	236	
+8080dd50	main	cmd_eefilter	command	424	
+8080def8	main	cmd_dhry	command	80	
+8080df48	main	cmd_stabmode	command	68	
+8080df8c	main	cmd_dvsenable	command	76	
+8080dfd8	main	cmd_dvsconfig	command	268	
+8080e0e4	main	cmd_dvslogtransforms	command	56	
+8080e11c	main	cmd_dvslogapis	command	56	
+8080e154	main	cmd_dvslogmvs	command	56	
+8080e18c	main	cmd_dvslogstats	command	56	
+8080e1c4	main	cmd_dvsgenboundingbox	command	60	
+8080e200	main	cmd_dvsgentransforms	command	60	
+8080e23c	main	cmd_dvsovertrans	command	220	
+8080e318	main	cmd_dvsoverboundingbox	command	92	
+8080e374	main	cmd_dvsenablehighload	command	104	
+8080e3dc	main	cmd_dvsarcstop	command	104	
+8080e444	main	cmd_rfd	command	456	
+8080e60c	main	cmd_cbcmode	command	144	
+8080e69c	main	cmd_icacop	command	144	
+8080e72c	main	cmd_icatrans	command	144	
 8080e7bc	main	FUN_8080e7bc	default	136	
 8080e844	main	FUN_8080e844	default	308	Zcam/Zmisc/Monitor/Basic.c
 8080e978	main	FUN_8080e978	default	64	
@@ -9147,16 +9224,25 @@ address	program	name	name_source	size	src_file
 8080ea5c	main	FUN_8080ea5c	default	400	
 8080ebec	main	FUN_8080ebec	default	980	
 8080efc0	main	FUN_8080efc0	default	864	
-8080f36c	main	FUN_8080f36c	default	76	
-8080f3b8	main	FUN_8080f3b8	default	396	
-80810efc	main	FUN_80810efc	default	112	
-80810f6c	main	FUN_80810f6c	default	252	
-808110a4	main	FUN_808110a4	default	196	
-80811230	main	FUN_80811230	default	1112	Zcam/Zmisc/Monitor/Basic.c
-80811688	main	FUN_80811688	default	772	
+8080f320	main	cmd_disableipfilters	command	76	
+8080f36c	main	cmd_enableipfilters	command	76	
+8080f3b8	main	cmd_reportipfilters	command	396	
+8080f768	main	cmd_saveipfilters	command	1992	Zcam/Zmisc/Monitor/Basic.c
+8080ff30	main	cmd_loadipfilters	command	2532	Zcam/Zmisc/Monitor/Basic.c
+80810914	main	cmd_copyipfilters	command	628	
+80810b88	main	cmd_p	command	500	Zcam/Zmisc/Monitor/Basic.c
+80810e8c	main	cmd_altcodecopy	command	112	
+80810efc	main	cmd_setssm	command	112	
+80810f6c	main	cmd_jtag	command	252	
+80811068	main	cmd_syscheckaccuracy	command	60	
+808110a4	main	cmd_passistcr	command	196	
+80811168	main	cmd_passistds	command	56	
+80811198	main	cmd_hfr	command	152	
+80811230	main	cmd_playhisto1	command	1112	Zcam/Zmisc/Monitor/Basic.c
+80811688	main	cmd_playhisto2	command	772	
 8081198c	main	FUN_8081198c	default	204	
-80811c0c	main	FUN_80811c0c	default	252	Zcam/Zmisc/Monitor/Basic.c
-80811d08	main	FUN_80811d08	default	172	Zcam/Zmisc/Monitor/Basic.c
+80811c0c	main	cmd_wdi_timer_on_cop	command	252	Zcam/Zmisc/Monitor/Basic.c
+80811d08	main	cmd_dump_log_wdi_timer	command	172	Zcam/Zmisc/Monitor/Basic.c
 808143e8	main	cmd_smed	command	684	
 80814694	main	cmd_mountdram	command	136	
 8081471c	main	cmd_mount	command	292	
@@ -9242,16 +9328,16 @@ address	program	name	name_source	size	src_file
 8081bcac	main	cmd_tt2	command	2692	Zcam/Zmisc/Monitor/MonitorOs.cpp
 8081c730	main	cmd_tcreset	command	16	
 8081c740	main	cmd_txt	command	832	
-8081ca80	main	thunk_FUN_803d92e4	default	16	
-8081ca90	main	thunk_FUN_803d4974	default	16	
-8081caa0	main	thunk_FUN_801bd8a0	default	16	
+8081ca80	main	cmd_tmrt	command	16	
+8081ca90	main	cmd_qt	command	16	
+8081caa0	main	cmd_ipcqt	command	16	
 8081cab0	main	cmd_ipcqreset	command	60	
 8081caec	main	cmd_ipcqi	command	1020	
 8081cee8	main	cmd_qi	command	928	
-8081d288	main	thunk_FUN_803d4c20	default	16	
+8081d288	main	cmd_et	command	16	
 8081d298	main	cmd_smt	command	60	
 8081d2d8	main	cmd_isrt2	command	1816	Zcam/Zmisc/Monitor/MonitorOs.cpp
-8081d9f0	main	thunk_FUN_803d5280	default	16	
+8081d9f0	main	cmd_isrt	command	16	
 8081da00	main	cmd_isrt2cop	command	24	
 8081da18	main	cmd_tt2cop	command	24	
 8081da30	main	cmd_isrtcop	command	24	

@@ -2,9 +2,18 @@
 client offline (no hardware needed). It is intentionally simplistic: it validates
 framing, answers GetCameraInfo / ContentLength / Read, accepts EXEC_CMD, and
 returns canned UART text for a couple of commands.
+
+With memory=True it also emulates the RAM-loading commands (wl / rl / fc) on a
+MIPS emulator (cfw/emu.py): stock functions are stubs, uploaded code really
+runs. It models the cache rule the real loader must follow: code written with
+wl is not executable until ICacheInvalidateRange covers it ("stale I-cache").
+lag=True delivers each command's output one READ_UART later, like the camera
+sometimes does.
 """
+import os
 import socket
 import struct
+import sys
 import threading
 
 from extralytro import protocol as P
@@ -22,7 +31,7 @@ def _resp(cmd_class, cmd_sub, payload=b""):
 
 
 class FakeCamera(threading.Thread):
-    def __init__(self, host="127.0.0.1", port=0):
+    def __init__(self, host="127.0.0.1", port=0, memory=False, lag=False):
         super().__init__(daemon=True)
         self.srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -33,6 +42,23 @@ class FakeCamera(threading.Thread):
         self._stream_off = 0
         self.last_exec = None
         self.unlocked = False
+        self.uart = ""
+        self.late = ""
+        self.lag = lag
+        self.commands = []
+        self.emu = None
+        self.stale = set()        # word addresses written but not yet I-cache invalidated
+        if memory:
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "cfw"))
+            import emu
+            root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            fw = os.path.join(root, "firmware", "stock", "1.0a208-u.bin")
+            image = None
+            if os.path.exists(fw):                 # real bytes behind rl of firmware addresses
+                sys.path.insert(0, os.path.join(root, "re"))
+                from fwimage import FirmwareImage
+                image = FirmwareImage(fw)
+            self.emu = emu.Emu(emu.stock_addresses(os.path.join(os.path.dirname(emu.__file__), "stock.ld")), image)
 
     def _info_blob(self):
         blob = bytearray(640)
@@ -75,16 +101,50 @@ class FakeCamera(threading.Thread):
         elif cclass == P.CMD_CTRL and csub == P.CTRL_EXEC_CMD:
             text = payload.split(b"\x00", 1)[0].decode("utf-8", "replace")
             self.last_exec = text
+            self.commands.append(text)
             if len(text) == 40 and all(c in "0123456789abcdef" for c in text):
                 self.unlocked = True  # looks like the unlock hash
+            out = self._uart_for(text)
+            if self.lag:
+                self.late += out
+            else:
+                self.uart += out
             conn.sendall(_resp(cclass, csub))
         elif cclass == P.CMD_QUERY and csub == P.QUERY_READ_UART:
-            text = self._uart_for(self.last_exec)
+            text, self.uart, self.late = self.uart, self.late, ""
             conn.sendall(_resp(cclass, csub, text.encode("latin-1")))
         else:
             conn.sendall(_resp(cclass, csub))
 
+    def _mem(self, cmd):
+        e = self.emu
+        tok = cmd.split()
+        num = (lambda t: int(t, 16) if t.lower().startswith("0x") else int(t))
+        if tok[0] == "wl":
+            a, v = int(tok[1], 16), num(tok[2])
+            e.mu.mem_write(a & 0x1FFFFFFF, struct.pack("<I", v & 0xFFFFFFFF))
+            self.stale.add(a)
+            return ""
+        if tok[0] == "rl":
+            a = int(tok[1], 16)
+            return f"0x{a:X} = 0x{e.u32(a):X}\r\n"
+        if tok[0] == "fc":
+            if len(tok) < 2:
+                return "No parameters were specified\n"
+            a, args = int(tok[1], 16), [num(t) for t in tok[2:]]
+            if a == e.stock.get("ICacheInvalidateRange"):
+                self.stale -= {w for w in self.stale if args[0] <= w < args[0] + args[1]}
+            if a in self.stale:
+                return "*** exception: executed stale I-cache ***\n"
+            n = len(e.log)
+            r = e.call(a, *args)
+            r = r - (1 << 32) if r & 0x80000000 else r
+            return "".join(e.log[n:]) + f"Possible return value: {r}\n"
+        return None
+
     def _uart_for(self, cmd):
+        if self.emu is not None and cmd and cmd.split()[0] in ("wl", "rl", "fc"):
+            return self._mem(cmd)
         if cmd == "ver":
             return "Firmware 1.0a208 (v1.2.2) model F01\n"
         if cmd and cmd.startswith("rfilua3"):
