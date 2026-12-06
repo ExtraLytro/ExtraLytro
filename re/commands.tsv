@@ -1,0 +1,348 @@
+table	record_va	name	handler	args	help
+0x800286d8	0x800286d8	RfiPipelinePreRaw	0x80026170	RfiPipelineSensor	RfiPipelineRaw
+0x800286d8	0x800286e8	RfiPipelineMetadata	0x800261bc	RfiPipelineInfo	RfiPipelineCompress
+0x800286d8	0x800286f8	RfiPipelineFinalize	0x00000000	RfiPipelineInvalid	
+0x80147570	0x80147570	rfidummy	0x801396fc	<n/a>	RFI Dummy monitor command
+0x80147570	0x80147580	rfisdw	0x8014251c	Horizontal LCD Size	Config Square LCD
+0x80147570	0x80147590	rfisquaresen	0x801424a4	<n/a>	Config Square Sensor
+0x80147570	0x801475a0	rfiplaytest	0x801423e8	<iterations> <sleep>	Play Test
+0x80147570	0x801475b0	rfigetpa	0x80142340	<ID>	GetParamArray
+0x80147570	0x801475c0	rfitaptoae	0x801396f0	<ID 0 thru 8>	Tap to Ae
+0x80147570	0x801475d0	rficaptureold	0x801422e8		Captura an image
+0x80147570	0x801475e0	rfidcfdump	0x8014214c		List all DCF contents
+0x80147570	0x801475f0	rfidemodseq	0x8013970c		Capture image sequence for demodulation
+0x80147570	0x80147600	rfierror	0x801420f8		Print the last Rfi error that occurred
+0x80147570	0x80147610	rfiipucfg	0x80142010	<int coachNum> <bool enable>	Enable or disable a specific IPU filtering pass
+0x80147570	0x80147620	rfiipuclobber	0x8013c57c		Start an infinite loop that clobbers the IPU
+0x80147570	0x80147630	rfijpegquality	0x80141ed0	<int mode>	Set the JPEG compression mode (quality)
+0x80147570	0x80147640	rfiprint	0x80138df4	<char *msg>	Print a message to the console
+0x80147570	0x80147650	rfitrace	0x80141e7c		Dump the thread stack traces to the console
+0x80147570	0x80147660	rfiver	0x80141d6c		Print the firmware version information
+0x80147570	0x80147670	rfiprofile	0x80141614		Profiles the processor using some simple loops
+0x80147570	0x80147680	rfisfc	0x80141488	function to call	Calls FC with a state
+0x80147570	0x80147690	rfilayershow	0x80140268	<layerid> <1/0>	Layer Show
+0x80147570	0x801476a0	rfitimers	0x80133054		Enables/disables timer printouts
+0x80147570	0x801476b0	rfilogstart	0x8013d43c	<entries> <logLevel> <rfiGroups> <coachGroups>	Starts RFI timing system
+0x80147570	0x801476c0	rfilogstop	0x8013d5c8	<dumpTerminal> <dumpFile> <dumpMicroseconds>	Stops RFI timing system
+0x80147570	0x801476d0	rfigsiu	0x80141608		Runs GSIU 2Wire test
+0x80147570	0x801476e0	rfi7260	0x8014155c		Initialize ITE 7260
+0x80147570	0x801476f0	rfisendump	0x8014153c		Dump Aptina 14M registers to UART
+0x80147570	0x80147700	rfisenscan	0x80140f68	sR sGr sB sGb eR eGr eB eGb [sleep]	Uses Aptina test pattern to scan through colors
+0x80147570	0x80147710	rfipwr	0x801460a4	0 - z2c/1 - pwm	Control PWR17
+0x80147570	0x80147720	rfisenwr	0x80140e78	<addr> <value> <c>	Send value to Aptina 14MP over I2C
+0x80147570	0x80147730	rfisenrd	0x80140e58	<addr>	Read value from Aptina 14MP over I2C
+0x80147570	0x80147740	rfiitewr	0x80140d40	<devaddr> <addr> <value>	Send value to Ite7269 over I2C
+0x80147570	0x80147750	rfiiterd	0x80140c3c	<devaddr> <addr>	Read value from Ite7260 over I2C
+0x80147570	0x80147760	rfitamron	0x80143950	<af/az/?> [pos]	Tell the tamron lens what to do
+0x80147570	0x80147770	rfiiq	0x80140c34	<ccm/gamma/blc> [params]	Tweak image quality parameters
+0x80147570	0x80147780	rficapture	0x80146d1c		Capture an image
+0x80147570	0x80147790	rfiosdtest	0x801402d8	<pattern> <osdWidth> <osdHeight> [p0] [p1] [p2]	Displays OSD test pattern
+0x80147570	0x801477a0	rfirawtests	0x80143014	<inputFileName> <width> <height> <color00>	Encodes a 16bpp RGGB raw image in different ways
+0x80147570	0x801477b0	rfilua	0x80140148	[ <optionalScriptPath> ]	Enters the Lua console, or runs the script if given
+0x80147570	0x801477c0	rfilua2	0x801400b4	<scriptPath>	Runs the given script in the monitor thread
+0x80147570	0x801477d0	rfilua3	0x80140040	<chunk> or empty to start the thread	Runs the given chunk in the lua thread
+0x80147570	0x801477e0	rfiluagui	0x8013ff04		Enters Lua and runs the menu.lua script
+0x80147570	0x801477f0	rfimd5test	0x8013fdb4	<numbytes>	Run MD5 performance test
+0x80147570	0x80147800	rfilcdcmd	0x8013fd34		
+0x80147570	0x80147810	rfimain	0x80133070	<stage>	Advances RFI main to a stage
+0x80147570	0x80147820	rfisentest	0x8013fccc	<r> <gr> <b> <gb>	Sensor test
+0x80147570	0x80147830	rfishuttest	0x8013fc84	<start>	Shutter test
+0x80147570	0x80147840	rfimediatest	0x8013ed34	<test #>	Various media tests
+0x80147570	0x80147850	rfical	0x8013ec58		Run the camera per-unit calibration
+0x80147570	0x80147860	rfimode90loop	0x8013eb58	<sleep> <Max DCF Index>	Loops
+0x80147570	0x80147870	rfilcded	0x80143728	<ed mode>	Sets ED mode
+0x80147570	0x80147880	rfiviewmenutest	0x80138db4		Tests/demos the view menu
+0x80147570	0x80147890	rfibat	0x801467f8		Measure battery voltage
+0x80147570	0x801478a0	rfibatcsv	0x80147540		Measure battery voltage/current/percent, temperature (C/adc), time
+0x80147570	0x801478b0	rfibatrf	0x8013e9dc	<classId> <blockId>	Read gas gauge flash memory
+0x80147570	0x801478c0	rfibatwf	0x8013e720	<classId> <blockId> <byte> <value>	Write byte gas gauge flash memory
+0x80147570	0x801478d0	rfibatwritedfi	0x8013e554	<file/index> <file name or index> <sha1 if file name>	Write gas gauge data flash image
+0x80147570	0x801478e0	rficharger	0x8013e224	<r/w> <addr> [val]	Read/Write charger IC registers
+0x80147570	0x801478f0	rfiemergencypower	0x8013e0fc	<enable> <percentage> <voltage> <maxTemp> <minTemp>	Override emergency power parameters
+0x80147570	0x80147900	rfigain	0x8013e0a4	%f gain	Set capture gain
+0x80147570	0x80147910	rfiexp	0x8013e040	%f exposure microseconds	Set capture exposure
+0x80147570	0x80147920	rfind	0x8013dfdc	0 - disengage/1 - engage [default: auto]	Set ND filter override
+0x80147570	0x80147930	rfibipos	0x8013df94	[0/1]	Enable/Disable biposition
+0x80147570	0x80147940	rficomraw	0x8013df24	[0/1]	Enable/Disable saving compressed raw images
+0x80147570	0x80147950	rfiaccel	0x8013dd78	<int numSamples>	Read accelerometer state
+0x80147570	0x80147960	rfimotortest	0x8013da28	<int zoompos> <float lambda>	Perform lens motor/positioning test
+0x80147570	0x80147970	rfijpegtest	0x8013d8a4		Load and then save the most-recent DCF image
+0x80147570	0x80147980	rfiers	0x8013d7ac	<1 - enable ERS/0 - use mech. shut>	Switches between ERS and mechanical shutter
+0x80147570	0x80147990	rfipwm	0x8013d6a8	<unit> <1/0> <freq> <duty cycle>	Controls the COACH PWM
+0x80147570	0x801479a0	rfiaesweep	0x8013d4cc		Enables/Disabled AE sweep test
+0x80147570	0x801479b0	rfiwdi	0x80143828		Enables/Disables watchdog
+0x80147570	0x801479c0	rfipngtest	0x80133078		Tests loading an ARGB image from a PNG
+0x80147570	0x801479d0	rfifwup	0x8013d3c4		Upgrades from a file
+0x80147570	0x801479e0	rfimsct	0x8013d338	<offset us>	Sets mechanical shutter closing time in us
+0x80147570	0x801479f0	rfiidle	0x8013d2b4	<0 - disable, 1 -enable>	Can be used to disable the idle timeout
+0x80147570	0x80147a00	rfiadc	0x8013d260	<unitid>	Reads RAW ADC value
+0x80147570	0x80147a10	rfideldcf	0x8013d1fc		Deletes all DCF images
+0x80147570	0x80147a20	rfiopenfiles	0x8013d1a8		Lists open files
+0x80147570	0x80147a30	rfievcomp	0x8013d154		Sets exposure compensation
+0x80147570	0x80147a40	rfiusb	0x8013cfec	<1 - enter usb mode/0 - exit usb mode>	Camera USB Mode control
+0x80147570	0x80147a50	rfisenid	0x8013cf88	<N/A>	Prints the FuseID of the Aptina sensor
+0x80147570	0x80147a60	rfilenslambda	0x80133068	<N/A>	Run lens calibration routine to measure lambda
+0x80147570	0x80147a70	rfilensconv	0x8013cacc	<N/A>	Convert lens calibration file
+0x80147570	0x80147a80	rfidemosaicinfo	0x8013c76c	<N/A>	Print demosaic parameter
+0x80147570	0x80147a90	rfidemosaic	0x8013c924	<N/A>	Perform demosaic test
+0x80147570	0x80147aa0	rfitestuart	0x8013c4f0	<N/A>	Perform firefly UART client test
+0x80147570	0x80147ab0	rfisettings	0x8013c474	substr	Print the settings DB matching substr to the console
+0x80147570	0x80147ac0	rficsi2ctgl	0x8013c2d8	<N/A>	Perform a toggling of I2C pins for CS/TS
+0x80147570	0x80147ad0	rficop	0x8013c254	<Monitor Command>	Run monitor command on COP
+0x80147570	0x80147ae0	rfimcutest	0x80130f64		Run the MCU Spy-Bi-Wire test
+0x80147570	0x80147af0	rfimcudump	0x801310a4	<addr> <size>	Dump MCU memory
+0x80147570	0x80147b00	rfimcuflash	0x8013132c	<file name>	Flash MCU
+0x80147570	0x80147b10	rfisettimestamp	0x8013c224	<timeStamp>	Set TimeStamp to COACH RTC
+0x80147570	0x80147b20	rfigettimestamp	0x8013c1fc	<N/A>	Prints time stamp from COACH RTC
+0x80147570	0x80147b30	rfisetaeparam	0x8013c1bc	<wall> <maxValue> <maxPercent>	Set the AE parameters
+0x80147570	0x80147b40	rfiset16to1agg	0x8013c10c	<0 - disable, 1 -enable>	Turn on/off the aggregation of 16 raw captures
+0x80147570	0x80147b50	rfidarkframe	0x8013c0b0	<N/A>	Enable dark frame
+0x80147570	0x80147b60	rfireboot	0x8013be54	<1 - clean, 0 - dirty>	Reboot the camera
+0x80147570	0x80147b70	rfireboottolowbat	0x8013bda0		Reboot the camera to low battery mode
+0x80147570	0x80147b80	rficat	0x8013bc0c	<filename>	Meow :-)
+0x80147570	0x80147b90	rfitestspill	0x8013bae4	<1 - on, 0 - off>	Tests enabling/disabling small pool spill over
+0x80147570	0x80147ba0	rfiipsmax	0x8013b924	<N/A>	Tests finding max value using IPS
+0x80147570	0x80147bb0	rfiimix	0x8013abdc	one of imix tests	Tests for IMIX
+0x80147570	0x80147bc0	rfiipu	0x8013a328	one of ipu tests	Tests for IPU
+0x80147570	0x80147bd0	rfidumpae	0x80138814	<N/A>	Dumps COACH AE parameters
+0x80147570	0x80147be0	rfilam	0x8013a248	<int imageNum> <float lambda>	Enqueue fake AF result for PB refocusing
+0x80147570	0x80147bf0	rfisetsetting	0x80142e38	<type> <key> <value>	Set setting (type can be anything)
+0x80147570	0x80147c00	rfigetsetting	0x80142cec	<type> <key>	Get setting (type can be anything)
+0x80147570	0x80147c10	rfisetsettingex	0x8014275c	<bool/float/int> <key> <value>	Set setting
+0x80147570	0x80147c20	rfigetsettingex	0x80142558	<key>	Get setting
+0x80147570	0x80147c30	rfiresetsetting	0x80142bdc	<key>	Reset setting to default
+0x80147570	0x80147c40	rfisetstate	0x8014299c	<bool/float/int> <value>	Set state setting
+0x80147570	0x80147c50	rfipopup	0x8013a120	<0=lowPower>	Insert an event that will cause a popup warning
+0x80147570	0x80147c60	rfiviewiq	0x80146478	<N/A>	View image quality test code
+0x80147570	0x80147c70	rfifsck	0x80160164	drive letter	Runs FSCK
+0x80147570	0x80147c80	rfimcusetserno	0x80131dd8	serial number string (64 char max)	Set camera serial number
+0x80147570	0x80147c90	rfidumpsernos	0x80132684	<N/A>	Dump serial number files
+0x80147570	0x80147ca0	rfimcutestalive	0x80132994	<N/A>	Test that MCU is alive
+0x80147570	0x80147cb0	rfimcutestpin	0x80132908	<N/A>	Test MCU pin state
+0x80147570	0x80147cc0	rfirenesas	0x80139fec	<N/A>	Dump Renesas register shadow
+0x80147570	0x80147cd0	rficleanup	0x8013a020	<N/A>	Cleanup camera before shipping to end-users
+0x80147570	0x80147ce0	rficheckcam	0x80139744	<bool:skipWifiCheck>	Pre-ship check of camera state/contents
+0x80147570	0x80147cf0	rfisil	0x801387b0	<l1> { <l2> <l3> <l4> ... }	Sets infinity target lambda
+0x80147570	0x80147d00	rfigil	0x80139544	<N/A>	Gets infinity target lambda
+0x80147570	0x80147d10	rfiinspectuihist	0x8013943c	<N/A>	Dump history of UI mode transitions
+0x80147570	0x80147d20	rfiinject	0x80138ea4	["verbose"] <event type> [ <event arg> ... ]	Injects event into camera for QA/test/debugging
+0x80147570	0x80147d30	rfidebugcolor	0x8013874c	<N/A>	Debugging function for on-camera IQ
+0x80147570	0x80147d40	rfiunbrick	0x8013873c	<N/A>	Remove the camera bricked flag
+0x80147570	0x80147d50	rfiprotect	0x801386f0	<dr wp>	Drive WP
+0x80147570	0x80147d60	rfipcbver	0x80138660	<N/A>	Get PCB revisions
+0x80147570	0x80147d70	wifi	0x801fe268	<n/a>	Main entry point For embWiSe WIFI
+0x80147570	0x80147d80	rfiwifimode	0x80335e00	[off|sync|share]	With no arguments, display wifi mode; with an argument, set it
+0x8032e668	0x8032e668	HeartbeatTick	0x8032d974	ShutterPressed	NewPictureAvailable
+0x8032e668	0x8032e678	AllPicturesDeleted	0x8032d9b8	LikedChanged	SelfTimerTick
+0x8032e668	0x8032e688	BatteryLevelUpdated	0x8032da10	PictureCapacityUpdated	ManualControlModeChanged
+0x8032e668	0x8032e698	ZoomLevelChanged	0x8032da64	ShutterSpeedChanged	IsoSensitivityChanged
+0x80362cbc	0x80362cbc	January	0x80362ba4	Feburary	March
+0x80362cbc	0x80362ccc	May	0x80362bc0	June	July
+0x80362cbc	0x80362cdc	September	0x80362be8	October	November
+0x8039fc84	0x8039fc84	help	0x8039fef8	<name>	Prints function help
+0x8039fc84	0x8039fc94	ls	0x8039fdfc	[prefix]	Prints all avaliable functions help
+0x8039fc84	0x8039fca4	prompt	0x803a007c	<string>	Set new prompt
+0x8039fc84	0x8039fcb4	repeat	0x803a08fc	<num> [delay] <cmd>	Repeate a cmd command num times with a delay between (ms)
+0x803a79a4	0x803a79a4	!hist	0x00000000	<num entries>	list <num entries> last commands
+0x803a79a4	0x803a79b4	!histcfg	0x00000000	<num entries> <cmd len>:<32/64/96/128/stat> <80/100/128>	config history size (32..1024 / 80..256). <stat> for status
+0x803a79a4	0x803a79c4	!color	0x00000000	<predefined color>:<red/green/blue/lightred/lightgreen/lightblue>	echo each entered cmd with color. no entry disables echo mode
+0x803a79a4	0x803a79d4	!histlog	0x00000000	<state>:<on/off>	log the history and restore if possible after reboot
+0x803a79a4	0x803a79e4	!list	0x00000000	<list index/list keyword>	list all available commands or <list index>
+0x803a79a4	0x803a79f4	!listhelp	0x00000000	<list keyword>	list all available commands that their help string contains 'keyword'
+0x803a79a4	0x803a7a04	!prompt	0x00000000	<prompt message>	change monitor prompt (see extended help). give no args to restore default
+0x803a79a4	0x803a7a14	!acclines	0x00000000	<action>:<reset/add/list/print/file> <~DATA\*.txt>	starts / add to / list print / raw print line accumulation mode (none to reset)
+0x803a79a4	0x803a7a24	!evalfmt	0x00000000	<format> <value(s)>:<decorate/base/prec> <on/off>	configures the expression eval output format modes
+0x803a79a4	0x803a7a34	!dumpstack	0x00000000	<>	dumps the symbols of the current active (line acc.) threads stack dump
+0x803a79a4	0x803a7a44	!script	0x00000000	<script name> <action/params>:<> <remove>	create (or remove) a script. source can be line acc. or 1 line or history range
+0x803a79a4	0x803a7a54	!memcli	0x00000000	<>	gets the monitor (cli) current memory usage
+0x803a79a4	0x803a7a64	!vercli	0x00000000	<>	displays the monitor (cli) current release info (version + date)
+0x803a79a4	0x803a7a74	!quit	0x00000000	<>	quits the monitor command
+0x803bbbf0	0x803bbbf0	UNINITIALIZED	0x803bb888	BAYER_8	BAYER_10
+0x803bbbf0	0x803bbc00	BAYER_16	0x803bb8b0	RGB_24	RGB_48
+0x803bbbf0	0x803bbc10	YUV_422	0x803bb8e4	YUV_422_SPLIT	YUV_422_SPLIT_VD
+0x803bbbf0	0x803bbc20	YUV_444_16	0x803bb918	YUV_422_VD	YUV_444_12_10_10
+0x803bbbf0	0x803bbc30	RGB_10_12_10	0x803bb950	LUMA - Y	CHROMA - UV
+0x803bbbf0	0x803bbc40	LIMAGE_32	0x803bb988	INDEXED_2_6	YUV_444_1088_32B
+0x803bbbf0	0x803bbc50	YUV_444_I	0x00000000	YUV_422_ALPHA	BOUNDING_BOX
+0x803bdec0	0x803bdec0	reprintcrash	0x803bf1f0		Reprint the crash that triggered debug console
+0x803bdec0	0x803bded0	dumpall	0x803bf1f8		Reprint the crash dump
+0x803bdec0	0x803bdee0	crash	0x803bf298	<crashtype>	Force the system to crash (for debug!)
+0x803bdec0	0x803bdef0	mfc0	0x803bf6ac	<reg>	Get a coprocessor 0 register
+0x806743ac	0x806743ac	nil	0x807f3c00	boolean	userdata
+0x806743ac	0x806743bc	string	0x806742ec	table	function
+0x806743ac	0x806743cc	thread	0x8067431c	proto	upval
+0x806743ac	0x806743dc	__newindex	0x80674340	__gc	__mode
+0x806743ac	0x806743ec	__add	0x80674360	__sub	__mul
+0x806743ac	0x806743fc	__mod	0x80674380	__pow	__unm
+0x806743ac	0x8067440c	__lt	0x806743a4	__le	__concat
+0x807e94e0	0x807e94e0	rl	0x807e9a80	<addr> [dec/bin/hex]	Read 32 bit address
+0x807e94e0	0x807e94f0	wl	0x807e9868	<addr> <data>	Write 32 bit address
+0x807e94e0	0x807e9500	mf	0x807e9a90	<addr> <size> <fill>	Fill memory with a value
+0x807e94e0	0x807e9510	rv	0x807e9cd0	<name> [dec/bin/hex] [width=1/2/4] [index]	Read a variable value or array index
+0x807e94e0	0x807e9520	wv	0x807e9ce0	<name> <data> [width=1/2/4] [index]	Write a variable value or array index
+0x807e94e0	0x807e9530	dump	0x807ea0f0	<c/u><addr><size>	Dump memory to screen
+0x807e94e0	0x807e9540	dumpx	0x807ea0a4	<addr><size>	Dump DRAM to screen. Hex Input
+0x807e94e0	0x807e9550	dumpf	0x807ea8e4	<addr> <size> <file>	Dump memory to file
+0x807e94e0	0x807e9560	dramsize	0x807eaa44		Print dram size
+0x807e94e0	0x807e9570	mi	0x807ea198	[pool]	Get Max Alloc Size
+0x807e94e0	0x807e9580	mt	0x807ea860	[fullinfo] [pool]	Dump Alloc table
+0x807e94e0	0x807e9590	mxt	0x807ea7e8	[pool]	Dump pool structure
+0x807e94e0	0x807e95a0	mls	0x807ea32c	[pool]	Dump list of pools
+0x807e94e0	0x807e95b0	ldstart	0x807eab80		Start leak detection
+0x807e94e0	0x807e95c0	ldstop	0x807eabb0		Dump leaks
+0x807e94e0	0x807e95d0	hmpp	0x807eabc0	-buf <start_addr> <size> [-allow <dcu_client_id>] [-cb <callback_func>] [-type <r|w>] -invert (prefix 0x for hex address/size)	Hardware memory protection (physical address)
+0x807e94e0	0x807e95e0	hmpoff	0x807eb0e0	[MMU=0/1]	Turn off hardware memory protection. 0: main (default), 1: secondary.
+0x807e94e0	0x807e95f0	dmstat	0x807eb1f0	<command = on/off/dumpmax/dumpavg/rec> type "dmstat rec" for information on recording parameters	directmovie memory usage statistics
+0x807e94e0	0x807e9600	hmpstat	0x807eb6dc		Check state of hardware memory protection
+0x807e94e0	0x807e9610	npon	0x807eb7bc	[r/w]	Enable null protection
+0x807e94e0	0x807e9620	npoff	0x807eb8f0		Disable null protection
+0x807ec400	0x807ec400	sdioi	0x807ec958	<0-FCU 1-SFCU> <0-1BIT 1-4BIT>	SDIO card init 1BIT/4BIT
+0x807ec400	0x807ec410	sdiori	0x807ecb2c		SDIO card read info
+0x807ec400	0x807ec420	sdiorc	0x807ecec4		SDIO card read common CIS
+0x807ec400	0x807ec430	sdiosb	0x807ed048	<0-1BIT 1-4BIT>	SDIO card switch bus width
+0x807ec400	0x807ec440	sdiowr	0x807ed188	<func><addr><data>	SDIO card write register
+0x807ec400	0x807ec450	sdiorr	0x807ed238	<func><addr>	SDIO card read register
+0x807ec400	0x807ec460	sdiowm	0x807ed2e0	<func><addr><count><value>	SDIO write multi bytes
+0x807ec400	0x807ec470	sdiorm	0x807ed42c	<func><addr><count>	SDIO read multi bytes
+0x807ec400	0x807ec480	sdiowmb	0x807ed57c	<func><addr><block size><count><data>	SDIO write multi blocks
+0x807ec400	0x807ec490	sdiormb	0x807ed750	<func><addr><block size><count>	SDIO read multi blocks
+0x807ec400	0x807ec4a0	sdioset	0x807ed938	<func><size>	SDIO read set block size
+0x807ec400	0x807ec4b0	sdioget	0x807ed9cc	<func>	SDIO read get block size
+0x807ec400	0x807ec4c0	sdiow	0x807eda5c		SDIO wait interrupt
+0x807ee03c	0x807ee03c	sleep	0x807ef1f8	[1]	Bring camera to sleep mode: 0-normal 1-deep.
+0x807ee03c	0x807ee04c	rtc	0x807ee3f0		
+0x807ee03c	0x807ee05c	rtcset	0x807ee484	<hhmmss or YYYYMMDDhhmmss>	Set internal Real-Time-Clock and activate it
+0x807ee03c	0x807ee06c	rtcget	0x807ee7ec	[1]	Print internal Real-Time-Clock. default format: hhmmss if param 1 is given, format is: YYYYMMDDhhmmss
+0x807ee03c	0x807ee07c	rtcset_timeout	0x807eee24	<hhmmss or YYYYMMDDhhmmss> [1]	Set RTC timeout.
+0x807ee03c	0x807ee08c	rtcget_timeout	0x807eeffc		Get RTC timeout, in hex: 0xFFFFFFFF.
+0x807ee03c	0x807ee09c	rtcset_inforeg	0x807ef094	<32bit word in hex: FFFFFFFF>	Set RTC inforeg.
+0x807ee03c	0x807ee0ac	rtcget_inforeg	0x807ef160		Get RTC inforeg, in hex: 0xFFFFFFFF.
+0x807ee0cc	0x807ee0cc	January	0x807ede1c	February	March
+0x807ee0cc	0x807ee0dc	May	0x807ede38	June	July
+0x807ee0cc	0x807ee0ec	September	0x807ede60	October	November
+0x807ef8d4	0x807ef8d4	cr	0x807ef9d4	<compression ratio>	Set compression ratio
+0x807ef8d4	0x807ef8e4	ei	0x807f0030	<op> <p1> <p2> <p3> <p4>	Edit Image
+0x807ef8d4	0x807ef8f4	getexp	0x807efb74	[mode 0-3]	Get exposure/gain
+0x807ef8d4	0x807ef904	setexp	0x807efc74	<New exposure>	Set current exposure
+0x807ef8d4	0x807ef914	wbs	0x807efd3c	<R> <G> <B>	Set WB scalers
+0x807ef8d4	0x807ef924	wbg	0x807efdd8		Get WB scalers
+0x807ef8d4	0x807ef934	wbm	0x807efe2c	<Mode>	Set AWB mode
+0x807ef8d4	0x807ef944	aem	0x807efe88	<Mode>	Set AE mode
+0x807ef8d4	0x807ef954	afwinget	0x807efef0		Get window AF values
+0x807ef8d4	0x807ef964	afwinset	0x807eff3c		Set window AF dimensions
+0x807ef8d4	0x807ef974	wbcalib	0x807eff98		
+0x807ef8d4	0x807ef984	stat	0x807effa8	<pattern>	Set statistics pattern
+0x807ef8d4	0x807ef994	statdebug	0x807f0000	<on/off>	Print statistics on/off
+0x807ef8d4	0x807ef9a4	algtime	0x807f00a0		Print algorithms time statistics
+0x807ef8d4	0x807ef9b4	aecfg	0x807f00a8	<TargetWall> <MaxPl> <PlPercentage>	Set AE configuration
+0x807f3244	0x807f3244	custom	0x807f3294	<var 1> <var 2>	Print the input numbers
+0x807f3244	0x807f3254	typer	0x807f33a8	<th x> <th y> <th confidence>	Thresholds for typer
+0x807f3244	0x807f3264	typerdebug	0x807f3448	<0/1>	Debug prints for typer
+0x80813f04	0x80813f04	set_media	0x808143e8	<media_name>	Choose media types
+0x80813f04	0x80813f14	smed	0x808143e8	<media_name>	Choose media types
+0x80813f04	0x80813f24	format	0x80814a78	<media>	Format a media
+0x80813f04	0x80813f34	mount	0x8081471c	<media>[flags]	Mount a media
+0x80813f04	0x80813f44	mountx	0x80814840	<media>	Mount a media
+0x80813f04	0x80813f54	mountdram	0x80814694		Create and Mount Dram media
+0x80813f04	0x80813f64	flush	0x80814be4		Flush the media
+0x80813f04	0x80813f74	gms	0x80814d0c		Get media status
+0x80813f04	0x80813f84	goms	0x80814db4		Get Other media status
+0x80813f04	0x80813f94	delall	0x80815188		Delete all DCF objects
+0x80813f04	0x80813fa4	delete	0x8081504c	<object number>	Delete an object
+0x80813f04	0x80813fb4	lock	0x80815014	<object number>	Lock an object
+0x80813f04	0x80813fc4	unlock	0x80815030	<object number>	Unlock an object
+0x80813f04	0x80813fd4	copy	0x80815068	<object number>	Copy an object
+0x80813f04	0x80813fe4	move	0x80815084	<object number>	Move an object
+0x80813f04	0x80813ff4	copyto	0x808150a0	<media> <object number>	Copy an object to another drive
+0x80813f04	0x80814004	dcfdump	0x80815260	[media]	DCF dump
+0x80813f04	0x80814014	dcfdumpraw	0x80815360	[media]	DCF dump - raw
+0x80813f04	0x80814024	dcfdumpobj	0x808153f8	[media]	DCF dump - objects
+0x80813f04	0x80814034	dcfdumpobjindex	0x80815490	[index]	Dump DCF object
+0x80813f04	0x80814044	cfread	0x808159fc	<sector number> [num of sectors]	
+0x80813f04	0x80814054	ideread	0x80815a10	<sector number> [num of sectors]	
+0x80813f04	0x80814064	ataread	0x80815a24	<sector number> [num of sectors]	
+0x80813f04	0x80814074	sdread	0x80815a38	<sector number> [num of sectors]	
+0x80813f04	0x80814084	msread	0x80815ac8	<sector number> [num of sectors]	
+0x80813f04	0x80814094	ssfdcread	0x80815b2c	<sector number> [num of sectors]	
+0x80813f04	0x808140a4	nandread	0x80815adc	<sector number> [num of sectors]	
+0x80813f04	0x808140b4	nandreadp	0x80817c44	<sector number> [num of sectors]	
+0x80813f04	0x808140c4	nandnsread	0x80815af0	<sector number> [num of sectors]	
+0x80813f04	0x808140d4	nandnsreadp	0x80817c58	<sector number> [num of sectors]	
+0x80813f04	0x808140e4	noraread	0x80815b04	<sector number> [num of sectors]	
+0x80813f04	0x808140f4	noriread	0x80815b18	<sector number> [num of sectors]	
+0x80813f04	0x80814104	cd	0x80816bc0	<Path>	Change directory
+0x80813f04	0x80814114	cdc	0x80816c78		Change dir to first DCF folder
+0x80813f04	0x80814124	dir	0x80816d68	<Path>	List directory's contents
+0x80813f04	0x80814134	ren	0x8081708c	<Source Path> <Dest Path>	Renames a file/directory
+0x80813f04	0x80814144	mkdir	0x80817154	<Path>	Create a directory
+0x80813f04	0x80814154	del	0x808171f0	<Path>	Delete a file/directory
+0x80813f04	0x80814164	cfflush	0x80816008	<sector number> [num of sectors]	Flushes contents into file
+0x80813f04	0x80814174	msflush	0x80816020	<sector number> [num of sectors]	Flushes contents into file
+0x80813f04	0x80814184	msflushp	0x80816038	<sector number> [num of sectors]	Flushes physical contents into file
+0x80813f04	0x80814194	nandflush	0x80816450	<sector number> [num of sectors]	Flushes contents into file
+0x80813f04	0x808141a4	nandnsrflush	0x80816468	<sector number> [num of sectors]	Flushes contents into file
+0x80813f04	0x808141b4	burstmode	0x808172dc	1(On) or 0(Off)	Switches read operations mode
+0x80813f04	0x808141c4	msextra	0x8081783c	<number of blocks> <FileName>	Flushes extra bytes into file
+0x80813f04	0x808141d4	nandextra	0x80817854	<number of blocks> <FileName>	Flushes extra bytes into file
+0x80813f04	0x808141e4	ssfdcextra	0x8081786c	<number of blocks> <FileName>	Flushes extra bytes into file
+0x80813f04	0x808141f4	cferase	0x808169d0	<sector number> [num of sectors]	Erase CF sectors
+0x80813f04	0x80814204	nanderase	0x808166b4		Erase the whole Nand media
+0x80813f04	0x80814214	ssfdcerase	0x80816480		Erase the whole SSFDC media
+0x80813f04	0x80814224	norerase	0x808168c8		Erase the whole Nor media
+0x80813f04	0x80814234	ssfdcreadp	0x80817c30	<sector number> [num of sectors]	Read physical sectors
+0x80813f04	0x80814244	ssfdcwritep	0x80817f64	<sector number> [num of sectors] [data value] [extra value]	Write physical sectors
+0x80813f04	0x80814254	nandwritep	0x80817f78	<sector number> [num of sectors] [data value] [extra value]	Write physical sectors
+0x80813f04	0x80814264	ssfdcreset	0x8081832c		Reset SSFDC
+0x80813f04	0x80814274	msreadp	0x80818398	<sector number> [num of sectors]	Read physical sectors
+0x80813f04	0x80814284	norreadp	0x808185ac	<sector number> [num of sectors]	Read physical sectors
+0x80813f04	0x80814294	sdwrite	0x80818164	<sector number> [num of sectors] [data value]	Write sectors
+0x80813f04	0x808142a4	cfwrite	0x8081813c	<sector number> [num of sectors] [data value]	Write sectors
+0x80813f04	0x808142b4	atawrite	0x80818150	<sector number> [num of sectors] [data value]	Write sectors
+0x80813f04	0x808142c4	atadma	0x80818788	[on/off]	Enable/Disable uDma mode
+0x80813f04	0x808142d4	nandimg	0x808187f0	file name	Burn image file as-is to nand
+0x80813f04	0x808142e4	fcuram	0x80818ac0	unit id (0-FCU 1-SFCU)	Print the content of the DMA ram
+0x80813f04	0x808142f4	sdblen	0x80818c68	<block length>	Set SD Block Length for R/W commands
+0x80813f04	0x80814304	msleep	0x80819104	<FCU unit (FCU-0 SFCU-1)> <1-Sleep; 0-WakeUp>	Switch media to Sleep mode
+0x80813f04	0x80814314	getmattr	0x808191ac	-mid Read unique media ID -mtype Read media type (supported for MS/MS-PRO only) -mwp Check media Write Protect status -mst Read media status	Returns attribute of current media (I43_GetMediaAttr)
+0x80813f04	0x80814324	mretry	0x808192a4	<MediaID><-lvl> <1-Always Retry;0-Retry on Error> <Retry Level 0-3><MediaID><-cls> clears Retry counter<MediaID><-cnt> shows Retry counter<MediaID><-max> shows max reached level	Retry Mechanism configuration
+0x80813f04	0x80814334	mreset	0x8081956c	<MediaID>	Reset media
+0x80813f04	0x80814344	mserial	0x80819644	<MediaID><1-Serial;0-Parallel mode>	Switch media to Serial/Parallel mode
+0x80813f04	0x80814354	merase	0x80819754	<Start Sector><Num Sectors>	Erase Num Sectors from media
+0x80813f04	0x80814364	msetibd	0x808197e8	<0-FCU;1-SFCU><Entry Number>	Set IBD by dummy data
+0x80813f04	0x80814374	mgetibd	0x808198cc	<0-FCU;1-SFCU><Entry Number>	Get IBD
+0x80813f04	0x80814384	setfat	0x80814950	<fat type>	Set FAT format type
+0x80813f04	0x80814394	mspeedtest	0x808199b4	<MediaID><0-Read; 1-Write><NumSectors, 0 - All>	Check average media speed (NAND/MS/SD)
+0x80813f04	0x808143a4	mdirect	0x80819ee4	<MediaID><OpID><Start sector><Num of sectors><Write byte pattern>	DirectMediaAccess
+0x80813f04	0x808143b4	mparam	0x8081a2a8	<MediaParamID>	DirectGetMediaParam
+0x80813f04	0x808143c4	flashdump	0x8081a5f8	<Type: 0-NAND; 1-OneNAND; 2-RES_SD_MMC><External Media ID: 1 or 7><Log to: 0-Monitor; 1-File><No ECC: 0-NOT; 1-YES>	Dump resident flash content
+0x8081ba20	0x8081ba20	ttcop	0x8081da48	[fullinfo]	Dump thread table
+0x8081ba20	0x8081ba30	tt2cop	0x8081da18	<snap|print|reset>	Take snapshot of the thread table
+0x8081ba20	0x8081ba40	tcresetcop	0x8081da60		Reset thread counters
+0x8081ba20	0x8081ba50	txtcop	0x8081da78		Dump threadX table
+0x8081ba20	0x8081ba60	tmrtcop	0x8081da90		Dump timer table
+0x8081ba20	0x8081ba70	qtcop	0x8081daa8		Dump queue table
+0x8081ba20	0x8081ba80	qicop	0x8081dac0	<queue id>	Dump queue info
+0x8081ba20	0x8081ba90	etcop	0x8081dad8		Dump events table
+0x8081ba20	0x8081baa0	smtcop	0x8081daf0		Dump mutex and semaphore table
+0x8081ba20	0x8081bab0	isrtcop	0x8081da30		Dump ISRs tables on COP
+0x8081ba20	0x8081bac0	isrt2cop	0x8081da00	<snap|print|reset>	Take snapshot of isr table, print and reset stats
+0x8081ba20	0x8081bad0	top	0x8081db10		Display thread performace table
+0x8081ba20	0x8081bae0	tt	0x8081bbe0	[fullinfo]	Dump thread table
+0x8081ba20	0x8081baf0	tt2	0x8081bcac	<snap|print|reset>	Take snapshot of the thread table
+0x8081ba20	0x8081bb00	tcreset	0x8081c730		Reset thread counters
+0x8081ba20	0x8081bb10	txt	0x8081c740		Dump threadX table
+0x8081ba20	0x8081bb20	tmrt	0x8081ca80		Dump timer table
+0x8081ba20	0x8081bb30	qt	0x8081ca90		Dump queue table
+0x8081ba20	0x8081bb40	ipcqt	0x8081caa0		Dump IPC queue table
+0x8081ba20	0x8081bb50	ipcqreset	0x8081cab0		Reset IPC queue counters
+0x8081ba20	0x8081bb60	qi	0x8081cee8	<queue id>	Dump queue info
+0x8081ba20	0x8081bb70	ipcqi	0x8081caec	<queue id>	Dump IPC queue info
+0x8081ba20	0x8081bb80	et	0x8081d288		Dump events table
+0x8081ba20	0x8081bb90	smt	0x8081d298		Dump mutex and semaphore table
+0x8081ba20	0x8081bba0	isrt	0x8081d9f0		Dump ISRs table
+0x8081ba20	0x8081bbb0	isrt2	0x8081d2d8	<snap|print|reset>	Take snapshot of isr table, print and reset stats
+0x8081ba20	0x8081bbc0	csw	0x8081dea8	<how many to log> <where to output>	Context switch logging
+0x8081e360	0x8081e360	configpack	0x8081e444		Save config pack data
+0x8081e360	0x8081e370	loadipu	0x8081ea1c	files index	Load and run ipu path
+0x8081e360	0x8081e380	siit	0x8081eb34	<emulation si on/off>	MonitorItSubimages
+0x8081e360	0x8081e390	ipucfg	0x8081eb9c	<Mode, CRLUT mode, Shading mode, ANR package>	Set IPU CFG filter

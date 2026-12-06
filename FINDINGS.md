@@ -129,9 +129,12 @@ Downloaded from the Lytro Meltdown archive for **offline, data-only analysis**
 - **Header is plain JSON**, 640 bytes, then a flat payload.
   - `dataOffset: 640`, `dataSize: 14680256`, `fullBurn: false`, `model: "F01"`,
     `version: "1.0a208"` / `v1.2.2`, built 2013-09-04.
-  - **No signature or hash field in the header.** Whether the bootloader checks a
-    checksum elsewhere (trailing, or per-ELF) is still unverified — do not assume
-    unsigned until the re-flash-stock test proves it.
+  - **No signature or hash field in the header.** The file instead ends with a
+    trailing `sha1-<hex>` = plain SHA-1 of bytes `[0, 0xE00380)` (verified
+    2026-11-20). That's an unkeyed integrity check, so a modified image only needs
+    it recomputed. Still prove acceptance with the re-flash-stock test. Runtime
+    stack: ThreadX + NetX (Express Logic), Zoran COACH SDK, Marvell mlan/moal.
+    Full survey in [OPEN_FIRMWARE.md](OPEN_FIRMWARE.md).
 - **Payload = 9 ELF images** (MIPS32) mapped to fixed addresses. First two at
   file offset 0x940 and 0x2940 — 0x2940 is the bootloader stage ("2940.so").
   ELF here is used for memory mapping/loading, not Linux.

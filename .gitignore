@@ -10,3 +10,7 @@ out/
 backups/
 models/
 .venv-dml/
+
+# Reverse-engineering outputs (derived from the stock image; never commit Lytro code)
+re/build/
+re/project/
