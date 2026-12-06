@@ -69,6 +69,10 @@ class Emu:
         self.heap = 0x81000000
         self.allocs = set()
         self.cache_ops = []
+        self.files = {}        # fake storage: "I:\X.ELM" (case-insensitive) -> bytes
+        self.handles = {}      # FILE* -> [name, pos, mode]
+        self.next_handle = 0x81F80000
+        self.alloc_skew = 8    # SysAlloc results are 8-aligned, not 16, like many allocators
         if image is not None:
             for seg in image.segments:
                 if RAM_BASE <= seg.vaddr and seg.vaddr + len(seg.data) <= 0x81000000:
@@ -96,12 +100,38 @@ class Emu:
             fmt = _cstr(mu, args[0])
             self.log.append(c_format(mu, fmt, args[1:]))
         elif name == "SysAlloc":
-            ret, self.heap = self.heap, self.heap + ((args[1] + 31) & ~31)
+            ret = self.heap + self.alloc_skew
+            self.heap += (args[1] + self.alloc_skew + 63) & ~31
             self.allocs.add(ret)
         elif name == "SysFree":
             self.allocs.discard(args[1])
         elif name == "strlen":
             ret = len(_cstr(mu, args[0], 4096))
+        elif name == "l_fopen":
+            path, mode = _cstr(mu, args[0]).upper(), _cstr(mu, args[1])
+            if mode[:1] == "r" and path not in self.files:
+                ret = 0
+            else:
+                if mode[:1] == "w":
+                    self.files[path] = b""
+                ret = self.next_handle
+                self.next_handle += 0x40
+                self.handles[ret] = [path, 0, mode]
+        elif name == "l_fread":
+            h = self.handles[args[3]]
+            data = self.files[h[0]]
+            n = args[1] * args[2]
+            chunk = data[h[1]:h[1] + n]
+            mu.mem_write(phys(args[0]), chunk)
+            h[1] += len(chunk)
+            ret = len(chunk) // args[1] if args[1] else 0
+        elif name == "l_fseek":
+            h = self.handles[args[0]]
+            off = args[1] - (1 << 32) if args[1] & 0x80000000 else args[1]
+            h[1] = {0: 0, 1: h[1], 2: len(self.files[h[0]])}[args[2]] + off
+            ret = h[1]
+        elif name == "l_fclose":
+            self.handles.pop(args[0])
         elif name.startswith(("DCache", "ICache")):
             self.cache_ops.append((name, args[0], args[1]))
         mu.reg_write(M.UC_MIPS_REG_V0, ret)

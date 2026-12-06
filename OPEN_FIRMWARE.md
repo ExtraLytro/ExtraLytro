@@ -184,6 +184,10 @@ Route B will also produce the function and register map that Route C would need.
    arguments ≥ `0x80000000`; fixed, see cfw/README.md.)
 3. **RAM loader:** load a module from `I:/` with a stock file API, then run it.
    Develop the CFW entirely this way, since a reboot always recovers.
+   **Done and confirmed on the camera 2026-12-06:** relocatable ELM module files
+   written to `I:\XLYTRO\` through Lua, loaded by the on-camera `ldr` (stock
+   file shim, relocation, cache sync); results match the emulator exactly. See
+   [cfw/README.md](cfw/README.md).
 4. ~~**Finish the backups**~~ **File-level backup done 2026-12-06.** The
    `calibration.bin` command crashes the camera and isn't needed; the raw eMMC
    image is still open (see gates).

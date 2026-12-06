@@ -64,7 +64,7 @@ def elf_symbols(path):
     return out
 
 
-def build(name, base, out_dir=None):
+def build(name, base, out_dir=None, emit_relocs=False):
     if base % 16:
         raise ValueError("base must be 16-byte aligned")
     src_dir = os.path.join(HERE, name)
@@ -80,6 +80,7 @@ def build(name, base, out_dir=None):
     # zig cc filters linker flags (no --defsym), so link with its lld directly
     _run([ZIG, "ld.lld", "-m", "elf32ltsmip", "-static", "-nostdlib", "--no-relax",
           "-T", os.path.join(HERE, "link.ld"), "-L", HERE, f"--defsym=BASE={base:#x}",
+          *(["--emit-relocs"] if emit_relocs else []),
           f"-Map={stem}.map", *objs, "-o", stem + ".elf"])
     _run([ZIG, "objcopy", "-O", "binary", stem + ".elf", stem + ".bin"])
     blob = open(stem + ".bin", "rb").read()

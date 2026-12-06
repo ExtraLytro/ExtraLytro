@@ -24,3 +24,16 @@ PROVIDE(ICacheInvalidateAll     = 0x803c68d8);  /* cache Index_Invalidate_I loop
 /* libc (re/curated_labels.tsv) */
 PROVIDE(strlen = 0x803f2d54);
 PROVIDE(strcmp = 0x803f2a94);
+
+/* C-library shim the Lua port uses (pointer table at *(0x80657f98) = 0x8065800c),
+ * on top of Zcam/Commands/HceDirect.c. Offsets in that table: +0x20 fopen,
+ * +0x30 fread, +0x3c fseek, +0x04 fclose (io_open, luaL_loadfile, f_seek, io_close).
+ * NOT standard libc in every detail:
+ *   l_fopen(path, mode)          only mode[0] is used ('r','w','a'...); NULL/-1 on failure
+ *   l_fread(ptr, size, n, f)     returns items read
+ *   l_fseek(f, off, whence)      0=SET 1=CUR 2=END; RETURNS THE NEW POSITION (it calls tell)
+ *   l_fclose(f)                  returns 0 */
+PROVIDE(l_fopen  = 0x80657aa4);
+PROVIDE(l_fread  = 0x80657a68);
+PROVIDE(l_fseek  = 0x806579bc);
+PROVIDE(l_fclose = 0x80657d00);

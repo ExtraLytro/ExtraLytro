@@ -33,6 +33,9 @@ ALLOC_FILE = 0x807F55FC          # "Zcam/Zmisc/Monitor/Basic.c"
 ALLOC_FILE_TEXT = "Zcam/Zmisc/Monitor/Basic.c"
 ALLOC_LINE = 0xE1C0              # distinctive, so our blocks are recognisable in heap dumps
 
+LDR_ERRORS = {-1: "open failed", -2: "short header", -3: "not an ELM1 file", -4: "bad sizes",
+              -5: "SysAlloc failed", -6: "short read", -7: "checksum mismatch", -8: "bad relocation"}
+
 _ANSI = re.compile(r"\x1b\[[0-9;]*m")
 _LOGMSG = re.compile(r"\[\d{8}\.\d{6}\][^\n]*\n?")
 _RET = re.compile(r"Possible return value:\s*(-?\d+)")
@@ -73,7 +76,7 @@ class RamLoader:
         raise RamLoadError(f"no answer to {cmd!r}; got {clean(text)[-200:]!r}")
 
     @staticmethod
-    def fc_arg(v: int) -> str:
+    def fc_arg(v) -> str:
         """Encode one fc argument so it arrives intact.
 
         cmd_fc parses a "0x.." argument with sscanf("%li"): signed, so anything
@@ -83,6 +86,11 @@ class RamLoader:
         a symbol name). "0b.." is summed bit by bit, unsigned, so it is exact.
         The call target itself is parsed with %lX and is fine as hex.
         """
+        if isinstance(v, str):
+            # fc copies a quoted argument into a temporary buffer and passes a pointer
+            if not v or any(c in v for c in "\"' \t\r\n"):
+                raise RamLoadError(f"can't pass {v!r} through fc (no quotes or whitespace)")
+            return f'"{v}"'
         v &= 0xFFFFFFFF
         return f"0x{v:X}" if v < 0x80000000 else f"0b{v:b}"
 
@@ -154,6 +162,29 @@ class RamLoader:
         self.sync_caches(base, len(mod.blob))
         mod.block = p
         return mod
+
+    def load_elm(self, ldr, path: str):
+        """Have the on-camera ldr module (already loaded with load()) read an ELM
+        file from storage, relocate it into a fresh block, and sync caches.
+        Returns a namespace with block/base/entry/mem_size."""
+        from types import SimpleNamespace
+        r = self.fc(ldr.base, path)
+        if r >= 0xFFFFFF00:
+            code = r - (1 << 32)
+            raise RamLoadError(f"ldr failed on {path}: error {code} ({LDR_ERRORS.get(code, '?')})")
+        info = [self.rl(ldr.symbols["ldr_info"] + 4 * i) for i in range(6)]
+        if info[0] != 1 or info[3] != r:
+            raise RamLoadError(f"ldr_info inconsistent: {[hex(x) for x in info]}")
+        self.blocks[info[1]] = info[4] + 32
+        mod = SimpleNamespace(path=path, block=info[1], base=info[2], entry=info[3],
+                              mem_size=info[4], nrel=info[5])
+        log.info("ldr loaded %s at %#x (entry %#x, %d relocs)", path, mod.base, mod.entry, mod.nrel)
+        return mod
+
+    def run_entry(self, entry: int, *args) -> int:
+        if not self._owned(entry):
+            raise RamLoadError(f"refusing to call {entry:#x}: not inside a block this loader allocated")
+        return self.fc(entry, *args)
 
     def run(self, mod, *args: int) -> int:
         if not self._owned(mod.base):

@@ -10,9 +10,10 @@ SECTIONS
     .text : {
         KEEP(*(.text.entry))
         *(.text .text.*)
+        _etext = .;
     }
     .rodata : { *(.rodata .rodata.*) }
-    .data : { *(.data .data.*) *(.sdata .sdata.*) }
+    .data : { *(.data .data.*) *(.sdata .sdata.*) *(.got) _edata = .; }
     .bss : { *(.bss .bss.* .sbss .sbss.* COMMON) }
     _end = .;
     /DISCARD/ : { *(.MIPS.abiflags) *(.reginfo) *(.comment) *(.pdr) *(.gnu.attributes) *(.note*) }

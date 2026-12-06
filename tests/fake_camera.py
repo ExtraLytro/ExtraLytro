@@ -11,6 +11,7 @@ lag=True delivers each command's output one READ_UART later, like the camera
 sometimes does.
 """
 import os
+import re
 import socket
 import struct
 import sys
@@ -90,6 +91,11 @@ class FakeCamera(threading.Thread):
             self._pending_stream = self._info_blob()
             self._stream_off = 0
             conn.sendall(_resp(cclass, csub))
+        elif cclass == P.CMD_LOAD and csub == P.LOAD_FILE and self.emu is not None:
+            path = payload.split(b"\x00", 1)[0].decode("latin-1").upper()
+            self._pending_stream = self.emu.files.get(path, b"")
+            self._stream_off = 0
+            conn.sendall(_resp(cclass, csub))
         elif cclass == P.CMD_QUERY and csub == P.QUERY_CONTENT_LENGTH:
             total = len(self._pending_stream or b"")
             conn.sendall(_resp(cclass, csub, struct.pack("<I", total)))
@@ -116,6 +122,42 @@ class FakeCamera(threading.Thread):
         else:
             conn.sendall(_resp(cclass, csub))
 
+    # the only Lua the fake understands: the console reset, the sanity print, and
+    # extralytro.camfiles.put_file's write chunk. Like the camera, a command over
+    # ~500 chars is split and leaves the console stuck until reset.
+    # Models what the real camera did (2026-12-06): a global file handle works
+    # across commands; reopening in "ab" while a handle is open fails.
+    _OPEN = re.compile(r"collectgarbage\(\) XLYF=io\.open\(\[\[(?P<p>[^\]]+)\]\],\[\[(?P<m>\w+)\]\]\)")
+    _WRITE = re.compile(r"local ok=XLYF:write\(\(\(\[\[(?P<h>[0-9A-F]*)\]\]\).*,(?P<n>\d+)\)$")
+    xlyf = None
+
+    def _lua(self, chunk):
+        if len(chunk) > 500:
+            self.lua_stuck = True
+            return "MON> \n>> "
+        if chunk.startswith("]] )"):
+            self.lua_stuck = False
+            return "stdin:3: unexpected symbol near ')'\n> "
+        if getattr(self, "lua_stuck", False):
+            return ">> "
+        if chunk.startswith("print('XLY_OK',2+2)"):
+            return "XLY_OK\t4\n> "
+        if m := self._OPEN.match(chunk):
+            if not m["m"].startswith("w"):
+                return "### DirectFsFileOpen: uiStatus = 0x6\nXLY_OPEN\t0\n> "
+            self.xlyf = m["p"].upper()
+            self.emu.files[self.xlyf] = b""
+            return "XLY_OPEN\t1\n> "
+        if m := self._WRITE.match(chunk):
+            if self.xlyf is None:
+                return "stdin:1: attempt to index global 'XLYF' (a nil value)\n> "
+            self.emu.files[self.xlyf] += bytes.fromhex(m["h"])
+            return f"XLY_PUT\t1\t{m['n']}\n> "
+        if chunk.startswith("if XLYF then XLYF:close()"):
+            self.xlyf = None
+            return "XLY_CLOSED\n> "
+        return "stdin:1: fake camera doesn't run this Lua\n> "
+
     def _mem(self, cmd):
         e = self.emu
         tok = cmd.split()
@@ -135,11 +177,16 @@ class FakeCamera(threading.Thread):
             #   0x.. -> sscanf %li: signed, saturates at 0x7FFFFFFF
             #   0b.. -> bit sum, exact 32-bit
             #   anything else -> looked up as a symbol name (none exist on this unit) -> 0
+            #   "..."-> copied into a temporary buffer, pointer passed
             def fc_arg(t):
                 if t.lower().startswith("0x"):
                     return min(int(t, 16), 0x7FFFFFFF)
                 if t.lower().startswith("0b"):
                     return int(t[2:], 2) & 0xFFFFFFFF
+                if len(t) >= 2 and t[0] == t[-1] and t[0] in "\"'":
+                    p = 0x81E00000 + 0x200 * len(self.commands) % 0x40000
+                    e.load(p, t[1:-1].encode("latin-1") + b"\x00")
+                    return p
                 return 0
             a, args = int(tok[1], 16), [fc_arg(t) for t in tok[2:]]
             if a == e.stock.get("SysFree") and args[1] not in e.allocs:
@@ -155,11 +202,58 @@ class FakeCamera(threading.Thread):
             return "".join(e.log[n:]) + f"Possible return value: {r}\n"
         return None
 
+    # --- monitor dir/del over emu.files (keys are full paths) plus mkdir'd dirs ---
+    def _dirs(self):
+        if not hasattr(self, "dirs"):
+            self.dirs = {"I:\\DCIM"}
+        return self.dirs
+
+    def _children(self, d):
+        d = d.upper().rstrip("\\")
+        files = {k.rsplit("\\", 1)[1].upper(): len(v) for k, v in self.emu.files.items()
+                 if k.upper().rsplit("\\", 1)[0] == d}
+        subs = {k.rsplit("\\", 1)[1] for k in self._dirs() if k.rsplit("\\", 1)[0] == d}
+        return files, subs
+
+    def _dir(self, path):
+        out = ""
+        if path.upper().rstrip("\\") not in self._dirs():
+            out += f"Can't change to {path}\n"
+            path = "I:\\DCIM"   # it then lists the current directory, like the camera
+        files, subs = self._children(path)
+        out += ".                      (-)                  <DIR>\n"
+        out += "..                     (-)                  <DIR>\n"
+        for s in sorted(subs):
+            out += f"{s:<22} (-)                  <DIR>\n"
+        for f, n in sorted(files.items()):
+            out += f"{f:<22} (-)  {n:>21}\n"
+        return out + f"\t{len(files)} File(s)  {sum(files.values())} bytes\nMON> "
+
+    def _del(self, path):
+        self.deleted = getattr(self, "deleted", []) + [path]
+        key = next((k for k in self.emu.files if k.upper() == path.upper()), None)
+        if key is not None:
+            del self.emu.files[key]
+            return f"{path} deleted (3 mSec).\nMON> "
+        if path.upper() in self._dirs() and self._children(path) == ({}, set()):
+            self._dirs().discard(path.upper())
+            return f"{path} deleted (3 mSec).\nMON> "
+        return f"Failed to delete {path}.\nMON> "
+
     def _uart_for(self, cmd):
         if self.emu is not None and cmd and cmd.split()[0] in ("wl", "rl", "fc"):
             return self._mem(cmd)
         if cmd == "ver":
             return "Firmware 1.0a208 (v1.2.2) model F01\n"
+        if self.emu is not None and cmd and cmd.split()[0] == "mkdir":
+            self._dirs().add(cmd.split(None, 1)[1].upper())
+            return "MON> "
+        if self.emu is not None and cmd and cmd.split()[0] == "dir":
+            return self._dir(cmd.split(None, 1)[1])
+        if self.emu is not None and cmd and cmd.split()[0] == "del":
+            return self._del(cmd.split(None, 1)[1])
+        if self.emu is not None and cmd and cmd.startswith("rfilua3"):
+            return self._lua(cmd[len("rfilua3 "):])
         if cmd and cmd.startswith("rfilua3"):
             if "_VERSION" in cmd:
                 return "Lua 5.1\n"

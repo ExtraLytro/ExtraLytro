@@ -28,6 +28,13 @@ always returns the camera to stock.
 | `../extralytro/ramload.py` | `RamLoader`: alloc → wl → rl verify → cache sync → fc → free |
 | `../scripts/ramrun.py` | CLI around it, with a read-only preflight |
 | `../tests/test_ramload.py` | Build, emulator and fake-camera tests (13) |
+| `elm.py` | **ELM** relocatable module files: `make(name)`, `parse()`, and a Python reference `relocate()` |
+| `ldr/ldr.c` | On-camera loader: `fc <ldr> "I:\XLYTRO\X.ELM"` → open, check, SysAlloc, read, relocate, zero `.bss`, sync caches → entry address |
+| `reltest/reltest.c` | Test module using every relocation kind (pointer tables, internal `jal`, `%hi`/`%lo`, `.bss`) |
+| `../extralytro/camfiles.py` | `put_file()`: write a file to `I:` through Lua and read it back; `reset_lua()`, `mkdir()`; `list_dir()`, `clean_scratch()` (guarded deletes in `I:\XLYTRO` only) |
+| `../scripts/elmrun.py` | Build ELM → preflight → upload → load `ldr` → `ldr` loads the ELM → run → free |
+| `../scripts/camclean.py` | List / delete what we left in `I:\XLYTRO` |
+| `../tests/test_elm.py` | ELM, C loader (vs. the reference, error paths), upload and cleanup tests (11) |
 
 Toolchain: Zig 0.17.1 at `F:\tools\zig` (official zip, SHA-256 checked against
 ziglang.org's index). `zig cc -target mipsel-freestanding-none -mcpu=mips32`,
@@ -96,7 +103,59 @@ reproduces the halt with the old encoding.
 - LogPrintf's format support beyond `%x`/`%u`/`%d`/`%s` is unverified, so modules
   stick to those.
 
-## Next (step 3): a file loader
-Uploading word by word is fine for a few hundred bytes. The next module should
-open `I:\extralytro\<module>.bin` with the stock file API and copy it into a
-block itself, so larger modules load in one `fc`.
+## Step 3: modules from files (ELM + ldr), confirmed on hardware 2026-12-06
+```
+.venv/Scripts/python scripts/elmrun.py reltest 10            # upload + load + run
+.venv/Scripts/python scripts/elmrun.py reltest 3 --no-upload  # file already on I:
+```
+Result on the camera, identical to the emulator for both runs:
+`reltest: n=10 last=xor counter=10 v=0x8f4c5b88`, returned `0x9d783c0b`.
+
+**ELM format** (`elm.py`): modules are linked once at `0x8F000000` with
+`--emit-relocs`. For each relocation that points inside the module, the build
+records the site, the field kind (32-bit word / `jal` / `%hi` with carry / `%lo`)
+and the target's offset, pairing `%hi` with its `%lo` the way the linker does.
+The loader only adds the block address. References to stock code stay absolute
+(`jal` reaches them because modules always load in KSEG0). A FNV-1a checksum
+covers image and relocations. `tests/test_elm.py` checks that relocating gives
+byte-identical output to linking directly at 4 different addresses, for every
+module.
+
+**ldr** (`ldr/ldr.c`, 1.5 KB, uploaded with `wl` once per boot) uses the Lua
+port's C-library shim (`l_fopen/l_fread/l_fseek/l_fclose` in `stock.ld`).
+Errors come back as negative return values (`-1` open … `-8` bad relocation,
+see `ramload.LDR_ERRORS`); on error it frees its block and closes the file.
+
+**Writing files to I: through Lua** (`extralytro/camfiles.py`), measured:
+- Commands over ~500 chars are split, leaving the Lua console waiting for the
+  rest of a chunk (`>>` prompt) and corrupting later commands. `rfilua3 ]] )`
+  clears it (closes any long string, then a real syntax error drops the buffer).
+  Uploads cap commands at 400 chars (~100 bytes of data each).
+- `f:seek()` always "fails" (`nil, "No error"`): the shim's fseek returns the new
+  position, which Lua's `f_seek` treats as an error code.
+- Reopening a file in `"ab"` failed (`DirectFsFileOpen: uiStatus = 0x6`) while
+  another handle was open. So the upload keeps one handle in a Lua global
+  across commands (`XLYF`): open `"wb"`, write chunks, close; then the file is
+  downloaded and compared byte for byte.
+- Firmware log lines can be spliced into the middle of our output lines.
+
+**Cleaning up** (`scripts/camclean.py`, `camfiles.clean_scratch()`): uploads go
+to `I:\XLYTRO` and stay there (so `--no-upload` works). This Lua build has no
+`os` library, so the only way to delete is the monitor's `del`, which
+`safety.py` blocks in general. The wrappers allow it in exactly one case: a
+plain file directly in `I:\XLYTRO` (8.3 name, no wildcards), or that folder once
+it is empty. Each delete is preceded by a `dir` showing the target is a file of
+ours, and followed by a `dir` showing it gone. (`dir` of a missing folder prints
+"Can't change to …" and then lists the *current* folder, so that case is
+treated as "not there".) Run on 2026-12-06: removed `RELTEST.ELM`, `T.BIN` and
+the folder; no new `CRASH*.LOG`.
+```
+.venv/Scripts/python scripts/camclean.py            # list
+.venv/Scripts/python scripts/camclean.py --delete   # delete files, then the folder
+```
+
+## Next
+- A bigger first real module: e.g. one that adds a monitor command or a Lua
+  function (the `luaL_Reg`/`lua_pushcclosure` addresses are already mapped).
+- Load `ldr` itself from a file through Lua? Not possible (Lua can't call native
+  code), so `ldr` stays a word-by-word upload (~2 min) until the persistence step.
