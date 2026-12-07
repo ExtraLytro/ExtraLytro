@@ -64,8 +64,10 @@ platform's own UI font where that is simpler (Qt on Windows, Material on
 Android); the brand fonts matter most for the wordmark, docs and web pages.
 
 The lockup SVGs set the name as live text in Space Grotesk, falling back to
-Segoe UI. Install Space Grotesk, or convert the text to outlines, before using a
-lockup in print or anywhere the font may be missing.
+Segoe UI. A copy of the font (variable, weights 300-700) and its licence are in
+`fonts/`, from Google's [google/fonts](https://github.com/google/fonts/tree/main/ofl/spacegrotesk)
+repository: install it (right-click > Install) or convert the text to outlines
+before using a lockup anywhere the font may be missing.
 
 ## Files
 
@@ -79,6 +81,7 @@ lockup in print or anywhere the font may be missing.
 | `png/<app>/icon-<size>.png` | app icon, 16 to 1024 px |
 | `png/<app>/mark-on-*-512.png` | the mark alone, transparent |
 | `ico/<app>.ico` | Windows icon, 16 to 256 px, each size drawn natively |
+| `fonts/` | Space Grotesk variable font and its SIL Open Font License |
 | `android/<app>/res/` | launcher icons: legacy, adaptive (Ink background) and monochrome (Android 13 themed icons) |
 
 `<app>` is `extralytro`, `extrastudio` or `extracompanion`.
