@@ -53,13 +53,13 @@ bytes written, or the request payload echoed back. (`RfiSocketCommThread` around
 | 0x02 | **start firmware update** from the buffer filled by 0xC1/0xC5 | – | spawns `RfiUpdateFirmware`. **Never send** |
 | 0x03 | reboot | – | spawns `RfiUsbRebootFirmware` |
 | 0x04 | set clock | ≥14 B: u16 year≥1990, month, day, hour, min, sec | validates leap years, 23:59:60 |
-| 0x05 | delete one picture by ID ⚠ | 24 B | emits event `PictureDeleted` |
-| 0x06 | delete a list of pictures ⚠ | 45-char IDs, 1 separator each | emits `AllPicturesDeleted`. lytroctrl: "delete all?" |
+| 0x05 | delete one picture | 24-B DCF key | `RfiDcfFindEntry` matches 6 B @0, 5 B @8, u32 @16, u32 @20 against the 0xA8-B DCF entries; emits `PictureDeleted` |
+| 0x06 | delete a named list of pictures | N×45-char IDs, back to back | deletes each via `RfiDcf`; emits `AllPicturesDeleted` even for a partial list. lytroctrl: "delete all?" |
 | 0x07 | set `ShareModeESSID` (own access point name) | string | |
 | 0x08 | set `ManualESSID` (network to join in sync mode) | string | |
 | 0x09 | set `ShareModePassphrase` | string | |
 | 0x0A | set `ManualAuthToken` (sync-mode password) | string | |
-| 0x0B | set `ManualAuthType` | string | the firmware's log line says "Share mode auth", but it writes the sync key |
+| 0x0B | set `ManualAuthType` | string | **Confirmed:** the setter writes `ManualAuthType` (the sync/station key). The firmware's "Share mode auth type" log line is a mislabeled string, not the real target |
 | 0x0C | manual control, selector in `cdb[3]` (table below) | ASCII value | `RfiCommSetManualControl` |
 | 0x0D | Wi-Fi off | – | |
 | 0xFE | inject one char into the UART input | 1 B | |
@@ -196,6 +196,9 @@ checks every reply length.
   | 12 | ZoomLevelChanged | `%.1f` | zoom |
   | 13 / 14 | ShutterSpeed / IsoSensitivity Changed | `%f` | manual control, UI |
 
+  Internally `RfiSocketCallbackSendEvent` queues a `{u32 id, char text[64]}` message to a ThreadX
+  queue (`tx_queue_send`); the reader thread looks the name up by id and formats the wire line.
+  Nothing is queued unless a client is connected, and the detail text is capped at 64 bytes.
   `protocol.parse_events()` and `client.iter_events()` handle this stream.
 - **UDP live view**: JPEG frames of the on-screen view, multicast to `224.0.0.100:10101`.
 - **mDNS** `_lytro._tcp` (`RfimDNSThread`).
@@ -310,4 +313,4 @@ SSID. `STATE.TXT` holds the calibration-done flags. The `Manual*` keys drive sta
 6. **Peripheral map → register-level.** Confirm the bases in section 4 with `rl` reads on the camera (read-only), starting with the UART and I²C.
 7. **COP/ARC programs.** The COP ELFs are audio kernels. The ARC side hasn't been located.
 8. **Bootloader (7 KB) and the Recover Area fallback.** Still needs reading before any flashing. Unchanged from ROADMAP step 5.
-9. **Small unknowns:** QUERY 0x05 (a gp-relative COACH status word), the photo-record field at 0x2C, the two dir-list fields, and the 24-byte reply to CTRL 0x05 (delete picture). QUERY 0x01 is now solved (firmware-flash progress).
+9. **Small unknowns:** QUERY 0x05 (a gp-relative COACH status word), the photo-record field at 0x2C, and the two dir-list fields. QUERY 0x01 (firmware-flash progress) and the CTRL 0x05 24-byte DCF key are now solved.
