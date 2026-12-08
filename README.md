@@ -1,6 +1,6 @@
 # ExtraLytro
 
-<img src="brand/github/extralytro-banner.png" alt="ExtraLytro: research, protocol and firmware for the first-gen Lytro">
+<img src="brand/github/extralytro-banner.png" alt="ExtraLytro: research, protocol and firmware for Lytro cameras">
 
 Tools for doing more with a **first-generation Lytro** (the stick/tube camera,
 model **F01**), building on the Wi-Fi unlock from
@@ -9,6 +9,9 @@ model **F01**), building on the Wi-Fi unlock from
 See [FINDINGS.md](FINDINGS.md) for the hardware notes and the firmware analysis
 (including the verified Lua 5.1.4 interpreter and how to run code without
 flashing).
+
+Support for the second Lytro camera, the **Illum**, is planned for when we can get
+hold of one to test with. Until then, everything here is for the F01 only.
 
 ## Layout
 

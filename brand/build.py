@@ -180,9 +180,9 @@ def android_res(out, lit, name):
 # GitHub: dark README banner and dark social-preview card (Space Grotesk from brand/fonts)
 FONT = os.path.join(HERE, "fonts", "SpaceGrotesk[wght].ttf")
 TAGLINES = {
-    "extralytro": "Research, protocol and firmware for the first-gen Lytro",
-    "extrastudio": "The desktop studio for the first-gen Lytro",
-    "extracompanion": "The phone remote for the first-gen Lytro",
+    "extralytro": "Research, protocol and firmware for Lytro cameras",
+    "extrastudio": "The desktop studio for Lytro cameras",
+    "extracompanion": "The phone remote for Lytro cameras",
 }
 
 
