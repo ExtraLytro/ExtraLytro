@@ -107,7 +107,7 @@ can react to the buttons. Boot-autorun = firmware mod.
 
 Launch model decision (2026-11-19): **a companion PHONE APP** on the camera's
 Wi-Fi fires scripts (`rfilua2 i:/lua/<name>.lua`); the script then runs on-camera
-and reads the buttons. (ExtraLytroStudio is the separate app repo.)
+and reads the buttons. (ExtraStudio is the separate app repo.)
 
 ## What this enables (no flashing)
 - **Intervalometer / timelapse**: loop `rfi.sleep` + capture, standalone.
