@@ -297,8 +297,17 @@ Ghidra, so this is the architecture, not the byte-level protocol:
 - A **Recover Area** holds a backup boot header. The upgrader can enable/disable/upgrade it or
   keep the old configuration. On a bad boot header it can "Restore boot header from recover area"
   and "Reset ROM Boot header" — this is the on-device unbrick path.
-- So flashing and recovery do **not** require the on-SoC mask ROM; they live in this image. Reading
-  `elf_0678a14` in Ghidra is the next concrete step toward a safe flash/unbrick tool.
+- So flashing and recovery do **not** require the on-SoC mask ROM; they live in this image.
+- The burn descriptor is parsed by `Burn::FUN_807E7DF0` (`Zburn/Burn/Burn.c`) into a 0x12F8-byte
+  state object: a target type at +0x08 (0/1 NOR, NAND, SD), a section start/size, flags, and a
+  `0x55AA` marker at +0x3E guarding an extra u32.
+- The recover-area handlers were located by string xref (the analyzer never disassembled them —
+  they are reached only through pointer tables). Entry points in `elf_0678a14`:
+  `0x807E63D0` burn-from-recover-area, `0x807E5C68` restore-boot-header,
+  `0x807E5FEC` reset-ROM-boot-header, `0x807E6124` update-boot-sector, `0x807E5D28`
+  recover-area-config. A clean byte-level reverse needs a full re-analysis pass over the Zburn
+  program with these made into functions first (`re/ghidra/DecompileAt.java` forces them in); the
+  one-off force-decompile gives poor frame recovery. That is the concrete next step.
 
 ### The bootloader (second-stage, 36 functions at `0x81000400`)
 Read from the boot ELF (`elf_0000940.elf`), entry `0x81000C9C`. This is the stage the on-SoC
