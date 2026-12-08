@@ -270,6 +270,25 @@ display · `B1800000` I²C (Gsiu 2-wire) · `B5000000` AE/AWB statistics · `B60
 filters (lens shading, chroma) · `B8000000`/`B8010000` DRAM controller · `B9000000`/`BC000000`
 sensor interface/config · `BFC00000` boot ROM.
 
+### The bootloader (second-stage, 36 functions at `0x81000400`)
+Read from the boot ELF (`elf_0000940.elf`), entry `0x81000C9C`. This is the stage the on-SoC
+mask ROM at `0xBFC00000` loads; the mask ROM itself isn't in the update image. The flow:
+1. **Board / boot-mode detect** (`FUN_81000A10`): calls PCB-revision strap callbacks and picks a
+   board code (`0xA2`, `0xD8` or `0x10E`) and a mode `0–3` in a global. The mode is what would
+   drive a recover-area fallback; the branch isn't a literal "load spare image" yet, so the
+   recover path is strap/mode-driven rather than a second descriptor table in this stage.
+2. **PLL / clock** (`FUN_810019D8`): per board code, writes the Cgu block (`0xB000820C/18/1C`),
+   spins fixed delay loops to let the PLL settle, and sets reset-config bits at `0xBFC09DFC`
+   (`& 3`). `0xA2`→mult `0x35`, `0xD8`→`0x47`, `0x10E`→`0x59`.
+3. **UART** (`FUN_8100147C`): a 16550 init (DLAB `0x80`, `0x3`=8N1, FIFO `0xC`) at a divisor
+   `(clk*0x92)/0x10E` — the debug console at `0xB0010000`.
+4. **Load / relocate** (`FUN_81000E94`): copies firmware segments into DRAM from a base+length
+   descriptor table (`PTR_DAT_810010A4/A8/AC`), then control transfers to the main image.
+5. **Panic** (`FUN_81001B7C`): a bare infinite loop — where a fatal boot error ends up.
+
+So the earliest externally-visible stage is understood end to end; **flashing still needs the
+mask-ROM recover protocol**, which lives in on-chip ROM this image doesn't contain.
+
 ## 5. Storage layout (drives as the firmware names them)
 | Drive | Holds | Write? |
 |---|---|---|
@@ -312,5 +331,5 @@ SSID. `STATE.TXT` holds the calibration-done flags. The `Manual*` keys drive sta
 5. **Unnamed 90%.** Most of it is ThreadX/NetX/FileX (now open source as Eclipse ThreadX) and the Zoran SDK. Matching against the Eclipse sources by call order (as `luainfer.py` does for Lua) is the next big naming jump.
 6. **Peripheral map → register-level.** Confirm the bases in section 4 with `rl` reads on the camera (read-only), starting with the UART and I²C.
 7. **COP/ARC programs.** The COP ELFs are audio kernels. The ARC side hasn't been located.
-8. **Bootloader (7 KB) and the Recover Area fallback.** Still needs reading before any flashing. Unchanged from ROADMAP step 5.
+8. **Bootloader** is now mapped (see section 4). The remaining flashing blocker is the on-SoC mask-ROM recover protocol at `0xBFC00000`, which this update image does not contain — it would need a ROM dump from hardware.
 9. **Small unknowns:** QUERY 0x05 (a gp-relative COACH status word), the photo-record field at 0x2C, and the two dir-list fields. QUERY 0x01 (firmware-flash progress) and the CTRL 0x05 24-byte DCF key are now solved.
