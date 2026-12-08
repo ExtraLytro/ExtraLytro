@@ -18,6 +18,9 @@ bringing the cameras back, building on the Wi-Fi unlock from
 - **Photos decoded from scratch.** The raw sensor files decode into full-colour
   light fields with refocus, depth maps and AI upscaling, matching the camera's
   own colours.
+
+  <img src="docs/images/refocus-cat.gif" width="320" alt="A Lytro photo of a cat being refocused after the shot">
+
 - **A scripting language on board.** The camera has a working Lua 5.1 interpreter
   with its own API for the buttons, screen and capture, so new camera features can
   run on the camera itself.
