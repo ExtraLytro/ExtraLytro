@@ -185,6 +185,11 @@ def test_delete_refuses_outside_scratch_and_nonempty_dir():
 
 
 def test_elmrun_end_to_end():
+    # elmrun checks its stock addresses against the firmware image, which is
+    # never committed (it's Lytro's), so this needs a local copy.
+    if not os.path.exists(os.path.join(ROOT, "firmware", "stock", "1.0a208-u.bin")):
+        print("  (skipped: no firmware image)")
+        return
     sys.path.insert(0, os.path.join(ROOT, "scripts"))
     import io
     import contextlib

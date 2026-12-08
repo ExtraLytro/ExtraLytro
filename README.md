@@ -2,6 +2,11 @@
 
 <img src="brand/github/extralytro-banner.png" alt="ExtraLytro: research, protocol and firmware for Lytro cameras">
 
+[![Tests](https://github.com/ZeddicusZull/ExtraLytro/actions/workflows/tests.yml/badge.svg)](https://github.com/ZeddicusZull/ExtraLytro/actions/workflows/tests.yml)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-E9A23B?style=flat-square)](LICENSE)
+![Camera: Lytro F01](https://img.shields.io/badge/camera-Lytro%20F01-15171A?style=flat-square)
+![Python 3.12](https://img.shields.io/badge/python-3.12-15171A?style=flat-square&logo=python&logoColor=white)
+
 **Keeping Lytro cameras alive, and finding out what else they can do.**
 
 Lytro made the first consumer light-field camera: it records the direction of
@@ -65,5 +70,13 @@ flash firmware before the backup and re-flash checks in FINDINGS.md.
 
 ## License
 
-Planned: **GPL-3.0-or-later**. The stock firmware itself is Lytro's and is never
-committed here.
+Copyright © 2026 the ExtraLytro contributors.
+
+ExtraLytro is free software: you can redistribute it and/or modify it under the
+terms of the [GNU General Public License](LICENSE) as published by the Free
+Software Foundation, either **version 3 of the License, or (at your option) any
+later version** (GPL-3.0-or-later). It comes with no warranty.
+
+Not covered: the stock firmware is Lytro's and is never committed here, and the
+Space Grotesk font in `brand/fonts/` is under the SIL Open Font License (its own
+`OFL.txt`).

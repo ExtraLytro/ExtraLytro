@@ -1,0 +1,34 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    env:
+      ZIG: zig   # cfw/build.py compiles the RAM modules with Zig's clang
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+      - name: Install dependencies
+        run: python -m pip install numpy pillow unicorn capstone
+      - name: Run tests
+        # Offline tests with a fake camera. Tests that need the stock firmware
+        # image skip themselves: it's Lytro's and never committed.
+        run: |
+          for t in tests/test_*.py; do
+            echo "::group::$t"
+            python "$t"
+            echo "::endgroup::"
+          done
