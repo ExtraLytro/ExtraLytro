@@ -3,7 +3,7 @@
 _Last updated: 2026-11-16 (overnight offline session). Camera resting._
 
 One-stop "where are we / how to continue" doc. Details in [FINDINGS.md](FINDINGS.md),
-design notes in [README.md](README.md).
+code layout and how-to in [docs/DEVELOPING.md](docs/DEVELOPING.md).
 
 ## TL;DR
 
