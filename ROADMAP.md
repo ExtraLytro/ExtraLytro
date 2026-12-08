@@ -3,7 +3,7 @@
 What's worth building next with the access we have (unlocked first-gen Lytro F01).
 Detail lives in [LUA_API.md](LUA_API.md) and [FINDINGS.md](FINDINGS.md); current
 state in [STATUS.md](STATUS.md). The Studio app is a separate repo
-(`F:\ExtraLytroStudio`).
+(`F:\ExtraStudio`).
 
 ## Done (this project)
 - Full control client, byte-exact downloads, resumable backup.
