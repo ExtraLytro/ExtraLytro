@@ -82,6 +82,8 @@ before using a lockup anywhere the font may be missing.
 | `png/<app>/mark-on-*-512.png` | the mark alone, transparent |
 | `ico/<app>.ico` | Windows icon, 16 to 256 px, each size drawn natively |
 | `fonts/` | Space Grotesk variable font and its SIL Open Font License |
+| `github/<app>-banner.png` | dark README banner, 1280×320 |
+| `github/<app>-social.png` | dark social-preview card, 1280×640: upload in the repo's Settings → Social preview |
 | `android/<app>/res/` | launcher icons: legacy, adaptive (Ink background) and monochrome (Android 13 themed icons) |
 
 `<app>` is `extralytro`, `extrastudio` or `extracompanion`.

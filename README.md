@@ -1,6 +1,6 @@
 # ExtraLytro
 
-<img src="brand/svg/extralytro-icon.svg" width="96" alt="ExtraLytro icon">
+<img src="brand/github/extralytro-banner.png" alt="ExtraLytro: research, protocol and firmware for the first-gen Lytro">
 
 Tools for doing more with a **first-generation Lytro** (the stick/tube camera,
 model **F01**), building on the Wi-Fi unlock from

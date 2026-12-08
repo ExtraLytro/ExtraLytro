@@ -11,7 +11,7 @@ Run from the repo root with the project venv (needs Pillow only):
 
     .venv/Scripts/python brand/build.py
 
-Writes brand/svg, brand/png, brand/ico and brand/android. Everything is
+Writes brand/svg, brand/png, brand/ico, brand/android and brand/github. Everything is
 regenerated; edit this file, not the outputs.
 """
 import math
@@ -177,13 +177,73 @@ def android_res(out, lit, name):
                 f'    <color name="ic_launcher_background">{INK}</color>\n</resources>\n')
 
 
+# GitHub: dark README banner and dark social-preview card (Space Grotesk from brand/fonts)
+FONT = os.path.join(HERE, "fonts", "SpaceGrotesk[wght].ttf")
+TAGLINES = {
+    "extralytro": "Research, protocol and firmware for the first-gen Lytro",
+    "extrastudio": "The desktop studio for the first-gen Lytro",
+    "extracompanion": "The phone remote for the first-gen Lytro",
+}
+
+
+def font(size, weight):
+    from PIL import ImageFont
+    f = ImageFont.truetype(FONT, size)
+    f.set_variation_by_axes([weight])
+    return f
+
+
+def draw_wordmark(d, x, y, suffix, size, fill):
+    """'Extra' medium + suffix bold, baseline-aligned; returns the end x."""
+    a, b = font(size, 500), font(size, 700)
+    d.text((x, y), "Extra", font=a, fill=fill, anchor="ls")
+    x += d.textlength("Extra", font=a) - size * 0.02
+    d.text((x, y), suffix, font=b, fill=fill, anchor="ls")
+    return x + d.textlength(suffix, font=b)
+
+
+def github_card(w, h, slug, social, ss=2):
+    name, suffix, lit = APPS[slug]
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([0, 0, W - 1, H - 1], radius=0 if social else 28 * ss, fill=hex_rgba(NIGHT))
+    fog, dim = hex_rgba(FOG), hex_rgba(FOG, 0.62)
+    if social:
+        m = 260 * ss
+        img.alpha_composite(draw_mark(m, lit, FOG, AMBER, ss=2), ((W - m) // 2, 80 * ss))
+        size = 84 * ss
+        tmp = ImageDraw.Draw(Image.new("L", (1, 1)))
+        tw = tmp.textlength("Extra", font=font(size, 500)) + tmp.textlength(suffix, font=font(size, 700))
+        draw_wordmark(d, (W - tw) / 2, 444 * ss, suffix, size, fog)
+        d.text((W / 2, 506 * ss), TAGLINES[slug], font=font(32 * ss, 400), fill=dim, anchor="ms")
+    else:
+        m = 200 * ss
+        img.alpha_composite(draw_mark(m, lit, FOG, AMBER, ss=2), (60 * ss, (H - m) // 2))
+        x = 60 * ss + m + 52 * ss
+        draw_wordmark(d, x, 168 * ss, suffix, 92 * ss, fog)
+        d.text((x + 4 * ss, 228 * ss), TAGLINES[slug], font=font(32 * ss, 400), fill=dim, anchor="ls")
+    if not social:
+        return img.resize((w, h), Image.LANCZOS)
+    # social card: the family underneath, three small icons, this app's at full strength
+    s, gap = 40 * ss, 14 * ss
+    x0 = (W - 3 * s - 2 * gap) // 2
+    y0 = 568 * ss
+    for i, other in enumerate(APPS):
+        ic = draw_icon(s, APPS[other][2])
+        if other != slug:
+            ic.putalpha(ic.getchannel("A").point(lambda v: v * 45 // 100))
+        img.alpha_composite(ic, (x0 + i * (s + gap), y0))
+    return img.resize((w, h), Image.LANCZOS)
+
+
 # ---------------------------------------------------------------- build
 ICON_SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256, 512, 1024]
 ICO_SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256]
 
 
 def main():
-    for sub in ("svg", "png", "ico", "android"):
+    for sub in ("svg", "png", "ico", "android", "github"):
         shutil.rmtree(os.path.join(HERE, sub), ignore_errors=True)
         os.makedirs(os.path.join(HERE, sub))
     for slug, (name, suffix, lit) in APPS.items():
@@ -214,6 +274,9 @@ def main():
         frames[-1].save(os.path.join(HERE, "ico", f"{slug}.ico"), format="ICO",
                         sizes=[(s, s) for s in ICO_SIZES], append_images=frames[:-1])
         android_res(os.path.join(HERE, "android", slug, "res"), lit, name)
+        gh = os.path.join(HERE, "github")
+        github_card(1280, 320, slug, social=False).save(os.path.join(gh, f"{slug}-banner.png"), optimize=True)
+        github_card(1280, 640, slug, social=True).convert("RGB").save(os.path.join(gh, f"{slug}-social.png"), optimize=True)
     print("brand assets written to", HERE)
 
 
