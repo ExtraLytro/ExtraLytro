@@ -55,6 +55,7 @@ test with. Until then, everything here is for the F01 only.
 
 - [FINDINGS.md](FINDINGS.md): hardware notes and firmware analysis, the start
   point for how the camera works
+- [BRAIN_MAP.md](BRAIN_MAP.md): the whole firmware on one page: wire protocol, events, threads, hardware, open questions
 - [LUA_API.md](LUA_API.md): the on-camera Lua API (`rfi.*`), mapped live
 - [OPEN_FIRMWARE.md](OPEN_FIRMWARE.md): what open firmware for the F01 would take
 - [ROADMAP.md](ROADMAP.md) and [STATUS.md](STATUS.md): what's done and what's next

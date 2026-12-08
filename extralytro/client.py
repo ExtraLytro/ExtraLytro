@@ -156,6 +156,9 @@ class LytroClient:
             "fw_ver": field(384),
             "sw_ver": field(512),
         }
+        # u32 at 0x280: battery level scaled and clamped to 0..100 (1.0a208 code)
+        if len(raw) >= 0x284:
+            d["battery_pct"] = struct.unpack_from("<I", raw, 0x280)[0]
         self._serial = d["serial"]
         return d
 
@@ -237,3 +240,26 @@ class LytroClient:
         self._ka_stop.set()
         if self._ka_thread:
             self._ka_thread.join(timeout=2)
+
+
+def iter_events(host=DEFAULT_HOST, port=P.EVENT_PORT, timeout=5.0, heartbeats=False):
+    """Yield (name, detail) push events from the camera's event socket (TCP 5677).
+
+    NEEDS-HW: framing read from the 1.0a208 code. The camera serves one event
+    client at a time and sends "[HeartbeatTick] tick" whenever it is idle for
+    100 ms; those are dropped unless heartbeats=True. Stops when the camera
+    closes the connection or nothing arrives for `timeout` seconds.
+    """
+    with socket.create_connection((host, port), timeout=timeout) as s:
+        tail = b""
+        while True:
+            try:
+                chunk = s.recv(4096)
+            except socket.timeout:
+                return
+            if not chunk:
+                return
+            events, tail = P.parse_events(tail + chunk)
+            for name, detail in events:
+                if heartbeats or name != "HeartbeatTick":
+                    yield name, detail

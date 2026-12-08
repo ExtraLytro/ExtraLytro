@@ -102,9 +102,31 @@ def first_token(cmd: str) -> str:
     return cmd.split()[0] if cmd else ""
 
 
+# Sub-commands of the Marvell `wifi` console (help text at 0x801FC094 in 1.0a208).
+# `wifi mfg ...` starts RF test transmissions (continuous Tx, set power/channel):
+# a regulatory problem, never needed. Anything that reconfigures or unloads the
+# radio drops our own Wi-Fi link.
+WIFI_BLOCKED = {"mfg": "starts RF manufacturing test transmissions"}
+WIFI_READONLY = {"print", "mac", "showmem", "help"}
+
+
+def _wifi_class(cmd: str) -> str:
+    parts = cmd.split()
+    sub = parts[1].lower() if len(parts) > 1 else "help"
+    if sub in WIFI_BLOCKED:
+        return "blocked"
+    if sub in WIFI_READONLY or (sub == "sta" and len(parts) > 2 and parts[2].lower() == "scan"):
+        return "ok"
+    return "risky"
+
+
 def classify(cmd: str) -> str:
     """Return 'blocked', 'risky', or 'ok'."""
     tok = first_token(cmd).lower()
+    if tok == "wifi":
+        return _wifi_class(cmd)
+    if tok == "rfiwifimode" and len(cmd.split()) > 1:
+        return "risky"                      # off/sync/share drops the current link
     if tok in BLOCKED:
         return "blocked"
     if tok in RISKY:
@@ -120,8 +142,13 @@ def check(cmd: str, allow_dangerous: bool = False) -> str:
     kind = classify(cmd)
     if kind == "blocked" and not allow_dangerous:
         tok = first_token(cmd)
+        if tok.lower() == "wifi":
+            sub = cmd.split()[1].lower()
+            tok, why = f"wifi {sub}", WIFI_BLOCKED[sub]
+        else:
+            why = BLOCKED.get(tok.lower(), BLOCKED.get(tok, "dangerous"))
         raise BlockedCommand(
-            f"'{tok}' is blocked: {BLOCKED[tok]}. "
+            f"'{tok}' is blocked: {why}. "
             f"Pass allow_dangerous=True only if you are certain."
         )
     return kind

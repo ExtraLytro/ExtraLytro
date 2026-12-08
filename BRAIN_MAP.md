@@ -1,0 +1,313 @@
+# Map of the brain: the stock F01 firmware, layer by layer
+
+What the first-gen Lytro's firmware (`1.0a208`, shown to users as v1.2.2) does, in one
+place: how a host talks to it, what runs inside it, what hardware it drives, and
+what we still don't know. Built offline from `firmware/stock/1.0a208-u.bin`, the
+system files in our unit backup, and the upstream `lytroctrl` tool. Every claim
+says how sure we are. Use **Confirmed** only when it was tested on the camera.
+**Read from code** means we read it in the decompiled code but haven't tried it on the camera.
+
+Deeper references: [re/README.md](re/README.md) (tooling, memory map),
+[re/MONITOR_COMMANDS.md](re/MONITOR_COMMANDS.md) (486 monitor commands),
+[LUA_API.md](LUA_API.md) (`rfi.*`), [OPEN_FIRMWARE.md](OPEN_FIRMWARE.md) (stack, licences).
+
+## 1. The layers at a glance
+
+```
+ Host (PC/phone)                                   Camera
+ ─────────────────                                 ──────────────────────────────────────────────
+ TCP 5678  commands  ─► RfiSocketCommFGThread ─┐
+ TCP 5679  commands  ─► RfiSocketCommBGThread ─┼─► RfiCommHandleCdbOpcode (0xC0..0xC6)
+ USB mass storage    ─► SCSI vendor CDBs  ─────┘        │
+ TCP 5677  events   ◄── RfiSocketCallbackThread         ├─► monitor shell (486 cmds) ─► Lua 5.1 (rfi.*)
+ UDP 224.0.0.100:10101 live view JPEGs ◄── RfiUdpLiveViewThread
+ mDNS _lytro._tcp   ◄── RfimDNSThread                   ▼
+                                       Rfi* app layer (capture, UI modes, DCF, settings, IQ)
+                                                        ▼
+                                       Zoran COACH SDK (ISP, JPEG, display, media, USB)
+                                                        ▼
+                                       ThreadX + NetX + FileX, Marvell mlan Wi-Fi
+                                                        ▼
+                                       MIPS32 main CPU + COP (audio-DSP kernels) + ARC
+```
+
+## 2. The command protocol, fully decoded (new)
+
+The same command packets ("CDBs") arrive over Wi-Fi and over USB. `RfiCommHandleCdbOpcode`
+(`0x8000CCE4`) jumps on `cdb[0]-0xC0` through a 7-entry table at `0x8000CF6C`. On
+the wire, `cdb[0]` is frame byte 12 (the class), `cdb[2]` is byte 14 (the sub-command)
+and `cdb[3]` is byte 15 (the first extra byte). Upstream lytroctrl guessed several
+of these, and some guesses are wrong. Corrections are flagged ⚠. `extralytro/protocol.py`
+now follows these tables (2026-12-08).
+
+**Reply status.** Every command gets a reply header (flags bit1 set). If the handler fails,
+the reply's length is 0. If it succeeds, the length is the data length: the bytes read, the
+bytes written, or the request payload echoed back. (`RfiSocketCommThread` around
+`0x80330060`.)
+
+### 0xC0 CTRL — `RfiCommCdbCtrl` 0x8000956C
+| Sub | Meaning | Payload | Notes |
+|---|---|---|---|
+| 0x00 | take photo | – | Confirmed (lytroctrl) |
+| 0x01 | delete file by path | path\0 | `RfiFileDelete`. **A path on C: asserts and the camera reboots** |
+| 0x02 | **start firmware update** from the buffer filled by 0xC1/0xC5 | – | spawns `RfiUpdateFirmware`. **Never send** |
+| 0x03 | reboot | – | spawns `RfiUsbRebootFirmware` |
+| 0x04 | set clock | ≥14 B: u16 year≥1990, month, day, hour, min, sec | validates leap years, 23:59:60 |
+| 0x05 | delete one picture by ID ⚠ | 24 B | emits event `PictureDeleted` |
+| 0x06 | delete a list of pictures ⚠ | 45-char IDs, 1 separator each | emits `AllPicturesDeleted`. lytroctrl: "delete all?" |
+| 0x07 | set `ShareModeESSID` (own access point name) | string | |
+| 0x08 | set `ManualESSID` (network to join in sync mode) | string | |
+| 0x09 | set `ShareModePassphrase` | string | |
+| 0x0A | set `ManualAuthToken` (sync-mode password) | string | |
+| 0x0B | set `ManualAuthType` | string | the firmware's log line says "Share mode auth", but it writes the sync key |
+| 0x0C | manual control, selector in `cdb[3]` (table below) | ASCII value | `RfiCommSetManualControl` |
+| 0x0D | Wi-Fi off | – | |
+| 0xFE | inject one char into the UART input | 1 B | |
+| 0xFF | run a monitor command | text\0 | the unlock + everything we do |
+
+**Manual control selectors (0xC0/0x0C, `cdb[3]`)** ⚠ lytroctrl's "0x06 = enable manual" is wrong:
+| Sel | Sets | Value | Event emitted |
+|---|---|---|---|
+| 0 | manual controls on/off | "0"/"1" | ManualControlModeChanged (10) |
+| 1 | creative mode on/off | "0"/"1" | CreativeModeChanged (11) |
+| 2 | ND filter engaged | "0"/"1" | NeutralDensityFilterChanged (15) |
+| 3 | zoom | float (clamped to lens range) | (lens move) |
+| 4 | shutter speed | float | ShutterSpeedChanged (13) |
+| 5 | ISO | float | IsoSensitivityChanged (14) |
+| 6 | pull-up menu | int | UI only |
+| 7 | UDP live view | 3 ASCII digits + 2: enable, compression ratio, fps/delay | starts `RfiUdpLiveViewThread` |
+
+### 0xC1 FW — `RfiCommCdbFwSize` 0x80009D70
+Allocates a firmware buffer of `u32 @cdb[2]` bytes (max 0x3200000 = 50 MB). It's the first step of an update. **Dangerous**.
+
+### 0xC2 LOAD — `RfiCommCdbLoad` 0x8000BB6C
+Opens a "transfer" that 0xC6/0x00 (length) and 0xC4 (read) then drain.
+| Sub | Function | Meaning | Notes |
+|---|---|---|---|
+| 0x00 | `RfiCommOpenCameraInfo` | camera info block (0x284 B): manufacturer @0, serial @0x100, fw @0x180, sw @0x200, **battery % u32 @0x280** | Confirmed (strings) |
+| 0x01 | (inline) | open file by path. `cdb[3]` bit0 = 0: read. bit0 = 1: **create for write** (see below) | read Confirmed |
+| 0x02 | `RfiCommOpenPhotoList` | binary picture table (layout below) | Confirmed (fetch), layout read from code |
+| 0x03 | `RfiCommOpenDirList` | **directory listing**: `{u32 1; u32 n; n×(u32 a, u32 b, u32 nameOff); names}` (a/b probably attributes and size) | new, not in lytroctrl |
+| 0x05 | `RfiCommOpenSha1Batch` | up to 512 files: each a 45-char id + 1 kind char | ⚠ lytroctrl calls it "PHOTO" |
+| 0x06 | `RfiCommOpenCalibration` | packs `C:\T1CALIB\*` | **crashes our unit**, see STATUS.md |
+| 0x07 | `RfiCommOpenRAW` | **compressed RAW** of one picture by id (container below) | ⚠ lytroctrl: RAW=0x0A, which doesn't exist |
+| 0x08 | `RfiCommOpenCrashLogs` | all `I:\CRASH*` logs packed | ⚠ lytroctrl: 0x0B, which doesn't exist |
+| 0x04, ≥0x09 | – | fail | |
+
+**Picture ids and kinds.** A picture id is `sha1-` plus 40 hex digits (45 characters), the
+same as `RfiDcfIdToPath` (`0x801518D4`) matches. The kind character picks the file:
+`'0'` JPG, `'1'` RAW, `'2'` TXT, `'3'` numeric thumbnail (`.128` and so on), `'4'` STK.
+Paths follow `I:\DCIM\%03d%s\%s%04d.%s`, for example `I:\DCIM\100PHOTO\IMG_0024.RAW`.
+
+**Photo list (LOAD 0x02).** The header is `u32 version=1, u32 record_size=0x80, u32 nfields=10`,
+then 10 `(field, offset)` pairs (0x5C bytes in total), then one 0x80-byte record per picture:
+| Off | Field |
+|---|---|
+| 0x00 | folder suffix (`PHOTO`), 6 B |
+| 0x08 | file prefix (`IMG_`), 5 B |
+| 0x10 / 0x14 | u32 folder number (100) / u32 file number |
+| 0x18–0x24 | u32 has JPG / RAW / TXT / thumbnail |
+| 0x28 | u32 **liked** (DCF entry +0x3C, `RfiDcfGetLiked`) |
+| 0x2C | u32 DCF entry +0x40 (meaning open) |
+| 0x30 | picture id, 46 B |
+| 0x60 | date text, 28 B |
+| 0x7C | u32 orientation (from the picture's JSON) |
+
+**Compressed RAW (LOAD 0x07).** `RfiRawCompressJob` (`0x800DB324`) runs three steps:
+1. **Pack** (`RfiRawPackYuv`, `0x800DA874`): reads the 16,137,600-byte RAW and spreads its 12-bit
+   samples over a 3360×3312 frame:
+   - Raw rows `2m` and `2m+1` go to frame row `(m % 9)·184 + m // 9`. The odd row lands 1656 rows lower.
+   - Sample pair `i` in a row goes to column `(i % 5)·336 + i // 5`. The pair's second sample lands 1680 columns to the right.
+2. **Quantise:** if the value range is at least 512 levels, it builds a 4096-bin histogram and runs
+   30 rounds of k-means. Each sample becomes the 8-bit index of its nearest level, and the frame
+   is JPEG-encoded.
+3. **Metadata** (`RfiRawCompressJson`, `0x800DA43C`): rewrites the picture's own `.TXT` JSON with
+   `representation: "rawPackedJpegCompressed"`, a `compressionDetails` block (`version "1.0"`,
+   `stride`, `paddingPerTile`, and `codes`, the 256 levels), plus a `compressedFrame` reference.
+
+The transfer is `u32 metadata_len, u32 image_len`, then the metadata, then the JPEG. It's
+lossy: up to 256 levels plus JPEG error. `extralytro/craw.py` undoes the layout and the code
+lookup. The tile geometry is checked as an exact round trip. Still to confirm on a real
+transfer: which JPEG channel holds the codes, and what's stored when the range is under 512
+(no `codes` are written then).
+
+### 0xC3 CLR — `RfiCommFreeTransferBuffers` 0x80008D0C
+Frees all transfer buffers for this transport. It also **closes a file** opened by LOAD 0x01
+(through the open-file registry in RfiSystem.c).
+
+### 0xC4 READ — `RfiCommCdbRead` 0x8000BE84
+Reads the open transfer. The `u32` offset is at frame byte 15 (our fix, Confirmed). The handler
+switches on a per-slot transfer *kind* set when the transfer was opened:
+- **1 — memory buffer:** copies from the buffer pointer (used by QUERY-style reads).
+- **2 — multi-file (DCF):** concatenates several files back to back, each a 0x34-byte entry in a
+  table, opening each with `RfiDcf…`/`RfiSystem` by liked-vs-all; this is the whole-library pull.
+- **3 — single file:** `RfiFileRead`, seeking if the offset jumps (plain photo download).
+- **4 — compressed RAW:** the `[CRAW] Packing transfer buffer` path. It sends an **8-byte header
+  (the two `u32` lengths), then the metadata segment, then the image segment** — exactly the
+  container `parse_compressed_raw` expects. The buffers are freed with `FUN_800089ec` at the end.
+
+For slot 0, a read whose length is a multiple of 64 gets one extra NUL byte appended (so the
+length comes back `+1`); the client already tolerates this.
+
+### 0xC5 WRITE — `RfiCommCdbWrite` 0x8000C630
+Host→camera data. The `u32` offset sits at frame bytes 14–17, overlapping the sub-command byte.
+In state 1 it copies into the open memory buffer (the firmware buffer after 0xC1).
+In state 3 (a file opened by LOAD 0x01) it calls **`RfiFileWrite`**, seeking first if the
+offset jumps, and the reply length is the number of bytes written.
+
+**Wi-Fi file upload** (read from code, not yet run): LOAD 0x01 with `cdb[3]=1` goes through
+`RfiSystemCreateForWrite`. That creates any missing parent folders (`RfiMkdirParents`),
+deletes an existing file of the same name and creates a new one (`RfiFileCreate`), then opens
+it for writing. Next come 0xC5 chunks, then 0xC3 to close. **A create or write on C: asserts
+and reboots the camera.** `camfiles.put_file_native()` does this flow for `I:\` paths only and
+checks every reply length.
+
+### 0xC6 QUERY — `RfiCommCdbQuery` 0x8000C7DC
+| Sub | Returns |
+|---|---|
+| 0x00 | open transfer length (u32) — Confirmed |
+| 0x01 | **firmware-flash progress**, 12 B: f32 fraction done, u32 done flag (0 burning, 1 done), u32 result code. Polled during UPDATE_FW (CTRL 0x02); `RfiCoach::FUN_800fa308` wraps the COP burn in `FUN_807e4fe4` "Downloading from RAM Buffer" |
+| 0x02 | UART log buffer: `u32 1, u32 len, text` — Confirmed |
+| 0x03 | clock: 6×u16 year, month, day, h, m, s + 2 pad (14 B) |
+| 0x04 | calibration-recover state 0/1/2 |
+| 0x05 | a COACH-guarded status word at `0x80020A60` (u32), read under the COP lock. gp-relative, so its writer isn't found by `lui` xref yet — meaning still open |
+| 0x06 | battery (u32 via the power object) |
+| 0x07 | **manual controls**, 32 B: u32 manual, u32 creative, f32 zoom, f64 ISO, f64 shutter (s), u32 ND |
+| ≥0x08 | fail. ⚠ lytroctrl's `QUERY_SETTINGS = 0x0A` doesn't exist (removed from our client) |
+
+### Other network endpoints
+- **TCP 5679** (`NetCommBG`): a second, identical command server. It may allow a download in parallel with control traffic. Untested.
+- **TCP 5677** event server (`RfiSocketCallbackTCPServerSocket`). It serves one client at a time.
+  Each event goes on the wire as **plain text, `[Name] detail\r`**, built with `"[%s] %s\r\n"` into
+  a buffer one byte short, so the `\n` doesn't arrive. There is no binary header. If nothing is
+  queued for 100 ms it sends `[HeartbeatTick] tick`, so the stream doubles as a keepalive.
+  Connecting also posts ClientConnected to the Wi-Fi state machine.
+  | Id | Name | Detail | Sent by |
+  |---|---|---|---|
+  | 0 | HeartbeatTick | `tick` | idle timer |
+  | 1 | ShutterPressed | – | main button callback |
+  | 2 | NewPictureAvailable | picture id | capture done |
+  | 3 | PictureDeleted | picture id | CTRL 0x05, playback delete |
+  | 4 | AllPicturesDeleted | `all deleted` | CTRL 0x06, menu delete-all |
+  | 5 | LikedChanged | `<id> <0\|1>` | playback "like" |
+  | 6 | SelfTimerTick | seconds left | self-timer |
+  | 7–9 | USBStateChanged, BatteryLevelUpdated, PictureCapacityUpdated | – | **no sender in 1.0a208** |
+  | 10 / 11 / 15 | ManualControlMode / CreativeMode / NeutralDensityFilter Changed | `0`/`1` | manual control, UI |
+  | 12 | ZoomLevelChanged | `%.1f` | zoom |
+  | 13 / 14 | ShutterSpeed / IsoSensitivity Changed | `%f` | manual control, UI |
+
+  `protocol.parse_events()` and `client.iter_events()` handle this stream.
+- **UDP live view**: JPEG frames of the on-screen view, multicast to `224.0.0.100:10101`.
+- **mDNS** `_lytro._tcp` (`RfimDNSThread`).
+
+### Wi-Fi modes: the camera can join your network
+`rfiwifimode [off|sync|share]` (`0x80335E00`) switches the radio. In the firmware's state
+machine 0 is off, 1–2 are **sync** (station: StaConnecting/StaConnected) and 3/5 are **share**
+(the camera's own access point, the mode we use now). Sync mode joins `ManualESSID` with
+`ManualAuthType`/`ManualAuthToken`. It uses DHCP unless `DHCPEnabled` is false, in which case it
+uses `ManualIPAddress`/`ManualNetmask`/`ManualDefaultGateway`/`ManualDNSServer`.
+- **Auth types** (the connect code around `0x80334540`): `ManualAuthType` is compared to
+  `"WPA2"` and `"WEP"`. Anything else, including the stored `NONE`, means open, no auth. With
+  WPA2, a 64-character token is used as a raw PSK, otherwise as a passphrase. If the settings are
+  empty, ESSID `lytro` and auth `WPA2` are used. The DHCP hostname is `lytro.camera.<serial>`.
+- **Share mode:** ESSID `lytro.camera.%c%c%c` (the last 3 serial digits) unless one is stored. If
+  no passphrase is stored, one is generated. The camera then logs `[Wifi] starting AP with
+  ESSID [..] and passphrase [..]` to the UART buffer, so QUERY 0x02 / `read_uart` shows the AP
+  password to any connected client. It runs a DHCP server at `10.100.1.1`.
+- The sync keys can be set with CTRL 0x08/0x0A/0x0B or `rfisetsetting`. Not tried yet: switching mode drops the
+current link, so the first test needs the home network details set beforehand and a way back
+(the button UI, or a reboot if the setting doesn't persist).
+
+The **`wifi` monitor command** is a full Marvell "embWiSe" console. Its help text is at
+`0x801FC094`:
+- `mode` 0/1/2 = adhoc/BSS/SoftAP, `essid`, `channel`, `sta scan`, `sta wpa ESSID PASS`, `ifconfig`, `print`
+- Wi-Fi Direct: `wd mode`
+- iperf-style `tcp_srv`/`tcp_cli`
+- `mfg` RF test modes (continuous Tx, Tx power, channel)
+
+`safety.py` now blocks `wifi mfg`, allows `print`/`mac`/`showmem`/`sta scan`, and treats every
+other `wifi` sub-command, and `rfiwifimode <mode>`, as risky.
+
+## 3. What runs inside (≈95 named threads, [re/threads.tsv](re/threads.tsv))
+Grouped by job (names verbatim from `RfiThreadCreate` call sites):
+- **Boot:** RfiColdBoot, RfiCleanBoot, RfiMainBoot3/4, RfiBootDoneAggreagator, RfiMainFilesystemCheck/Recover, RfiMountDone, RfiLoadModel/Serno/MLA/Lens/FWVersion, RfiDetectPcbRevs, RfiSettingsLoad
+- **Capture pipeline:** RfiCaptureInfo→Metadata→QpThumb→Compress→SaveRaw, each with a `…Store` twin; RfiCapturePoolChecker; RfiStoreDone; `_RfiRawRead/Json/JpegThread`
+- **Lens/AF/exposure:** RfiInitLens, RfiLvAfControlThread, RfiFocusSweepThread, FlickerDetect, FlickerMakeStrip
+- **UI:** RfiMainEventLoop, RfiViewControlThread, RfiUiRendererYuv/ArgbThread, RfiUiPbAssetMgrThread, RfiUiTimerThread, RfiGestures(+Usb/SingleTap/Power), RfiLongHoldShutDown, RfiUiModeEmergencyShutdownThread
+- **Devices:** RfiIte7260Server (touch), RfiAdxl345Server (accelerometer), RfiBq27x10Server (gas gauge), RfiButtonServer, RfiSliderServer, RfiPowerServer, RfiMcuIsAliveThread, RfiIliGammaReloader (LCD)
+- **Comms:** RfiSocketCommFG/BGThread, RfiSocketCallbackThread, RfiUdpLiveViewThread, RfiCommWifiControlThread, RfiWifiThread/Init/SettingsThread, RfimDNSThread, RfiUsbMonitor, RfiGesturesUsbThread, RfiMainUsbMediaInsert, MediaPollThread
+- **Scripting/debug:** RfiLuaRun, RfiUARTClientTest, RfiConsoleIpuClobberLoop, RfiSystemCopPrinter/ErrorHandler, RfiCoachPoolCopAllocator
+- **Comms jobs:** RfiKmeansCompressThread, RfiUpdateFirmware, RfiUsbRebootFirmware
+
+## 4. Hardware the firmware drives
+From driver source names, thread names and the `C:\DEVICES\*.TXT` factory records.
+| Part | Chip / evidence |
+|---|---|
+| SoC | Zoran COACH (MIPS32 main + COP + ARC), DDR (`Dram.c`) |
+| Image sensor | Aptina **MT9F001** (`RfiMt9f001.c`), 3280×3280, 1.4 µm pixels |
+| Microlens array | 14 µm pitch, 25 µm above sensor (`MLA.TXT`, `MODEL.TXT`) |
+| Lens / shutter / ND / iris | Renesas **R2A30440NP** + **R2A30423NP** drivers (`RfiLensZoom/Focus/ND/Shutter/IrisApi.c`). 8× zoom table, ND ≈3.9 stops |
+| Storage | Samsung 8 GB eMMC (`EMMC.TXT`), FileX FAT/exFAT |
+| Wi-Fi | Marvell 88W8787 over SDIO (`moal_zcoach.c`, `Sdio.c`) |
+| Touch | ITE **IT7260** (`RfiIte7260.c`), plus a capacitive slider |
+| Accelerometer | ADI **ADXL345** |
+| Battery | TI **bq27x10** gas gauge, Summit **SMB136** charger (boot stage) |
+| Display | ILI-series LCD controller (`RfiIliGammaReloader`, `cmd_rfilcded`) |
+| Housekeeping MCU | "Firefly" MCU (`RfiFireflyPower/Button.c`, `RfiMcu.c`, `rfimcusetserno`) |
+| Boards | main A6, LCD A6, USB A6, sensor A8 (this unit) |
+
+### Peripheral address map (first pass, [re/mmio.tsv](re/mmio.tsv))
+Uncached bases loaded by `lui`, labelled by the source files that touch them. These are
+**guesses from usage**. Some hits (`0xAAAA…`, `0xAFAF…`, `0xB852…`) are fill patterns or
+float constants, not registers.
+`B0000000` clock/system control (Cgu) · `B0010000` UART FIFO · `B0080000` media/flash
+controller (Fcu, Fs) · `B0100000` USB device (DriverWired) · `B0180000` JPEG codec ·
+`B0200000` ADC/serial · `B0800000` inter-CPU spinlocks/IPC · `B1000000`/`B2000000`/`B4000000`
+display · `B1800000` I²C (Gsiu 2-wire) · `B5000000` AE/AWB statistics · `B6000000` ISP
+filters (lens shading, chroma) · `B8000000`/`B8010000` DRAM controller · `B9000000`/`BC000000`
+sensor interface/config · `BFC00000` boot ROM.
+
+## 5. Storage layout (drives as the firmware names them)
+| Drive | Holds | Write? |
+|---|---|---|
+| `A:` | read-only system: `FIRMWARE.TXT`, `MODELS/MODEL.TXT`, ISP tables (AE/AF/AWB/LUT/gamma .BIN), `media/default.bin` (USB CD image), builtin `lua/` | no |
+| `B:` | settings/state: `SETTINGS.TXT`, `STATE.TXT`, `USER.TXT`, `wifi/settings.txt`, serials, lens odometer, `FSCK.LOG` | yes |
+| `C:` | per-unit factory calibration: `T1CALIB` (MLA white image), `T2CALIB` (hot pixels, BIPOS), `DEVICES/*.TXT`, `CALIB/HISTORY.TXT` | do not touch |
+| `I:` | user: photo folders (`100PHOTO`, …), `CRASH*.LOG`, `lua/` user scripts | yes |
+
+Settings keys (from `B:`): `SETTINGS.TXT` has 23 keys, including `DHCPEnabled`,
+`DynamicAPMode`, `Manual{IPAddress,Netmask,DefaultGateway,DNSServer,ESSID,AuthType}`,
+`DiscoveryTimeoutS`, `LvFlickerFrequency`, `EnableBipos` and `Log{Errors,Warnings}`.
+`USER.TXT` holds `EnableManualControls`, `CreativeModeOn`, `CaptureCount` and the Share-mode
+SSID. `STATE.TXT` holds the calibration-done flags. The `Manual*` keys drive station
+("sync") mode; see section 2, "Wi-Fi modes".
+
+## 6. Coverage numbers
+| | Count | Mapped |
+|---|---|---|
+| Functions (main ELF) | 9,386 | 947 named (10.1%), 1,943 tied to a source file |
+| Monitor commands | 486 | 100% handler + help text |
+| Wire protocol classes/subs | 7 classes, ~45 subs | 100% classified (this doc) |
+| Lua | 115 lib fns + 26 `rfi.*` bindings | 100% of the registration tables |
+| Threads | ~100 creation sites | 95 named |
+| Source files seen | 409 | names only |
+
+## 7. New tools (all offline, `re/`)
+- `ghidra/decompile.sh <outdir> <addr>+<addr>…`: headless Ghidra decompile to C. Output goes in `re/build/` (never committed). Use `+` between addresses because cmd.exe splits on commas.
+- `jumptables.py <func>`: decodes `switch` jump tables and the first call in each case.
+- `callargs.py <callee> <reg> …`: resolves the string argument at every call site (how the thread list was built). Reusable for settings keys, log tags and so on.
+- `findimm.py <imm>…`: finds `li reg, imm` sites (how the ports were found).
+- `strings_near.py <start> <end>`: lists the strings in a range.
+- `mmio.py`: peripheral base histogram.
+- `xref.py <va>…`: finds code that builds an address with `lui` + `addiu`/`ori` (string and global cross-references).
+
+## 8. What's still missing, ranked by payoff
+1. **Try the Wi-Fi file upload on hardware.** It's fully mapped and in the client (`camfiles.put_file_native`). Test with a small file in `I:\XLYTRO`, then read it back. If it works, it replaces the ≤400-char Lua `put_file` and makes ExtraStudio's "deploy script to camera" fast.
+2. **Event socket 5677 + second command port 5679.** The event framing is now mapped and in the client (`client.iter_events`). Listen on hardware while pressing the shutter to confirm it. Port 5679 might allow parallel transfers. Note that battery and capacity events are never sent, so the app still has to poll for those.
+3. **Try station ("sync") mode.** Set `ManualESSID`, `ManualAuthType=WPA2` and `ManualAuthToken`, then `rfiwifimode sync`. Have the button UI or a reboot ready as the way back.
+4. **Check the compressed-RAW decoder on a real transfer.** `craw.py` implements the tile layout and code lookup. Download one with `capture.download_raw_compressed` and compare it with the full RAW of the same picture. Lossy, but much smaller to transfer.
+5. **Unnamed 90%.** Most of it is ThreadX/NetX/FileX (now open source as Eclipse ThreadX) and the Zoran SDK. Matching against the Eclipse sources by call order (as `luainfer.py` does for Lua) is the next big naming jump.
+6. **Peripheral map → register-level.** Confirm the bases in section 4 with `rl` reads on the camera (read-only), starting with the UART and I²C.
+7. **COP/ARC programs.** The COP ELFs are audio kernels. The ARC side hasn't been located.
+8. **Bootloader (7 KB) and the Recover Area fallback.** Still needs reading before any flashing. Unchanged from ROADMAP step 5.
+9. **Small unknowns:** QUERY 0x05 (a gp-relative COACH status word), the photo-record field at 0x2C, the two dir-list fields, and the 24-byte reply to CTRL 0x05 (delete picture). QUERY 0x01 is now solved (firmware-flash progress).

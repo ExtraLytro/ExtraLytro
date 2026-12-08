@@ -27,37 +27,83 @@ CMD_READ = 0xC4
 CMD_FW_UP = 0xC5
 CMD_QUERY = 0xC6
 
+# Sub-command values below were read from the stock 1.0a208 dispatcher
+# (RfiCommHandleCdbOpcode 0x8000CCE4; see BRAIN_MAP.md section 2). Several differ
+# from upstream lytroctrl's guesses (its LOAD 0x0A/0x0B and QUERY 0x0A don't exist).
+
 # CMD_CTRL (0xC0) sub-commands
 CTRL_TAKE_PHOTO = 0x00
+CTRL_DELETE_FILE = 0x01          # path\0
+CTRL_UPDATE_FW = 0x02            # flashes the 0xC1/0xC5 buffer: never sent by this client
 CTRL_REBOOT = 0x03
-CTRL_SET_TIME = 0x04
+CTRL_SET_TIME = 0x04             # 7 x u16: year, month, day, hour, minute, second, 0
+CTRL_DELETE_PICTURE = 0x05       # 24-byte picture record
+CTRL_DELETE_PICTURES = 0x06      # concatenated 45-char "sha1-..." ids, 1 separator each
+# Wi-Fi settings writers. "Share" = the camera's own access point; "Sync" = station
+# mode joining an existing network (`rfiwifimode sync`), settings Manual*.
+CTRL_SET_SHARE_SSID = 0x07       # -> ShareModeESSID
+CTRL_SET_SYNC_SSID = 0x08        # -> ManualESSID
+CTRL_SET_SHARE_PASS = 0x09       # -> ShareModePassphrase
+CTRL_SET_SYNC_PASS = 0x0A        # -> ManualAuthToken
+CTRL_SET_SYNC_AUTH = 0x0B        # -> ManualAuthType (the firmware's log line says "Share")
 CTRL_MANUAL_CTRL = 0x0C
 CTRL_WIFI_OFF = 0x0D
 CTRL_INJECT_UART = 0xFE
 CTRL_EXEC_CMD = 0xFF
 
-# CMD_LOAD (0xC2) sub-commands
+# CMD_LOAD (0xC2) sub-commands: each opens a transfer drained by QUERY 0x00 + READ
 LOAD_CAMERA_INFO = 0x00
-LOAD_FILE = 0x01
-LOAD_PHOTO_LIST = 0x02
-LOAD_PHOTO = 0x05
-LOAD_CALIBRATION = 0x06
-LOAD_RAW = 0x0A
+LOAD_FILE = 0x01                 # path\0; extra byte bit0 selects the second open path
+LOAD_PHOTO_LIST = 0x02           # binary table, see parse_photo_list()
+LOAD_DIR_LIST = 0x03             # path\0 -> see parse_dir_list()
+LOAD_SHA1_BATCH = 0x05           # n x (45-char id + kind char)
+LOAD_CALIBRATION = 0x06          # crashes this unit (asserts on C:); opt-in only
+LOAD_RAW_COMPRESSED = 0x07       # 45-char id\0 -> k-means compressed RAW container
+LOAD_CRASH_LOGS = 0x08
+
+# File kinds for LOAD_SHA1_BATCH (the character after each id)
+KIND_JPG = "0"
+KIND_RAW = "1"
+KIND_TXT = "2"
+KIND_THUMB = "3"                 # numeric-extension thumbnail (e.g. .128)
+KIND_STK = "4"
 
 # CMD_READ (0xC4)
 READ_READ = 0x00
 
 # CMD_QUERY (0xC6) sub-commands
 QUERY_CONTENT_LENGTH = 0x00
+QUERY_STATUS = 0x01              # 3 x u32, meaning not yet known
 QUERY_READ_UART = 0x02
 QUERY_CAMERA_TIME = 0x03
+QUERY_CALIB_RECOVER = 0x04       # u32 0/1/2
+QUERY_GLOBAL_80020A60 = 0x05     # u32
 QUERY_BATTERY = 0x06
-QUERY_SETTINGS = 0x0A
+QUERY_MANUAL_CONTROLS = 0x07     # 32 bytes, see parse_manual_controls()
 
-# MANUAL_CTRL extra_params selector (first byte after the fixed header)
-MANUAL_ZOOM = 0x03
-MANUAL_ENABLE = 0x06
-MANUAL_LIVEVIEW = 0x07
+# MANUAL_CTRL selector (frame byte 15); the value is an ASCII payload
+MANUAL_ENABLE = 0x00             # "0"/"1"
+MANUAL_CREATIVE = 0x01           # "0"/"1"
+MANUAL_ND = 0x02                 # "0"/"1"
+MANUAL_ZOOM = 0x03               # float
+MANUAL_SHUTTER = 0x04            # float, seconds
+MANUAL_ISO = 0x05                # float
+MANUAL_PULLUP_MENU = 0x06        # int; UI only (lytroctrl called this "enable")
+MANUAL_LIVEVIEW = 0x07           # enable, compression ratio, fps digits
+
+# Push events on TCP 5677 (cb_* table order)
+EVENTS = ("HeartbeatTick", "ShutterPressed", "NewPictureAvailable", "PictureDeleted",
+          "AllPicturesDeleted", "LikedChanged", "SelfTimerTick", "USBStateChanged",
+          "BatteryLevelUpdated", "PictureCapacityUpdated", "ManualControlModeChanged",
+          "CreativeModeChanged", "ZoomLevelChanged", "ShutterSpeedChanged",
+          "IsoSensitivityChanged", "NeutralDensityFilterChanged")
+
+COMMAND_PORT = 5678
+COMMAND_PORT_BG = 5679
+EVENT_PORT = 5677
+LIVEVIEW_GROUP = ("224.0.0.100", 10101)
+
+SHA1_ID_LEN = 45                 # "sha1-" + 40 hex
 
 _HEADER = struct.Struct("<IIIHB")  # sync,length,flags,cmd_class,cmd_sub  = 15 bytes
 
@@ -147,16 +193,58 @@ def photo_list() -> Message:
     return Message(CMD_LOAD, LOAD_PHOTO_LIST)
 
 
-def load_photo(index: int) -> Message:
-    return Message(CMD_LOAD, LOAD_PHOTO, extra_params=struct.pack("<I", index))
+def _check_id(pid: str) -> str:
+    if len(pid) != SHA1_ID_LEN or not pid.startswith("sha1-"):
+        raise ValueError(f"picture id must be 'sha1-' + 40 hex, got {pid!r}")
+    return pid
 
 
-def load_raw(index: int) -> Message:
-    return Message(CMD_LOAD, LOAD_RAW, extra_params=struct.pack("<I", index))
+def dir_list(path: str) -> Message:
+    """List a camera directory natively (LOAD 0x03); parse with parse_dir_list()."""
+    return Message(CMD_LOAD, LOAD_DIR_LIST, payload=path.encode("utf-8") + b"\x00")
+
+
+def sha1_batch(items) -> Message:
+    """Open several files at once by picture id. items: [(id, KIND_*), ...] (max 512)."""
+    body = "".join(_check_id(pid) + kind for pid, kind in items)
+    return Message(CMD_LOAD, LOAD_SHA1_BATCH, payload=body.encode("ascii") + b"\x00")
+
+
+def load_raw_compressed(pid: str) -> Message:
+    """Open the k-means compressed RAW of one picture (LOAD 0x07). The camera
+    compresses before replying, so allow a long timeout. Container: NEEDS-HW."""
+    return Message(CMD_LOAD, LOAD_RAW_COMPRESSED, payload=_check_id(pid).encode("ascii") + b"\x00")
+
+
+def crash_logs() -> Message:
+    return Message(CMD_LOAD, LOAD_CRASH_LOGS)
 
 
 def load_calibration() -> Message:
+    """LOAD 0x06. Asserts and reboots our unit (it touches C:); keep opt-in."""
     return Message(CMD_LOAD, LOAD_CALIBRATION)
+
+
+def query(sub: int, length: int) -> Message:
+    return Message(CMD_QUERY, sub, length=length)
+
+
+def query_manual_controls() -> Message:
+    return query(QUERY_MANUAL_CONTROLS, 0x20)
+
+
+def query_clock() -> Message:
+    return query(QUERY_CAMERA_TIME, 0x0E)
+
+
+def set_manual(selector: int, value) -> Message:
+    """CTRL 0x0C: set one manual control. value is sent as ASCII text."""
+    if selector not in range(0, 8):
+        raise ValueError(f"manual selector {selector} out of range")
+    if isinstance(value, bool):
+        value = int(value)
+    return Message(CMD_CTRL, CTRL_MANUAL_CTRL, payload=str(value).encode("utf-8"),
+                   extra_params=bytes([selector]))
 
 
 def battery() -> Message:
@@ -164,12 +252,145 @@ def battery() -> Message:
 
 
 def set_zoom(value: str) -> Message:
-    return Message(CMD_CTRL, CTRL_MANUAL_CTRL,
-                   payload=str(value).encode("utf-8"),
-                   extra_params=bytes([MANUAL_ZOOM]))
+    return set_manual(MANUAL_ZOOM, value)
 
 
 def live_view(enable=True, cratio=1, fps=2) -> Message:
     payload = (b"1" if enable else b"0") + f"{cratio}{fps}".encode("utf-8")
     return Message(CMD_CTRL, CTRL_MANUAL_CTRL, payload=payload,
                    extra_params=bytes([MANUAL_LIVEVIEW]))
+
+
+# ---- response parsers (layouts read from the 1.0a208 code; see BRAIN_MAP.md) ----
+
+PHOTO_FIELDS = ("dir_suffix", "file_prefix", "dir_number", "file_number",
+                "has_jpg", "has_raw", "has_txt", "has_thumb", "liked",
+                "value_40", "id", "date", "orientation")
+
+
+def _cz(b: bytes) -> str:
+    return b.split(b"\x00", 1)[0].decode("latin-1")
+
+
+def parse_photo_list(data: bytes) -> list[dict]:
+    """LOAD 0x02 result: header {u32 version, u32 rec_size, u32 nfields,
+    nfields x (u32 field, u32 offset)} then rec_size-byte records."""
+    ver, rec, nf = struct.unpack_from("<III", data, 0)
+    start = 12 + 8 * nf
+    out = []
+    for o in range(start, len(data) - rec + 1, rec):
+        r = data[o:o + rec]
+        d = {
+            "dir_suffix": _cz(r[0x00:0x06]),
+            "file_prefix": _cz(r[0x08:0x0D]),
+            "dir_number": struct.unpack_from("<I", r, 0x10)[0],
+            "file_number": struct.unpack_from("<I", r, 0x14)[0],
+            "has_jpg": bool(struct.unpack_from("<I", r, 0x18)[0]),
+            "has_raw": bool(struct.unpack_from("<I", r, 0x1C)[0]),
+            "has_txt": bool(struct.unpack_from("<I", r, 0x20)[0]),
+            "has_thumb": bool(struct.unpack_from("<I", r, 0x24)[0]),
+            "liked": bool(struct.unpack_from("<I", r, 0x28)[0]),
+            "value_40": struct.unpack_from("<I", r, 0x2C)[0],
+            "id": _cz(r[0x30:0x5E]),
+            "date": _cz(r[0x60:0x7C]),
+            "orientation": struct.unpack_from("<I", r, 0x7C)[0],
+        }
+        d["path_stem"] = "I:\\DCIM\\%03d%s\\%s%04d" % (
+            d["dir_number"], d["dir_suffix"], d["file_prefix"], d["file_number"])
+        out.append(d)
+    return out
+
+
+def parse_dir_list(data: bytes) -> list[dict]:
+    """LOAD 0x03 result: {u32 1, u32 n, n x (u32 a, u32 b, u32 name_offset), names}.
+    a/b come from the FileX find-first/next info block: most likely attributes
+    and size (NEEDS-HW to confirm which is which)."""
+    if len(data) < 8:
+        return []
+    _, n = struct.unpack_from("<II", data, 0)
+    out = []
+    for i in range(n):
+        a, b, off = struct.unpack_from("<III", data, 8 + 12 * i)
+        out.append({"name": _cz(data[off:off + 256]), "a": a, "b": b})
+    return out
+
+
+def parse_manual_controls(data: bytes) -> dict:
+    """QUERY 0x07 result (32 bytes)."""
+    manual, creative, zoom = struct.unpack_from("<IIf", data, 0)
+    iso, shutter = struct.unpack_from("<dd", data, 0x0C)
+    nd = struct.unpack_from("<I", data, 0x1C)[0]
+    return {"manual": manual, "creative": creative, "zoom": zoom,
+            "iso": iso, "shutter_s": shutter, "nd": nd}
+
+
+def parse_clock(data: bytes) -> tuple:
+    """QUERY 0x03 result: (year, month, day, hour, minute, second)."""
+    return struct.unpack_from("<6H", data, 0)
+
+
+def set_time_payload(year, month, day, hour, minute, second) -> bytes:
+    """Payload for CTRL 0x04 (the camera rejects years before 1990)."""
+    return struct.pack("<7H", year, month, day, hour, minute, second, 0)
+
+
+# ---- native file upload (LOAD 0x01 + bit0, then 0xC5 chunks, then 0xC3) ----
+# Read from code, NEEDS-HW: the flagged open runs mkdir -p on the parent, deletes
+# an existing file of that name, creates it and opens it for writing. A create,
+# write or delete on C: hits an assert (crash), so callers must keep to I:.
+
+CLR_CLEAR = 0x00
+
+
+def open_for_write(path: str) -> Message:
+    return Message(CMD_LOAD, LOAD_FILE, payload=path.encode("utf-8") + b"\x00",
+                   extra_params=b"\x01")
+
+
+def write_chunk(offset: int, data: bytes) -> Message:
+    """0xC5: the u32 file offset sits at frame bytes 14..17 (overlapping the sub byte)."""
+    return Message(CMD_FW_UP, offset & 0xFF, payload=data,
+                   extra_params=(offset >> 8).to_bytes(3, "little"))
+
+
+def clear_transfer() -> Message:
+    """0xC3: frees the transfer and closes any file opened by LOAD 0x01."""
+    return Message(CMD_CLR, CLR_CLEAR)
+
+
+def parse_compressed_raw(data: bytes) -> tuple[bytes, bytes]:
+    """LOAD 0x07 transfer -> (metadata JSON bytes, compressed image bytes).
+
+    Layout from RfiCommCdbRead state 4: u32 metadata_len, u32 image_len, the
+    metadata (JSON, "representation": "rawPackedJpegCompressed" with
+    compressionDetails {version, stride, paddingPerTile}), then the image: the
+    16,137,600-byte RAW packed into a 3360x3312 YUV frame and JPEG-encoded on the
+    camera. Unpacking that frame back to Bayer samples is not decoded yet.
+    """
+    meta_len, img_len = struct.unpack_from("<II", data, 0)
+    if 8 + meta_len + img_len > len(data):
+        raise ValueError(f"truncated: header wants {8 + meta_len + img_len}, have {len(data)}")
+    return data[8:8 + meta_len], data[8 + meta_len:8 + meta_len + img_len]
+
+
+# ---- push events (TCP 5677) ----
+# Each event is sent as text, "[Name] detail\r" (built with "[%s] %s\r\n" into a
+# buffer one byte short, so the trailing "\n" may arrive as NUL or not at all).
+# With nothing queued for 100 ms the camera sends "[HeartbeatTick] tick".
+# Details by event, from the senders in 1.0a208: NewPictureAvailable/PictureDeleted
+# = picture id; AllPicturesDeleted = "all deleted"; LikedChanged = "<id> <0|1>";
+# SelfTimerTick = seconds; Manual/Creative/ND = 0|1; Zoom = "%.1f";
+# ShutterSpeed/Iso = "%f". USBState/BatteryLevel/PictureCapacity have no sender.
+
+def parse_events(buf: bytes) -> tuple[list[tuple[str, str]], bytes]:
+    """Split a received byte stream into (name, detail) events.
+    Returns the events and the unconsumed tail (an incomplete line)."""
+    out = []
+    buf = buf.replace(b"\x00", b"\n").replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    *lines, rest = buf.split(b"\n")
+    for ln in lines:
+        s = ln.decode("latin-1").strip()
+        if s.startswith("[") and "]" in s:
+            name, _, detail = s[1:].partition("]")
+            out.append((name, detail.strip()))
+    return out, rest

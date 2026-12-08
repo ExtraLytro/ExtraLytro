@@ -14,3 +14,44 @@
 80669c08	luaM_toobig	func	named by curated label: lmem.c; references "memory allocation error: block too big" and only calls luaG_runerror
 80669cb4	luaM_growaux_	func	named by curated label: lmem.c; also references the block-too-big message (inlined luaM_toobig) and calls luaG_runerror twice
 8065dbe0	addk	func	named by curated label: lcode.c; references "constant table overflow" and calls luaH_set then luaM_growaux_
+8000cce4	RfiCommHandleCdbOpcode	func	named by curated label: Wi-Fi/USB command dispatcher; jump table @8000cf6c on (cdb[0]-0xC0), 7 classes; caller logs "back from HandleCdbOpcode"
+8000956c	RfiCommCdbCtrl	func	named by curated label: class 0xC0 handler (case 0 of 8000cce4); compare chain on cdb[2]: Wi-Fi SSID/pass/auth logs, wifi off, exec, inject UART
+80009d70	RfiCommCdbFwSize	func	named by curated label: class 0xC1 handler; allocates firmware buffer of size cdb[2..5] (<=0x3200000)
+8000bb6c	RfiCommCdbLoad	func	named by curated label: class 0xC2 handler; switch on cdb[2] into the RfiCommOpen* functions
+80008d0c	RfiCommFreeTransferBuffers	func	named by curated label: class 0xC3 handler; logs "[COMM] Freeing transfer buffers"
+8000be84	RfiCommCdbRead	func	named by curated label: class 0xC4 handler; reads the open transfer via RfiFileRead
+8000c630	RfiCommCdbWrite	func	named by curated label: class 0xC5 handler; copies host data into the firmware buffer (state 1) or RfiFileWrite into the open file (state 3)
+8000c7dc	RfiCommCdbQuery	func	named by curated label: class 0xC6 handler; switch on cdb[2] 0..7, case 7 logs "Query Manual Controls"
+80008f08	RfiCommSetManualControl	func	named by curated label: own name in "-> RfiCommSetManualControl" log; CTRL 0x0C, selector cdb[3] 0..7
+80009eb4	RfiCommOpenCameraInfo	func	named by curated label: LOAD 0x00; allocates the 0x284-byte camera info block
+8000a04c	RfiCommOpenDirList	func	named by curated label: LOAD 0x03; path payload, enumerates a directory into {attr,size,nameoffset} records + name pool
+8000a490	RfiCommOpenPhotoList	func	named by curated label: LOAD 0x02; logs "adding orientation from json"
+8000a7a0	RfiCommOpenSha1Batch	func	named by curated label: own name in "> RfiCommOpenSha1Batch" log; LOAD 0x05
+8000b0e8	RfiCommOpenCalibration	func	named by curated label: own name in "> RfiCommOpenCalibration" log; LOAD 0x06
+8000b7f4	RfiCommOpenRAW	func	named by curated label: own name in "> RfiCommOpenRAW" log; LOAD 0x07, k-means compressed RAW by SHA-1
+8000ac58	RfiCommOpenCrashLogs	func	named by curated label: own name in "> RfiCommOpenCrashLogs" log; LOAD 0x08
+80008848	RfiUdpLiveViewDataThread	func	named by curated label: logs "[WLV]: starting LV data thread"; JPEG-encodes view frames and queues them to the UDP sender
+8032f13c	RfiSocketCommThread	func	named by curated label: RfiSocketComm.c server loop (FG port 5678 / BG port 5679); SYNC/length/flags/CDB state machine
+80330c78	RfiSocketCommCreate	func	named by curated label: creates NetCommFG (port 0x162e) and NetCommBG (port 0x162f) server threads
+8032ddc4	RfiSocketCallbackSendEvent	func	named by curated label: formats a 64-byte event message and queues it to the event socket (port 5677); event ids match the cb_* name table
+803319ac	RfiUdpLiveViewCreate	func	named by curated label: RfiUdpLiveView.c; joins multicast 224.0.0.100, binds UDP, starts RfiUdpLiveViewThread
+80331bf0	RfiUdpLiveViewDestroy	func	named by curated label: RfiUdpLiveView.c; clears the active flag and kills the LV thread
+80106ef8	RfiFileRead	func	named by curated label: RfiCoachFile.c; used by the 0xC4 read path and many file readers
+80106f70	RfiFileWrite	func	named by curated label: RfiCoachFile.c; used by the 0xC5 write path and cmd_rfimcusetserno; sets the dirty flag on non-zero writes
+801b6164	RfiThreadCreate	func	named by curated label: RfiThread.c; a1 = thread name at ~100 call sites (RfiMainEventLoop, RfiSocketCommFGThread, ...)
+80190da4	RfiSysLog	func	named by curated label: RfiSystem.c printf-style logger used by all "[COMM]"/"[CRAW]" messages
+80106a98	RfiFileCreate	func	named by curated label: RfiCoachFile.c; asserts "File Create on C: drive is not allowed"; create, and on FX_ALREADY_CREATED (0xB) delete + recreate
+80106aa8	RfiFileOpen	func	named by curated label: RfiCoachFile.c; asserts "File Write on C: drive is not allowed" when opening for write; FileX open mode 1 (write) or 5
+801073f4	RfiFileDelete	func	named by curated label: RfiCoachFile.c; asserts "File Delete on C: drive is not allowed"; FileX delete; used by CTRL 0x01
+8010726c	RfiMkdirParents	func	named by curated label: RfiCoachFile.c; walks a path's components creating each directory (called before RfiFileCreate)
+8019207c	RfiSystemCreateForWrite	func	named by curated label: RfiSystem.c; mkdir parents, register the path, RfiFileCreate+open; LOAD 0x01 with cdb[3] bit0
+801518d4	RfiDcfIdToPath	func	named by curated label: RfiDcf.c; maps a 45-char "sha1-..." id + kind char '0'..'4' to an I:\DCIM path
+80151754	RfiDcfEntryPath	func	named by curated label: RfiDcf.c; formats "%s%03d%s\%s%04d.%s" with "I:\DCIM\" for a DCF entry + kind
+80151408	RfiDcfKindExt	func	named by curated label: RfiDcf.c; kind -> extension (0 JPG, 1 RAW, 2 TXT, 3 STK, 7 INF, 4-6 numeric thumbnails)
+800db324	RfiRawCompressJob	func	named by curated label: RfiRawCompress.c; logs "Raw Compression - start"; RAW -> 3360x3312 YUV -> JPEG + JSON metadata for LOAD 0x07
+80333470	RfiWifiInitialize	func	named by curated label: logs "[Wifi] RfiWifiInitialize"; creates 23 callback queues and RfiWifiSettingsThread
+800da874	RfiRawPackYuv	func	named by curated label: RfiRawCompress.c; unpacks 12-bit RAW rows into the 3360x3312 tiled frame, 4096-bin histogram, 30-round k-means to 256 codes
+800da43c	RfiRawCompressJson	func	named by curated label: RfiRawCompress.c; logs "- Parse json start"; rewrites the picture JSON with representation rawPackedJpegCompressed + compressionDetails {version, stride, paddingPerTile, codes}
+801535c8	RfiDcfGetLiked	func	named by curated label: RfiDcf.c; returns DCF entry +0x3C; LikedChanged event sends "<id> <!this>" after RfiDcfSetLiked
+8015422c	RfiDcfSetLiked	func	named by curated label: RfiDcf.c; called with the toggled +0x3C value right before the LikedChanged event
+8015132c	RfiDcfEntryId	func	named by curated label: RfiDcf.c; copies an entry's picture id; its buffer is the %s of NewPictureAvailable/PictureDeleted/LikedChanged events

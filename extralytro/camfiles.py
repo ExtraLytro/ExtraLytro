@@ -102,6 +102,46 @@ def put_file(cam, path: str, data: bytes, *, verify=True, progress=None) -> int:
     return sent
 
 
+_NATIVE_PATH = re.compile(r"I:\\[A-Za-z0-9_\\]{1,60}\.[A-Za-z0-9]{1,3}")
+
+
+def put_file_native(cam, path: str, data: bytes, *, chunk=0x8000, verify=True,
+                    progress=None) -> int:
+    """Upload over the wire protocol, no Lua: LOAD 0x01 (+bit0) opens for write,
+    0xC5 chunks write at an offset, 0xC3 closes. Returns the number of chunks.
+
+    NEEDS-HW: built from the firmware code (BRAIN_MAP.md section 2), not yet run
+    on a camera. Only I:\\ paths: create/write on C: asserts and reboots the camera.
+    The open replaces an existing file of the same name.
+    """
+    from . import protocol as P
+    if not _NATIVE_PATH.fullmatch(path):
+        raise ValueError(f"refusing path {path!r} (use I:\\DIR\\NAME.EXT)")
+    n = 0
+    with cam._lock:
+        cam._send(P.open_for_write(path))
+        if cam._recv().length == 0:          # length 0 = the handler failed
+            raise RuntimeError(f"{path}: camera refused the open for write")
+        try:
+            for off in range(0, len(data), chunk):
+                part = data[off:off + chunk]
+                cam._send(P.write_chunk(off, part))
+                r = cam._recv()
+                if r.length != len(part):
+                    raise RuntimeError(f"{path}: write at {off} returned {r.length}, wanted {len(part)}")
+                n += 1
+                if progress:
+                    progress(off + len(part), len(data))
+        finally:
+            cam._send(P.clear_transfer())
+            cam._recv()
+    if verify:
+        back = cam.download_file(path)
+        if back != data:
+            raise RuntimeError(f"{path}: read back {len(back)} bytes that differ from the {len(data)} written")
+    return n
+
+
 # --- cleanup ---------------------------------------------------------------
 # Lua here has no os library, so the only delete is the monitor's `del`, which
 # safety.py blocks in general. These wrappers unblock it for exactly one case:

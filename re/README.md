@@ -127,6 +127,8 @@ use File → Open Project → `F:\ExtraLytro\re\project\lytro_f01.gpr`. Launch i
 | `disasm.py` | `python -I re/disasm.py <addr or name> [n]`: capstone disassembly with function names and string targets |
 | `cmddoc.py` | Generates `MONITOR_COMMANDS.md` with each command's safety class from `extralytro/safety.py` |
 | `MONITOR_COMMANDS.md` | **The monitor command reference**, grouped by table |
+| `threads.tsv`, `mmio.tsv` | Thread names by creation site; peripheral base histogram (see `BRAIN_MAP.md`) |
+| `ghidra/decompile.sh`, `jumptables.py`, `callargs.py`, `findimm.py`, `strings_near.py`, `mmio.py`, `xref.py` | Offline helpers used for `BRAIN_MAP.md` |
 | `commands.tsv` | **The monitor command map**: every command, handler address, args, help |
 | `functions.tsv` | **The function map**: address, name, how it was named, source file |
 

@@ -4,7 +4,8 @@ These sit on top of LytroClient. The camera stores light-field captures on its
 `I:\` volume (e.g. `I:\DCIM\...`). There are two ways to pull a capture:
 
   * by file path, with the generic LOAD_FILE read (most reliable / verified route);
-  * by index, with the typed LOAD_PHOTO / LOAD_RAW / LOAD_CALIBRATION commands.
+  * by picture id ("sha1-..."), with the typed LOAD commands (photo list 0x02,
+    SHA-1 batch 0x05, compressed RAW 0x07). There is no index-based RAW command.
 
 The exact on-camera file naming and the index-based framing still need to be
 confirmed against real hardware; where that is so it is flagged NEEDS-HW below.
@@ -68,16 +69,32 @@ def download_calibration(cam, out_path: str) -> int:
     return len(data)
 
 
-def download_raw_by_index(cam, index: int, out_path: str) -> int:
-    """Pull a raw light field by photo index (LOAD_RAW 0xC2/0x0a). NEEDS-HW.
-
-    The index space and whether a separate metadata read is required are not yet
-    confirmed; prefer download_path() until this is verified on a unit.
-    """
+def _open_and_read(cam, msg) -> bytes:
     with cam._lock:
-        cam._send(P.load_raw(index))
+        cam._send(msg)
         cam._recv()
-        data = cam._read_stream()
+        return cam._read_stream()
+
+
+def photo_list(cam) -> list:
+    """The camera's own picture table (LOAD 0x02): id, folder/file numbers,
+    which files exist, date, orientation. NEEDS-HW: layout read from code."""
+    return P.parse_photo_list(_open_and_read(cam, P.photo_list()))
+
+
+def dir_list(cam, path: str) -> list:
+    """Native directory listing (LOAD 0x03), no monitor `dir` text parsing."""
+    return P.parse_dir_list(_open_and_read(cam, P.dir_list(path)))
+
+
+def download_raw_compressed(cam, pid: str, out_path: str) -> int:
+    """Pull the camera's k-means compressed RAW for picture `pid` (LOAD 0x07).
+
+    The firmware has no plain "RAW by index" command (lytroctrl's 0x0A doesn't
+    exist). Use download_path() for the exact .RAW; this one saves the compressed
+    container as-is until its format is decoded. NEEDS-HW.
+    """
+    data = _open_and_read(cam, P.load_raw_compressed(pid))
     _ensure_parent(out_path)
     with open(out_path, "wb") as f:
         f.write(data)

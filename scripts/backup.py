@@ -148,14 +148,16 @@ def main():
                     print(f"[calib] attempt {attempt} failed: {e}")
                     time.sleep(0.5)
 
-        # 4) settings (QUERY SETTINGS 0x0a), best-effort
+        # 4) manual-control snapshot (QUERY 0x07), best-effort. The settings
+        #    themselves are B:\SETTINGS.TXT etc., already copied by --system;
+        #    the old "QUERY SETTINGS 0x0a" doesn't exist on this firmware.
         try:
-            m = cam._transact(P.Message(P.CMD_QUERY, P.QUERY_SETTINGS, length=0xFFFF))
+            m = cam._transact(P.query_manual_controls())
             if m.payload:
-                open(os.path.join(args.out, "settings.bin"), "wb").write(m.payload)
-                print(f"[settings] settings.bin: {len(m.payload)} bytes")
+                open(os.path.join(args.out, "manual_controls.bin"), "wb").write(m.payload)
+                print(f"[manual] {P.parse_manual_controls(m.payload)}")
         except Exception as e:                        # noqa: BLE001
-            print(f"[settings] skipped: {e}")
+            print(f"[manual] skipped: {e}")
 
     print(f"\nDONE: {total_bytes/1e6:.1f} MB in {time.time()-t0:.0f}s -> {args.out}")
 

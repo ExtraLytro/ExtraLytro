@@ -175,30 +175,30 @@ address	program	name	name_source	size	src_file
 800086ac	main	FUN_800086ac	default	172	../src/control/comm/RfiComm.c
 80008758	main	FUN_80008758	default	124	../src/control/comm/RfiComm.c
 800087d4	main	FUN_800087d4	default	116	../src/control/comm/RfiComm.c
-80008848	main	FUN_80008848	default	420	../src/control/comm/RfiComm.c
+80008848	main	RfiUdpLiveViewDataThread	curated	420	../src/control/comm/RfiComm.c
 800089ec	main	FUN_800089ec	default	264	../src/control/comm/RfiComm.c
 80008af4	main	FUN_80008af4	default	536	../src/control/comm/RfiComm.c
-80008d0c	main	FUN_80008d0c	default	308	
+80008d0c	main	RfiCommFreeTransferBuffers	curated	308	
 80008e40	main	FUN_80008e40	default	192	../src/control/comm/RfiComm.c
 80008f00	main	FUN_80008f00	default	8	
-80008f08	main	FUN_80008f08	default	1604	../src/control/comm/RfiComm.c
-8000956c	main	FUN_8000956c	default	2052	../src/control/comm/RfiComm.c
-80009d70	main	FUN_80009d70	default	324	../src/control/comm/RfiComm.c
-80009eb4	main	FUN_80009eb4	default	408	../src/control/comm/RfiComm.c
-8000a04c	main	FUN_8000a04c	default	1092	../src/control/comm/RfiComm.c
-8000a490	main	FUN_8000a490	default	784	../src/control/comm/RfiComm.c
-8000a7a0	main	FUN_8000a7a0	default	1208	../src/control/comm/RfiComm.c
-8000ac58	main	FUN_8000ac58	default	1168	../src/control/comm/RfiComm.c
-8000b0e8	main	FUN_8000b0e8	default	1324	../src/control/comm/RfiComm.c
+80008f08	main	RfiCommSetManualControl	curated	1604	../src/control/comm/RfiComm.c
+8000956c	main	RfiCommCdbCtrl	curated	2052	../src/control/comm/RfiComm.c
+80009d70	main	RfiCommCdbFwSize	curated	324	../src/control/comm/RfiComm.c
+80009eb4	main	RfiCommOpenCameraInfo	curated	408	../src/control/comm/RfiComm.c
+8000a04c	main	RfiCommOpenDirList	curated	1092	../src/control/comm/RfiComm.c
+8000a490	main	RfiCommOpenPhotoList	curated	784	../src/control/comm/RfiComm.c
+8000a7a0	main	RfiCommOpenSha1Batch	curated	1208	../src/control/comm/RfiComm.c
+8000ac58	main	RfiCommOpenCrashLogs	curated	1168	../src/control/comm/RfiComm.c
+8000b0e8	main	RfiCommOpenCalibration	curated	1324	../src/control/comm/RfiComm.c
 8000b614	main	FUN_8000b614	default	44	
 8000b640	main	FUN_8000b640	default	32	
 8000b660	main	FUN_8000b660	default	404	../src/control/comm/RfiComm.c
-8000b7f4	main	FUN_8000b7f4	default	888	../src/control/comm/RfiComm.c
-8000bb6c	main	FUN_8000bb6c	default	756	
-8000be84	main	FUN_8000be84	default	1964	
-8000c630	main	FUN_8000c630	default	428	
-8000c7dc	main	FUN_8000c7dc	default	1256	
-8000cce4	main	FUN_8000cce4	default	648	
+8000b7f4	main	RfiCommOpenRAW	curated	888	../src/control/comm/RfiComm.c
+8000bb6c	main	RfiCommCdbLoad	curated	756	
+8000be84	main	RfiCommCdbRead	curated	1964	
+8000c630	main	RfiCommCdbWrite	curated	428	
+8000c7dc	main	RfiCommCdbQuery	curated	1256	
+8000cce4	main	RfiCommHandleCdbOpcode	curated	648	
 8000cf88	main	FUN_8000cf88	default	196	../src/control/comm/RfiComm.c
 8000d04c	main	FUN_8000d04c	default	20	
 8000d060	main	FUN_8000d060	default	64	
@@ -1176,9 +1176,9 @@ address	program	name	name_source	size	src_file
 800c4ec8	main	FUN_800c4ec8	default	12	
 800c4ed4	main	FUN_800c4ed4	default	12	
 800c4ee0	main	FUN_800c4ee0	default	12	
-800da43c	main	FUN_800da43c	default	920	
-800da874	main	FUN_800da874	default	2304	../src/image/general/RfiRawCompress.c
-800db324	main	FUN_800db324	default	2220	../src/image/general/RfiRawCompress.c
+800da43c	main	RfiRawCompressJson	curated	920	
+800da874	main	RfiRawPackYuv	curated	2304	../src/image/general/RfiRawCompress.c
+800db324	main	RfiRawCompressJob	curated	2220	../src/image/general/RfiRawCompress.c
 800dbebc	main	FUN_800dbebc	default	2440	../src/image/general/RfiRawProc.c
 800dc844	main	FUN_800dc844	default	1400	../src/image/general/RfiRawProc.c
 800dcdbc	main	FUN_800dcdbc	default	356	../src/image/general/RfiRawProc.c
@@ -1365,20 +1365,20 @@ address	program	name	name_source	size	src_file
 801067b0	main	FUN_801067b0	default	344	../src/system/coach/RfiCoachFile.c
 80106908	main	FUN_80106908	default	8	
 80106910	main	FUN_80106910	default	392	../src/system/coach/RfiCoachFile.c
-80106a98	main	FUN_80106a98	default	8	
+80106a98	main	RfiFileCreate	curated	8	
 80106aa0	main	FUN_80106aa0	default	8	
-80106aa8	main	FUN_80106aa8	default	552	../src/system/coach/RfiCoachFile.c
+80106aa8	main	RfiFileOpen	curated	552	../src/system/coach/RfiCoachFile.c
 80106cd0	main	FUN_80106cd0	default	200	../src/system/coach/RfiCoachFile.c
 80106d98	main	FUN_80106d98	default	12	
 80106da4	main	FUN_80106da4	default	340	../src/system/coach/RfiCoachFile.c
-80106ef8	main	FUN_80106ef8	default	120	../src/system/coach/RfiCoachFile.c
-80106f70	main	FUN_80106f70	default	272	../src/system/coach/RfiCoachFile.c
+80106ef8	main	RfiFileRead	curated	120	../src/system/coach/RfiCoachFile.c
+80106f70	main	RfiFileWrite	curated	272	../src/system/coach/RfiCoachFile.c
 80107080	main	FUN_80107080	default	104	../src/system/coach/RfiCoachFile.c
 801070e8	main	FUN_801070e8	default	168	../src/system/coach/RfiCoachFile.c
 80107190	main	FUN_80107190	default	212	../src/system/coach/RfiCoachFile.c
 80107264	main	FUN_80107264	default	8	
-8010726c	main	FUN_8010726c	default	392	../src/system/coach/RfiCoachFile.c
-801073f4	main	FUN_801073f4	default	400	../src/system/coach/RfiCoachFile.c
+8010726c	main	RfiMkdirParents	curated	392	../src/system/coach/RfiCoachFile.c
+801073f4	main	RfiFileDelete	curated	400	../src/system/coach/RfiCoachFile.c
 80107584	main	FUN_80107584	default	84	../src/system/coach/RfiCoachFile.c
 801075d8	main	FUN_801075d8	default	76	../src/system/coach/RfiCoachFile.c
 80107624	main	FUN_80107624	default	80	../src/system/coach/RfiCoachFile.c
@@ -2260,11 +2260,11 @@ address	program	name	name_source	size	src_file
 80150ffc	main	FUN_80150ffc	default	172	../src/system/file/RfiDcf.c
 801510a8	main	FUN_801510a8	default	356	../src/system/file/RfiDcf.c
 8015120c	main	FUN_8015120c	default	288	../src/system/file/RfiDcf.c
-8015132c	main	FUN_8015132c	default	220	../src/system/file/RfiDcf.c
-80151408	main	FUN_80151408	default	444	../src/system/file/RfiDcf.c
+8015132c	main	RfiDcfEntryId	curated	220	../src/system/file/RfiDcf.c
+80151408	main	RfiDcfKindExt	curated	444	../src/system/file/RfiDcf.c
 801515e4	main	FUN_801515e4	default	368	
-80151754	main	FUN_80151754	default	384	../src/system/file/RfiDcf.c
-801518d4	main	FUN_801518d4	default	408	../src/system/file/RfiDcf.c
+80151754	main	RfiDcfEntryPath	curated	384	../src/system/file/RfiDcf.c
+801518d4	main	RfiDcfIdToPath	curated	408	../src/system/file/RfiDcf.c
 80151a6c	main	FUN_80151a6c	default	148	
 80151b00	main	FUN_80151b00	default	160	
 80151ba0	main	FUN_80151ba0	default	604	../src/system/file/RfiDcf.c
@@ -2280,12 +2280,12 @@ address	program	name	name_source	size	src_file
 801529b8	main	FUN_801529b8	default	2456	../src/system/file/RfiDcf.c
 80153350	main	FUN_80153350	default	316	../src/system/file/RfiDcf.c
 8015348c	main	FUN_8015348c	default	316	../src/system/file/RfiDcf.c
-801535c8	main	FUN_801535c8	default	316	../src/system/file/RfiDcf.c
+801535c8	main	RfiDcfGetLiked	curated	316	../src/system/file/RfiDcf.c
 80153704	main	FUN_80153704	default	316	../src/system/file/RfiDcf.c
 80153840	main	FUN_80153840	default	2044	../src/system/file/RfiDcf.c
 8015403c	main	FUN_8015403c	default	140	
 801540c8	main	FUN_801540c8	default	356	../src/system/file/RfiDcf.c
-8015422c	main	FUN_8015422c	default	344	../src/system/file/RfiDcf.c
+8015422c	main	RfiDcfSetLiked	curated	344	../src/system/file/RfiDcf.c
 80154384	main	FUN_80154384	default	1704	../src/system/file/RfiDcf.c
 80154a2c	main	FUN_80154a2c	default	344	../src/system/file/RfiDcf.c
 80154b84	main	FUN_80154b84	default	32	../src/system/file/RfiDcf.c
@@ -2947,7 +2947,7 @@ address	program	name	name_source	size	src_file
 80190c5c	main	FUN_80190c5c	default	120	../src/system/os/RfiSystem.c
 80190cd4	main	FUN_80190cd4	default	48	
 80190d04	main	FUN_80190d04	default	160	
-80190da4	main	FUN_80190da4	default	720	../src/system/os/RfiSystem.c
+80190da4	main	RfiSysLog	curated	720	../src/system/os/RfiSystem.c
 80191074	main	FUN_80191074	default	428	../src/system/os/RfiSystem.c
 80191220	main	FUN_80191220	default	116	
 80191294	main	FUN_80191294	default	52	
@@ -2960,8 +2960,8 @@ address	program	name	name_source	size	src_file
 80191404	main	FUN_80191404	default	100	
 80191468	main	FUN_80191468	default	36	
 8019148c	main	FUN_8019148c	default	36	
-801914b0	main	thunk_FUN_80106ef8	default	8	
-801914b8	main	thunk_FUN_80106f70	default	8	
+801914b0	main	RfiFileRead	default	8	
+801914b8	main	RfiFileWrite	default	8	
 801914c0	main	FUN_801914c0	default	164	../src/system/os/RfiSystem.c
 80191564	main	thunk_FUN_80106750	default	8	
 8019156c	main	thunk_FUN_80107080	default	8	
@@ -2981,7 +2981,7 @@ address	program	name	name_source	size	src_file
 80191e0c	main	FUN_80191e0c	default	372	../src/system/os/RfiSystem.c
 80191f80	main	FUN_80191f80	default	108	
 80191fec	main	FUN_80191fec	default	144	
-8019207c	main	FUN_8019207c	default	252	../src/system/os/RfiSystem.c
+8019207c	main	RfiSystemCreateForWrite	curated	252	../src/system/os/RfiSystem.c
 80192178	main	FUN_80192178	default	244	../src/system/os/RfiSystem.c
 8019226c	main	FUN_8019226c	default	8	
 80192274	main	FUN_80192274	default	244	../src/system/os/RfiSystem.c
@@ -3016,7 +3016,7 @@ address	program	name	name_source	size	src_file
 801b60a4	main	FUN_801b60a4	default	136	../src/system/os/RfiThread.c
 801b612c	main	FUN_801b612c	default	16	
 801b613c	main	FUN_801b613c	default	40	../src/system/os/RfiThread.c
-801b6164	main	FUN_801b6164	default	264	../src/system/os/RfiThread.c
+801b6164	main	RfiThreadCreate	curated	264	../src/system/os/RfiThread.c
 801b626c	main	FUN_801b626c	default	48	
 801b629c	main	FUN_801b629c	default	268	../src/system/os/RfiThread.c
 801b63a8	main	FUN_801b63a8	default	48	
@@ -4256,18 +4256,18 @@ address	program	name	name_source	size	src_file
 8032db68	main	FUN_8032db68	default	84	
 8032dbbc	main	FUN_8032dbbc	default	84	
 8032dc10	main	FUN_8032dc10	default	436	../src/system/net/rfinet/RfiSocketCallback.c
-8032ddc4	main	FUN_8032ddc4	default	160	
+8032ddc4	main	RfiSocketCallbackSendEvent	curated	160	
 8032de64	main	RfiSocketCallbackTCPServerSocket	func_string	2048	../src/system/net/rfinet/RfiSocketCallback.c
 8032efa8	main	FUN_8032efa8	default	120	
 8032f020	main	FUN_8032f020	default	116	
 8032f094	main	FUN_8032f094	default	168	../src/system/net/rfinet/RfiSocketComm.c
-8032f13c	main	FUN_8032f13c	default	4408	../src/system/net/rfinet/RfiSocketComm.c
+8032f13c	main	RfiSocketCommThread	curated	4408	../src/system/net/rfinet/RfiSocketComm.c
 80330b10	main	FUN_80330b10	default	188	
 80330bcc	main	FUN_80330bcc	default	172	
-80330c78	main	FUN_80330c78	default	896	../src/system/net/rfinet/RfiSocketComm.c
+80330c78	main	RfiSocketCommCreate	curated	896	../src/system/net/rfinet/RfiSocketComm.c
 80331110	main	FUN_80331110	default	1148	
-803319ac	main	FUN_803319ac	default	580	../src/system/net/rfinet/RfiUdpLiveView.c
-80331bf0	main	FUN_80331bf0	default	68	../src/system/net/rfinet/RfiUdpLiveView.c
+803319ac	main	RfiUdpLiveViewCreate	curated	580	../src/system/net/rfinet/RfiUdpLiveView.c
+80331bf0	main	RfiUdpLiveViewDestroy	curated	68	../src/system/net/rfinet/RfiUdpLiveView.c
 80331c34	main	FUN_80331c34	default	52	
 80331c6c	main	FUN_80331c6c	default	44	
 80331c98	main	FUN_80331c98	default	172	
@@ -4281,7 +4281,7 @@ address	program	name	name_source	size	src_file
 80333358	main	FUN_80333358	default	92	
 803333b4	main	FUN_803333b4	default	160	../src/system/net/rfiwifi/RfiWifi.c
 80333454	main	FUN_80333454	default	28	
-80333470	main	FUN_80333470	default	616	../src/system/net/rfiwifi/RfiWifi.c
+80333470	main	RfiWifiInitialize	curated	616	../src/system/net/rfiwifi/RfiWifi.c
 803336d8	main	FUN_803336d8	default	16	
 803336e8	main	FUN_803336e8	default	44	
 80333714	main	FUN_80333714	default	16	
@@ -9084,7 +9084,7 @@ address	program	name	name_source	size	src_file
 807fe72c	main	cmd_mips	command	196	
 807fe7f0	main	cmd_mipscop	command	24	
 807fe80c	main	cmd_cpu	command	160	
-807fe8ac	main	thunk_FUN_803e3828	default	16	
+807fe8ac	main	cmd_ver	command	16	
 807fe8bc	main	cmd_sci	command	60	
 807fe8f8	main	cmd_prof	command	20	
 807fe90c	main	cmd_cmdcr	command	852	
@@ -9100,7 +9100,7 @@ address	program	name	name_source	size	src_file
 807ff164	main	cmd_tape	command	728	Zcam/Zmisc/Monitor/Basic.c
 807ff43c	main	cmd_le	command	56	
 807ff474	main	cmd_photoframe	command	132	
-807ff4f8	main	thunk_FUN_80127aac	default	16	
+807ff4f8	main	cmd_ptpdumpdb	command	16	
 807ff508	main	cmd_rrs	command	88	
 807ff560	main	cmd_wrs	command	68	
 807ff5a4	main	cmd_c2ccalib	command	1616	
@@ -9114,7 +9114,7 @@ address	program	name	name_source	size	src_file
 80800eb8	main	cmd_cgucfgen	command	756	
 808011ac	main	cmd_cgudis	command	68	
 808011f0	main	cmd_rosc	command	348	
-8080134c	main	thunk_FUN_80000658	default	16	
+8080134c	main	cmd_tlb	command	16	
 8080135c	main	cmd_rsgop	command	92	
 808013b8	main	cmd_rsmaxb	command	92	
 80801414	main	cmd_mtmstart	command	48	
