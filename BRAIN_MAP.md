@@ -28,7 +28,7 @@ Deeper references: [re/README.md](re/README.md) (tooling, memory map),
                                                         ▼
                                        ThreadX + NetX + FileX, Marvell mlan Wi-Fi
                                                         ▼
-                                       MIPS32 main CPU + COP (audio-DSP kernels) + ARC
+                                       MIPS32 main CPU + COP (imaging-DSP kernels)
 ```
 
 ## 2. The command protocol, fully decoded (new)
@@ -270,6 +270,36 @@ display · `B1800000` I²C (Gsiu 2-wire) · `B5000000` AE/AWB statistics · `B60
 filters (lens shading, chroma) · `B8000000`/`B8010000` DRAM controller · `B9000000`/`BC000000`
 sensor interface/config · `BFC00000` boot ROM.
 
+### The update package: nine MIPS images
+`fwimage.py` carves the `1.0a208-u.bin` update into nine ELFs. All are MIPS32-LE. Identified by
+their entry, flags and strings:
+| ELF (offset) | Size | Entry | What it is |
+|---|---|---|---|
+| `elf_0000940` | 8 KB | `0x81000C9D` | second-stage **bootloader** (below) |
+| `elf_0002940` | 4.3 MB | `0x80000608` | **main application** (everything mapped above) |
+| `elf_0420540` | 2.4 MB | `0x80000608` | **USB / camera-command** image (`USB CamCmd queue`, calib-image checks) |
+| `elf_0678a14` | 1.9 MB | `0x80000608` | **Zburn** — the flashing + Recover-Area manager (below) |
+| `elf_0840868` | 4.6 MB | `0x80000608` | **calibration / manufacturing** image (`calib-target-L62.png`, test targets) |
+| `elf_0ca8740` | 16 KB | `0xBFC08000` | COP kernel `CopMasking.c` |
+| `elf_0cac740` | 16 KB | `0xBFC08000` | COP kernel `CopNmrLoop1.c` (numeric/noise loop) |
+| `elf_0cb0740` | 16 KB | `0xBFC08000` | COP kernel `CopQTTable.c` (JPEG quant table) |
+| `elf_0cb4740` | 1.3 MB | `0xBFC08000` | COP `CopTransform.c` + the **build manifest** (commit `fec5f2a…`, built 2013-09-04, v1.2.2 build 208, `ofw:false`) and charge/menu Lua |
+
+The **COP** (COACH image co-processor) kernels are imaging/compression kernels — masking,
+numeric loops, JPEG quantisation, transform — not audio as earlier assumed. They are the DSP
+side of the capture → compressed-RAW pipeline (`RfiRawCompressJob` runs work here).
+
+### Zburn: the on-device flasher and Recover Area (`elf_0678a14`)
+From its strings (`Zburn/Burn/Burn.c`, `Zburn/Burn/SdMmc/SdMmc.c`) — not yet imported into
+Ghidra, so this is the architecture, not the byte-level protocol:
+- Burns to **eMMC (SD/MMC)**, **NOR**, or **NAND (NSR)**. A burn is a list of sections, each with
+  `start sector`, `burn size` and `total size`; it refuses if `code+partitions > flash size`.
+- A **Recover Area** holds a backup boot header. The upgrader can enable/disable/upgrade it or
+  keep the old configuration. On a bad boot header it can "Restore boot header from recover area"
+  and "Reset ROM Boot header" — this is the on-device unbrick path.
+- So flashing and recovery do **not** require the on-SoC mask ROM; they live in this image. Reading
+  `elf_0678a14` in Ghidra is the next concrete step toward a safe flash/unbrick tool.
+
 ### The bootloader (second-stage, 36 functions at `0x81000400`)
 Read from the boot ELF (`elf_0000940.elf`), entry `0x81000C9C`. This is the stage the on-SoC
 mask ROM at `0xBFC00000` loads; the mask ROM itself isn't in the update image. The flow:
@@ -286,8 +316,9 @@ mask ROM at `0xBFC00000` loads; the mask ROM itself isn't in the update image. T
    descriptor table (`PTR_DAT_810010A4/A8/AC`), then control transfers to the main image.
 5. **Panic** (`FUN_81001B7C`): a bare infinite loop — where a fatal boot error ends up.
 
-So the earliest externally-visible stage is understood end to end; **flashing still needs the
-mask-ROM recover protocol**, which lives in on-chip ROM this image doesn't contain.
+So the earliest externally-visible stage is understood end to end. Flashing and unbrick do not
+need the mask ROM after all: they are handled by the Zburn image and its Recover Area (above).
+Only the very first reset stage lives in on-chip ROM this image doesn't contain.
 
 ## 5. Storage layout (drives as the firmware names them)
 | Drive | Holds | Write? |
@@ -330,6 +361,6 @@ SSID. `STATE.TXT` holds the calibration-done flags. The `Manual*` keys drive sta
 4. **Check the compressed-RAW decoder on a real transfer.** `craw.py` implements the tile layout and code lookup. Download one with `capture.download_raw_compressed` and compare it with the full RAW of the same picture. Lossy, but much smaller to transfer.
 5. **Unnamed 90%.** Most of it is ThreadX/NetX/FileX (now open source as Eclipse ThreadX) and the Zoran SDK. Matching against the Eclipse sources by call order (as `luainfer.py` does for Lua) is the next big naming jump.
 6. **Peripheral map → register-level.** Confirm the bases in section 4 with `rl` reads on the camera (read-only), starting with the UART and I²C.
-7. **COP/ARC programs.** The COP ELFs are audio kernels. The ARC side hasn't been located.
-8. **Bootloader** is now mapped (see section 4). The remaining flashing blocker is the on-SoC mask-ROM recover protocol at `0xBFC00000`, which this update image does not contain — it would need a ROM dump from hardware.
+7. **COP kernels** are identified (masking, numeric loop, JPEG quant, transform — imaging, not audio). Reversing their MIPS code is open. No separate ARC image appears in the package.
+8. **Flashing / unbrick** architecture is mapped from the Zburn image (`elf_0678a14`): eMMC/NOR/NAND burn + a Recover Area that restores the boot header. Next: import `elf_0678a14` into Ghidra for the byte-level burn protocol. The bootloader (section 4) is also mapped.
 9. **Small unknowns:** QUERY 0x05 (a gp-relative COACH status word), the photo-record field at 0x2C, and the two dir-list fields. QUERY 0x01 (firmware-flash progress) and the CTRL 0x05 24-byte DCF key are now solved.
