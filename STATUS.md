@@ -63,10 +63,25 @@ All in [BRAIN_MAP.md](BRAIN_MAP.md); code is in the client, waiting for hardware
 - **Compressed RAW** download (LOAD 0x07, k-means coded; `capture.download_raw_compressed`
   + `craw.py`).
 - **Station mode** — `ManualESSID`/`ManualAuthType`/`ManualAuthToken` then
-  `rfiwifimode sync` makes the camera join a router.
+  `rfiwifimode sync` makes the camera join a router. Safety review and guarded helper:
+  [STATION_MODE.md](STATION_MODE.md), `extralytro/station.py` (USB only; a failed join turns
+  Wi-Fi off after 300 s; a restart clears the mode).
+- **Launch settings** — `rfilua2 <path> k=v …` sets `rfi.argstr` before the script runs, so the
+  tools take settings at launch. ExtraCompanion starts the installed tools this way.
+- **Command-finished counter** — QUERY 0x05 (`commands_done()`/`wait_command()`) instead of
+  sleeping after a monitor command. Photo-record 0x2C is `lastLambda` (f32).
+- **Studio auto-import** of photos taken with the camera's own shutter (event port 5677).
 - **On-camera Lua tools** in [`extralytro/lua/`](extralytro/lua/) (2026-12-09): intervalometer, bracketing,
   dark frames. Tested offline against a mock `rfi`; not run on the camera yet.
 - **Hardware checklist** — `scripts/hwcheck.py` runs the checks above in order of risk.
+
+Settled offline on 2026-12-09:
+- **No HUD on stock firmware.** `rfi.inspect` only reads UI state, and `rfi.layer` isn't in
+  1.0a208 at all.
+- **No unbrick path in the image.** The F01 has no Recover Area enabled (inferred from the stock
+  update's own checks), and the bootloader has no alternate image. `fwfile.risks()` judges a
+  package. Only the mask ROM is still unknown.
+- **ThreadX services are named**, with 121 NetX/FileX functions mapped by object ID.
 
 ## Firmware map, in one paragraph
 

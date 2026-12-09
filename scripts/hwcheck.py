@@ -4,7 +4,7 @@ Runs the steps in order, safest first, stops at the first failure, and writes a
 JSON report to out/hwcheck-<time>.json. Over Wi-Fi (join lytro.camera.<nnn>).
 
     .venv/Scripts/python scripts/hwcheck.py --list
-    .venv/Scripts/python scripts/hwcheck.py                 # steps 1-8, nothing physical
+    .venv/Scripts/python scripts/hwcheck.py                 # steps 1-8 and 10, nothing physical
     .venv/Scripts/python scripts/hwcheck.py --only 4,5
     .venv/Scripts/python scripts/hwcheck.py --physical      # adds step 9 (lens + shutter)
 
@@ -71,6 +71,22 @@ def step_lists(ctx):
     return {"photos": len(ctx.photos), "first": first, "folder": folder,
             "dir_native": native[:12], "dir_monitor": monitor[-1500:],
             "note": "compare dir_native a/b with the monitor sizes to name the two fields"}
+
+
+def step_cmd_counter(ctx):
+    """QUERY 0x05 command counter: send `ver`, check it moves by exactly one.
+    (Decoded offline: it counts monitor commands finished.) Also times it."""
+    cam = ctx.cam
+    before = cam.commands_done()
+    t0 = time.monotonic()
+    cam.shell("ver", read=False)
+    ok = cam.wait_command(before, timeout=10, poll=0.05)
+    took = time.monotonic() - t0
+    after = cam.commands_done()
+    if not ok or after != before + 1:
+        raise RuntimeError(f"counter went {before} -> {after} (finished={ok})")
+    return {"before": before, "after": after, "seconds": round(took, 3),
+            "last_lambda_first_photo": (ctx.photos[0].get("last_lambda") if getattr(ctx, "photos", None) else None)}
 
 
 def step_speed(ctx):
@@ -196,6 +212,7 @@ def step_lua_physical(ctx):
 STEPS = [
     (1, "connect", step_connect, False),
     (2, "lists", step_lists, False),
+    (10, "cmd-counter", step_cmd_counter, False),
     (3, "speed", step_speed, False),
     (4, "upload", step_upload, False),
     (5, "events", step_events, False),
