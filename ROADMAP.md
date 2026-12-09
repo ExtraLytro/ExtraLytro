@@ -38,8 +38,10 @@ Run `scripts/hwcheck.py` (it does these in this order, safest first):
    Eclipse ThreadX) by call order, the way `luainfer.py` did for Lua.
 8. **On-screen HUD** in Lua (`rfi.layer` + `rfi.inspect` + `rfi.input`): focus peaking,
    live histogram, a custom capture menu.
-9. **Dark-frame / flat-field pipeline** on the PC side: feed `rfi.capture.darkframe`
-   output and the T1CALIB white image into decode to cut the noise SR amplifies.
+9. **Flat field** on the PC side: the T1CALIB white image into decode. Dark frames are
+   **done** in ExtraStudio (2026-12-07: `rfidarkframe` keeps the shutter shut, no lens
+   cap; decode uses a smoothed black level + live hot pixels). Its notes say the flat
+   field is blocked on a matching white image.
 10. Small unknowns: QUERY 0x05, photo-record field 0x2C, the two dir-list fields;
     reverse the 4 COP imaging kernels.
 

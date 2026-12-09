@@ -179,11 +179,10 @@ def step_lua_probe(ctx):
 
 
 def step_lua_physical(ctx):
-    """Physical: dark frame (cover the lens), small focus bracket, 2-shot interval."""
-    ask(ctx, "Cover the lens for the dark frame")
-    res = {"darkframes": _run_tool(ctx, "darkframes", {"count": 1, "delay": 3,
+    """Physical: dark frame (shutter stays shut, no cap), small focus bracket, 2-shot interval."""
+    ask(ctx, "Point the camera at something close and textured (the dark frame needs no lens cap)")
+    res = {"darkframes": _run_tool(ctx, "darkframes", {"count": 1,
                                                        "log": "i:/lua/darkframes.log"})}
-    ask(ctx, "Uncover the lens and point the camera at something close and textured")
     res["focusbracket"] = _run_tool(ctx, "focusbracket", {"count": 3, "step": 20,
                                                           "log": "i:/lua/focusbracket.log"})
     res["intervalometer"] = _run_tool(ctx, "intervalometer", {"count": 2, "interval": 4,

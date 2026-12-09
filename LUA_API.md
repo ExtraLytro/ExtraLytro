@@ -72,7 +72,7 @@ The firmware builds `rfi` from a Lua chunk embedded in the image (`rfi = {}`,
 | `rfi.lens.offset([x])` | none → lens-mount offset; one number → **writes the calibration** (`RfiCalibrationSetLensMountOffset`) | **ASSERT**. Never call with an argument. |
 | `rfi.lens.lambda` | **nil** — named in the Lua chunk, but `___lensgetchartlambda` is never registered | |
 | `rfi.capture.saveraw([bool])` | none → flag; bool → set the "save RAW" flag. **Does not take a picture.** | **ASSERT** unless a real boolean |
-| `rfi.capture.darkframe([bool])` | same, for the dark-frame flag | **ASSERT** |
+| `rfi.capture.darkframe([bool])` | same, for the dark-frame flag — the same RfiCapture field (+0xC) as `rfidarkframe N`. While set, every capture keeps the shutter shut (no lens cap) and is tagged `darkFrame: true` (verified by ExtraStudio 2026-12-07) | **ASSERT** |
 | `rfi.capture.calibration([bool])` | same, for calibration capture mode (also flips another flag to `not value`) | **ASSERT** |
 | `rfi.capture.getPending()` | → number of captures still in the pipeline | error if args |
 | `rfi.input.wait([ticks])` | none = wait forever; → `button, 1` for a press / `button, 0` for a release; nothing on timeout | error |
@@ -94,7 +94,7 @@ on any exit path. Tested offline under Lua 5.1 against `tests/lua/mock_rfi.lua`.
 - `probe` — read-only: tick rate, battery, lens, flags.
 - `intervalometer` — `interval`, `count`, `delay`, `min_battery`; MENU stops it.
 - `focusbracket` — `count`, `step`, `max_span`, `settle`; restores focus.
-- `darkframes` — `count`, `delay`; restores the dark-frame flag.
+- `darkframes` — `count`, `delay`; shutter stays shut, no lens cap; restores the flag.
 Deploy: `luatools.deploy(cam, "intervalometer", {"count": 30}, run=True)` writes
 `I:\LUA\INTERVALOMETER.LUA` and starts it with `rfilua2`. Logs go to `i:/lua/<tool>.log`.
 
@@ -148,8 +148,9 @@ can react to the buttons. Boot-autorun = firmware mod.
   a file") — drop a firmware image on the user volume and burn it. No signature
   check + the Recover Area dual-bank fallback (see FINDINGS.md) make this the
   path for boot-autorun / persistent UI / new modes, at real but reduced risk.
-- `rfi.capture.darkframe` exists -> on-camera dark-frame subtraction could cut the
-  sensor noise we fight in super-resolution.
+- Dark frames (`rfidarkframe 1` / `rfi.capture.darkframe(true)`): closed-shutter
+  frames at the normal exposure, no lens cap. ExtraStudio uses them in decode
+  (smoothed black level + live hot pixels, `extralytro/darkframe.py` there).
 
 Launch model decision (2026-11-19): **a companion PHONE APP** on the camera's
 Wi-Fi fires scripts (`rfilua2 i:/lua/<name>.lua`); the script then runs on-camera
