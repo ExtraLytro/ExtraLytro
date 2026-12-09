@@ -56,14 +56,15 @@ def test_parse_photo_list():
     r = bytearray(0x80)
     r[0:5] = b"PHOTO"
     r[8:12] = b"IMG_"
-    struct.pack_into("<IIIIIIII", r, 0x10, 100, 24, 1, 1, 1, 0, 0, 7)
+    struct.pack_into("<IIIIIII", r, 0x10, 100, 24, 1, 1, 1, 0, 0)
+    struct.pack_into("<f", r, 0x2C, -3.5)
     r[0x30:0x30 + 45] = PID.encode()
     r[0x60:0x60 + 19] = b"2026-11-16T07:00:00"
     struct.pack_into("<I", r, 0x7C, 1)
     (p,) = P.parse_photo_list(hdr + bytes(r))
     assert p["id"] == PID and p["has_raw"] and not p["has_thumb"]
     assert p["path_stem"] == "I:\\DCIM\\100PHOTO\\IMG_0024"
-    assert p["value_40"] == 7 and p["orientation"] == 1
+    assert p["last_lambda"] == -3.5 and p["orientation"] == 1
 
 
 def test_parse_dir_list():

@@ -77,7 +77,8 @@ QUERY_STATUS = 0x01              # 3 x u32, meaning not yet known
 QUERY_READ_UART = 0x02
 QUERY_CAMERA_TIME = 0x03
 QUERY_CALIB_RECOVER = 0x04       # u32 0/1/2
-QUERY_GLOBAL_80020A60 = 0x05     # u32
+QUERY_COMMANDS_DONE = 0x05       # u32: monitor commands finished (see query_commands_done)
+QUERY_GLOBAL_80020A60 = QUERY_COMMANDS_DONE   # old name
 QUERY_BATTERY = 0x06
 QUERY_MANUAL_CONTROLS = 0x07     # 32 bytes, see parse_manual_controls()
 
@@ -237,6 +238,15 @@ def query_clock() -> Message:
     return query(QUERY_CAMERA_TIME, 0x0E)
 
 
+def query_commands_done() -> Message:
+    """u32 count of monitor commands (CTRL 0xFF) the camera has finished.
+    CTRL 0xFF only queues the text: a job on the RfiUsbMonitor thread checks the
+    unlock gate, runs the command (FUN_803a0778) and then increments this
+    counter under the COACH lock (RfiComm FUN_800087d4, decompiled 2026-12-09).
+    The unlock itself and commands refused while locked don't count."""
+    return query(QUERY_COMMANDS_DONE, 4)
+
+
 def set_manual(selector: int, value) -> Message:
     """CTRL 0x0C: set one manual control. value is sent as ASCII text."""
     if selector not in range(0, 8):
@@ -265,7 +275,7 @@ def live_view(enable=True, cratio=1, fps=2) -> Message:
 
 PHOTO_FIELDS = ("dir_suffix", "file_prefix", "dir_number", "file_number",
                 "has_jpg", "has_raw", "has_txt", "has_thumb", "liked",
-                "value_40", "id", "date", "orientation")
+                "last_lambda", "id", "date", "orientation")
 
 
 def _cz(b: bytes) -> str:
@@ -290,7 +300,10 @@ def parse_photo_list(data: bytes) -> list[dict]:
             "has_txt": bool(struct.unpack_from("<I", r, 0x20)[0]),
             "has_thumb": bool(struct.unpack_from("<I", r, 0x24)[0]),
             "liked": bool(struct.unpack_from("<I", r, 0x28)[0]),
-            "value_40": struct.unpack_from("<I", r, 0x2C)[0],
+            # DCF entry +0x40: "lastLambda" from the picture's .INF JSON, as float32
+            # (RfiDcf FUN_801529b8): the refocus depth it was last shown at on the
+            # camera; 0 until the camera has opened the picture's metadata.
+            "last_lambda": struct.unpack_from("<f", r, 0x2C)[0],
             "id": _cz(r[0x30:0x5E]),
             "date": _cz(r[0x60:0x7C]),
             "orientation": struct.unpack_from("<I", r, 0x7C)[0],

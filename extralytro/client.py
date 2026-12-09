@@ -207,6 +207,22 @@ class LytroClient:
                 break
         return "".join(out)
 
+    def commands_done(self) -> int:
+        """How many monitor commands the camera has finished (QUERY 0x05).
+        NEEDS-HW: decoded from the firmware, not yet polled on a camera."""
+        m = self._transact(P.query_commands_done())
+        return struct.unpack_from("<I", m.payload.ljust(4, b"\x00"), 0)[0]
+
+    def wait_command(self, before: int, timeout: float = 30.0, poll: float = 0.2) -> bool:
+        """Wait until the counter has moved past `before` (read it with
+        commands_done() before sending). True when the command has finished."""
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            if self.commands_done() > before:
+                return True
+            time.sleep(poll)
+        return False
+
     def shell(self, cmd: str, *, allow_dangerous=False, read=True) -> str:
         """Run a monitor-shell command. Blocks destructive commands by default."""
         kind = safety.check(cmd, allow_dangerous=allow_dangerous)

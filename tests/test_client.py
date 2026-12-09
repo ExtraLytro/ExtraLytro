@@ -79,6 +79,20 @@ def test_end_to_end_fake_camera():
     print("end-to-end OK")
 
 
+def test_commands_done_counts_finished_commands():
+    cam_srv = FakeCamera()
+    cam_srv.start()
+    time.sleep(0.1)
+    with LytroClient(host="127.0.0.1", port=cam_srv.port, keepalive=False) as cam:
+        cam.unlock()
+        n = cam.commands_done()
+        assert n == 0                       # the unlock itself doesn't count
+        cam.shell("ver", read=False)
+        assert cam.wait_command(n, timeout=2)
+        assert cam.commands_done() == n + 1
+        assert not cam.wait_command(n + 1, timeout=0.3)   # nothing else ran
+
+
 def _download_via_fake(max_read, read_chunk=None):
     import extralytro.client as C
     blob = bytes(range(256)) * (3 * 1024 * 1024 // 256 + 7)     # ~3 MiB, odd tail

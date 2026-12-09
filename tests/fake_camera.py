@@ -50,6 +50,7 @@ class FakeCamera(threading.Thread):
         self.late = ""
         self.lag = lag
         self.commands = []
+        self.done = 0
         self.emu = None
         self.stale = set()        # word addresses written but not yet I-cache invalidated
         if memory:
@@ -120,12 +121,16 @@ class FakeCamera(threading.Thread):
             self.commands.append(text)
             if len(text) == 40 and all(c in "0123456789abcdef" for c in text):
                 self.unlocked = True  # looks like the unlock hash
+            else:
+                self.done += 1        # QUERY 0x05: commands run (not the unlock)
             out = self._uart_for(text)
             if self.lag:
                 self.late += out
             else:
                 self.uart += out
             conn.sendall(_resp(cclass, csub))
+        elif cclass == P.CMD_QUERY and csub == P.QUERY_COMMANDS_DONE:
+            conn.sendall(_resp(cclass, csub, struct.pack("<I", self.done)))
         elif cclass == P.CMD_QUERY and csub == P.QUERY_READ_UART:
             text, self.uart, self.late = self.uart, self.late, ""
             conn.sendall(_resp(cclass, csub, text.encode("latin-1")))

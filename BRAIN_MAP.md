@@ -106,9 +106,9 @@ then 10 `(field, offset)` pairs (0x5C bytes in total), then one 0x80-byte record
 | 0x00 | folder suffix (`PHOTO`), 6 B |
 | 0x08 | file prefix (`IMG_`), 5 B |
 | 0x10 / 0x14 | u32 folder number (100) / u32 file number |
-| 0x18–0x24 | u32 has JPG / RAW / TXT / thumbnail |
+| 0x18–0x24 | u32 has JPG / RAW / TXT / numeric thumbnail (DCF kinds 0, 1, 2, 4) |
 | 0x28 | u32 **liked** (DCF entry +0x3C, `RfiDcfGetLiked`) |
-| 0x2C | u32 DCF entry +0x40 (meaning open) |
+| 0x2C | f32 **`lastLambda`**: DCF entry +0x40, read from the picture's `.INF` JSON (`RfiDcf FUN_801529b8`). It's the refocus depth the picture was last shown at on the camera; 0 until the camera has loaded that metadata. Entry +0x44 is `importedToPc` and +0x48 is `refocused3` (decompiled 2026-12-09) |
 | 0x30 | picture id, 46 B |
 | 0x60 | date text, 28 B |
 | 0x7C | u32 orientation (from the picture's JSON) |
@@ -170,7 +170,7 @@ checks every reply length.
 | 0x02 | UART log buffer: `u32 1, u32 len, text` — Confirmed |
 | 0x03 | clock: 6×u16 year, month, day, h, m, s + 2 pad (14 B) |
 | 0x04 | calibration-recover state 0/1/2 |
-| 0x05 | a COACH-guarded status word at `0x80020A60` (u32), read under the COP lock. gp-relative, so its writer isn't found by `lui` xref yet — meaning still open |
+| 0x05 | **monitor commands finished** (u32 at `0x80020A60`). CTRL 0xFF only queues a command. A job on the `RfiUsbMonitor` thread (`RfiComm FUN_800087d4`) checks the unlock gate, runs the command and then increments this counter under the COACH lock. The unlock and refused commands don't count. Poll it to know a command has finished: `LytroClient.commands_done()` / `wait_command()` (decompiled 2026-12-09; not yet polled on a camera) |
 | 0x06 | battery (u32 via the power object) |
 | 0x07 | **manual controls**, 32 B: u32 manual, u32 creative, f32 zoom, f64 ISO, f64 shutter (s), u32 ND |
 | ≥0x08 | fail. ⚠ lytroctrl's `QUERY_SETTINGS = 0x0A` doesn't exist (removed from our client) |
@@ -458,4 +458,4 @@ SSID. `STATE.TXT` holds the calibration-done flags. The `Manual*` keys drive sta
 6. **Peripheral map → register-level.** Confirm the bases in section 4 with `rl` reads on the camera (read-only), starting with the UART and I²C.
 7. **COP kernels** are identified (masking, numeric loop, JPEG quant, transform — imaging, not audio). Reversing their MIPS code is open. No separate ARC image appears in the package.
 8. **Flashing / unbrick.** The update-file checks, the payload format and the burner's paths are known (`extralytro/fwfile.py`: `check`, `describe_payload`, `risks`; section 4). Answer to the boot fallback: there isn't one. The F01 almost certainly has no Recover Area enabled, and the bootloader has no alternate image. Still open: the on-chip mask ROM (a USB/SD recovery mode?), which isn't in the update image. Treat any flash as unrecoverable. Run `scripts/hwcheck.py` (items 1-4) first; it's safe.
-9. **Small unknowns:** QUERY 0x05 (a gp-relative COACH status word), the photo-record field at 0x2C, and the two dir-list fields. QUERY 0x01 (firmware-flash progress) and the CTRL 0x05 24-byte DCF key are now solved.
+9. **Small unknowns:** the two dir-list fields. Solved: QUERY 0x05 (count of monitor commands finished), photo-record 0x2C (`lastLambda`, f32), QUERY 0x01 (firmware-flash progress) and the CTRL 0x05 24-byte DCF key.
