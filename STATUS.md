@@ -120,6 +120,8 @@ Common commands (always the venv Python):
 
 ## Git
 
-Branch `master`, local only (no remote). Recent commits: pipeline wiring
-(f50d317), backup parser fix (d0b687c), colour pipeline (1c1f309), download-offset
-fix + calibration (06b0771).
+Branch `master`, tracking `origin/master` at github.com/ExtraLytro/ExtraLytro.git
+(in sync at 37ea407 as of 2026-12-08). Recent commits: Zburn recover-area entry
+points (37ea407), 9-image package + COP kernels + Zburn flasher (ec35659),
+second-stage bootloader (514fdc1), CTRL sub-commands verified (528fe7f), wire
+protocol + firmware map (6cd6e7a).
