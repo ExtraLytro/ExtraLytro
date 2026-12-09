@@ -27,7 +27,7 @@ custom capture modes, on-screen UI) with no flashing and no exploit.
 | `rfi.settings` | table | setint / setbool / setdouble |
 | `rfi.file` | table | open / read / write / close |
 | `rfi.input` | table | buttons & events |
-| `rfi.inspect` | table | on-screen overlay / drawing |
+| `rfi.inspect` | table | read-only UI state (no drawing) |
 | `rfi.uart` | table | read / write / flush |
 | `rfi.main` | table | `mlacalibrated()` -> true |
 | `rfi.monitor(cmd)` | function | run ANY of the ~300 monitor commands from Lua (verified `rfi.monitor('ver')`) |
@@ -48,8 +48,17 @@ custom capture modes, on-screen UI) with no flashing and no exploit.
   - `btn` = { POWER=1, PLAY=2, MENU=3, SHUTTER=4 }
   - `act` = { PRESS=0, RELEASE=1 }
 - **`rfi.settings`**: `setint`, `setbool`, `setdouble` (set a named setting by type)
-- **`rfi.inspect`**: `overlay`, `drawer`, `crosshairs`, `modes`, `dcf`, `pending`
-  — on-screen drawing / custom UI
+- **`rfi.inspect`** (decompiled 2026-12-09): **read-only queries of the UI state; nothing
+  draws.** Every one but `dcf` and `modes` takes **no arguments: passing one asserts and
+  reboots the camera**.
+  - `pending()` → two integers: a pending-capture count and a DCF counter (`RfiDcf`).
+  - `crosshairs()` → booleans from the viewfinder's crosshair state (5 pushed, 3 returned).
+  - `overlay()` → whether the pull-up menu is up. `drawer()` → whether its drawer is closed.
+  - `dcf()` → the number of pictures. `dcf(i)` → 9 values for picture i: two integers (its
+    folder and file numbers), five booleans (which of its files exist: kinds 1, 2, 0, 3, 6),
+    liked, and one more flag.
+  - `modes()` → up to 31 strings: the UI mode history, newest first (raises a Lua error, not
+    an assert, if given arguments).
 - **`rfi.uart`**: `read`, `write`, `flush`
 
 ## Exact signatures (decompiled from RfiLua.c, 2026-12-09)
@@ -148,13 +157,17 @@ can react to the buttons. Boot-autorun = firmware mod.
   `rfi.layer.new(a,r,g,b)` / `rfi.layer.fill(screen,a,r,g,b)` / `rfi.layer.size()`
   to draw full-screen colour UI, `rfi.input.mask(btn.PLAY,btn.MENU,btn.POWER,
   btn.SHUTTER)` + an event loop to handle all four buttons. Plus `rfi.inspect`
-  (overlay/crosshairs/drawer) for overlays. So a running script can draw a
-  complete custom UI / HUD (focus peaking, histogram, status, menus) — a "UI mod"
-  at runtime. Making it the DEFAULT boot UI needs the firmware boot-autorun hook.
+  (overlay/crosshairs/drawer) for overlays. **Corrected 2026-12-09: a HUD is not possible on
+  1.0a208.** `rfi.inspect` only reads UI state. The image contains **no `rfi.layer`
+  implementation at all**: no binding name for `new`/`text2`/`hline`/`show` anywhere, while all
+  six `___inspect*` names are there. The charge script and `menu.lua` that call it are
+  leftovers. ExtraStudio also found (2026-12-07) that `rfiluagui`'s Lua path isn't accepted by
+  any stock UI mode. On-camera drawing needs custom firmware that adds the drawing functions.
 - **Custom firmware install path:** `I:/FIRMWARE.BIN` + `rfifwup` ("Upgrades from
-  a file") — drop a firmware image on the user volume and burn it. No signature
-  check + the Recover Area dual-bank fallback (see FINDINGS.md) make this the
-  path for boot-autorun / persistent UI / new modes, at real but reduced risk.
+  a file") — drop a firmware image on the user volume and burn it. There is no signature
+  check, but **also no fallback**: the F01 almost certainly has no Recover Area, and the
+  bootloader has no alternate image (BRAIN_MAP section 4, 2026-12-09). A bad image is a brick
+  unless the mask ROM has a recovery mode. Not a path to take yet.
 - Dark frames (`rfidarkframe 1` / `rfi.capture.darkframe(true)`): closed-shutter
   frames at the normal exposure, no lens cap. ExtraStudio uses them in decode
   (smoothed black level + live hot pixels, `extralytro/darkframe.py` there).
@@ -168,7 +181,7 @@ and reads the buttons. (ExtraStudio is the separate app repo.)
 - **Auto-bracketing (HDR / focus stack)**: loop `rfi.settings.set*` / `rfi.lens.focus`
   + capture.
 - **Custom capture modes** bound to the physical buttons via `rfi.input`.
-- **On-screen UI** via `rfi.inspect` + `menu.lua`.
+- ~~On-screen UI via `rfi.inspect` + `menu.lua`~~: not on stock 1.0a208 (no `rfi.layer`); see above.
 - **On-camera logging / results** via `rfi.file`.
 - Anything the monitor can do, via `rfi.monitor(cmd)`.
 

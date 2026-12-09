@@ -82,7 +82,7 @@ Grounded in the stock 1.0a208 binary. The biggest untapped capability is
 ### On-camera Lua API — `rfi.*` (the real lever)
 The firmware registers a Lua table `rfi` (17 functions, bound to C as `___name`):
 `rfi.capture`, `rfi.lens`, `rfi.settings`, `rfi.file`, `rfi.dir`, `rfi.input`
-(buttons/touch), `rfi.layer` (screen draw), `rfi.monitor` (run any monitor
+(buttons/touch), `rfi.layer` (screen draw; **not implemented in 1.0a208**, see LUA_API), `rfi.monitor` (run any monitor
 command from Lua), `rfi.scripts`, `rfi.rtc`, `rfi.clock`, `rfi.sleep`, `rfi.bat`,
 `rfi.uart`, `rfi.main`, `rfi.inspect`, `rfi.argstr`. Lua 5.1.4, standard
 `LUA_PATH` (`/?.lua;/usr/local/share/lua/5.1/...;.../init.lua`).
@@ -109,6 +109,10 @@ command from Lua), `rfi.scripts`, `rfi.rtc`, `rfi.clock`, `rfi.sleep`, `rfi.bat`
   main area -> a bad MAIN flash may recover from the Recover Area. Plus the
   software `bricked` flag (`rfiunbrick`). This is a real safety net, but the exact
   bootloader fallback trigger is not yet RE'd — verify before trusting it.
+  **Superseded 2026-12-09:** the stock update has the Recover Area off, and its upgrade
+  path refuses to run on a camera that has it on. So the F01 almost certainly has no
+  Recover Area, and the bootloader has no alternate image. Not a safety net (BRAIN_MAP
+  section 4).
 - Verdict: custom firmware buys little BEYOND the Lua API for the features we'd
   want (capture/lens/settings/UI/filesystem/monitor are all in Lua already), and
   bandwidth (USB2/WiFi) caps streaming gains regardless. Pursue only for deep
