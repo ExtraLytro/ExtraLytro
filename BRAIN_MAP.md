@@ -217,9 +217,13 @@ uses `ManualIPAddress`/`ManualNetmask`/`ManualDefaultGateway`/`ManualDNSServer`.
   no passphrase is stored, one is generated. The camera then logs `[Wifi] starting AP with
   ESSID [..] and passphrase [..]` to the UART buffer, so QUERY 0x02 / `read_uart` shows the AP
   password to any connected client. It runs a DHCP server at `10.100.1.1`.
-- The sync keys can be set with CTRL 0x08/0x0A/0x0B or `rfisetsetting`. Not tried yet: switching mode drops the
-current link, so the first test needs the home network details set beforehand and a way back
-(the button UI, or a reboot if the setting doesn't persist).
+- The sync keys can be set with CTRL 0x08/0x0A/0x0B (C strings, RAM settings DB) or `rfisetsetting`.
+- **Decompiled 2026-12-09** (`FUN_80333bbc`, the Wi-Fi thread): the mode is a RAM variable (no
+  settings key), so a restart clears it. A failed join or DHCP has **no fallback** to share mode:
+  the station link is dropped and the idle timer turns Wi-Fi off after a fixed 300 s
+  (`FUN_80180da4` returns 300). The DHCP wait is up to ~100 s. The password is logged in clear text
+  on set and on join. `DynamicAPMode` is read in the sync path but not used. Review and guarded
+  helper: [STATION_MODE.md](STATION_MODE.md), `extralytro/station.py`. Not tried on hardware yet.
 
 The **`wifi` monitor command** is a full Marvell "embWiSe" console. Its help text is at
 `0x801FC094`:

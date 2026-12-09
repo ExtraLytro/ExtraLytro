@@ -27,8 +27,9 @@ Run `scripts/hwcheck.py` (it does these in this order, safest first):
 3. **Compressed RAW** of one picture vs its full RAW (`craw.py`).
 4. **Lua tools** in `extralytro/lua/`: deploy, then run the dark frame, intervalometer and
    bracketing scripts with small counts.
-5. **Station mode** (`rfiwifimode sync` with a home network) — have the buttons or a
-   reboot ready as the way back.
+5. **Station mode** (`rfiwifimode sync` with a home network), **over USB**: follow the test in
+   [STATION_MODE.md](STATION_MODE.md) with `extralytro/station.py` (journal, verify, restore).
+   A failed join turns Wi-Fi off after 300 s; a restart clears the mode.
 
 ## Next — offline
 6. **Flash safety, remaining pieces**: the update-file checks and the burner's Recover-Area
