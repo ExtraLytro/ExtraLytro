@@ -82,6 +82,13 @@ The firmware builds `rfi` from a Lua chunk embedded in the image (`rfi = {}`,
 | `rfi.file.read(h)` | → up to 1024 bytes, or nil at the end | error |
 | `rfi.file.write(h, s)` | → bytes written | error |
 
+**`rfi.argstr`** (string): `rfilua2 <line>` runs the first word of `<line>` as the script
+and, before it, executes `rfi.argstr = "<line>"` — the whole line, pasted in with a plain
+`%s` (`cmd_rfilua2` → `FUN_8067b928` → `FUN_8067be74`). So scripts can take launch
+arguments; the tools read `key=value` words from it (`xly.config`). A quote in the line
+would break out of the string, so senders must restrict the characters
+(`luatools.launch_command`, ExtraCompanion's `safety.dart`). Not yet seen live.
+
 There is **no capture function**: take a picture with `rfi.monitor("rficapture")`, then poll
 `rfi.capture.getPending()`.
 
