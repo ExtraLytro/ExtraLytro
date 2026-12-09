@@ -28,6 +28,12 @@ DEFAULT_PORT = 5678
 BASE_MSG_LEN = 28          # TCP framing pad used by the camera
 UART_CHUNK_MIN = 450       # SyncUart keeps reading while chunks are >= this
 UART_HEADER = b"\x01\x00\x00\x00"
+# Read sizes per Read command, measured on one 16 MB RAW over Wi-Fi (ExtraStudio,
+# 2026-11-21): 64 KB 0.50 MB/s, 1 MB 1.49 MB/s, 4 MB 1.65 MB/s. A single 16 MB
+# read HUNG the camera's network side until a power cycle, so never go past 4 MB.
+READ_CHUNK_SAFE = 0xFFFF
+READ_CHUNK_FAST = 0x100000
+READ_CHUNK_MAX = 0x400000
 
 log = logging.getLogger("extralytro")
 
@@ -45,8 +51,10 @@ def sha1_hex(msg: str) -> str:
 
 class LytroClient:
     def __init__(self, host=DEFAULT_HOST, port=DEFAULT_PORT, timeout=10.0,
-                 keepalive=True, logfile="extralytro.log", verbose=False):
+                 keepalive=True, logfile="extralytro.log", verbose=False,
+                 read_chunk=READ_CHUNK_FAST):
         self.host = host
+        self.read_chunk = max(1, min(int(read_chunk), READ_CHUNK_MAX))
         self.port = port
         self.timeout = timeout
         self._want_keepalive = keepalive
@@ -128,15 +136,30 @@ class LytroClient:
             self._send(P.content_length())
             cl = self._recv()
             total = struct.unpack("<I", cl.payload[:4])[0]
-            data = b""
+            data = bytearray()
             while len(data) < total:
-                size = min(0xFFFF, total - len(data))
+                size = min(self.read_chunk, READ_CHUNK_MAX, total - len(data))
                 self._send(P.read_chunk(len(data), size))   # offset = bytes so far
-                m = self._recv()
+                try:
+                    m = self._recv()
+                except socket.timeout:
+                    if size > READ_CHUNK_SAFE:
+                        # the link may be out of step now: the caller reconnects
+                        # to retry, and this client stays on the safe size
+                        self._fall_back_to_safe_chunk(size, "timed out")
+                    raise
                 if not m.payload:
+                    if size > READ_CHUNK_SAFE:
+                        self._fall_back_to_safe_chunk(size, "returned no data")
+                        continue                     # same offset, smaller read
                     break
                 data += m.payload
-            return data[:total]
+            return bytes(data[:total])
+
+    def _fall_back_to_safe_chunk(self, size, why):
+        log.warning("camera %s for a %d-byte read; using %d-byte reads",
+                    why, size, READ_CHUNK_SAFE)
+        self.read_chunk = READ_CHUNK_SAFE
 
     # -- high-level ------------------------------------------------------
     def info(self):

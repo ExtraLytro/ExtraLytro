@@ -79,6 +79,35 @@ def test_end_to_end_fake_camera():
     print("end-to-end OK")
 
 
+def _download_via_fake(max_read, read_chunk=None):
+    import extralytro.client as C
+    blob = bytes(range(256)) * (3 * 1024 * 1024 // 256 + 7)     # ~3 MiB, odd tail
+    cam_srv = FakeCamera(max_read=max_read)
+    cam_srv.start()
+    time.sleep(0.1)
+    kw = {} if read_chunk is None else {"read_chunk": read_chunk}
+    with LytroClient(host="127.0.0.1", port=cam_srv.port, keepalive=False, **kw) as cam:
+        cam_srv._pending_stream = blob
+        got = cam._read_stream()
+        final = cam.read_chunk
+    return blob, got, cam_srv.read_sizes, final, C
+
+
+def test_downloads_use_1mb_reads_and_never_exceed_4mb():
+    blob, got, sizes, final, C = _download_via_fake(None)
+    assert got == blob
+    assert max(sizes) == C.READ_CHUNK_FAST and len(sizes) == 4
+    blob, got, sizes, final, C = _download_via_fake(None, read_chunk=64 << 20)
+    assert got == blob and max(sizes) <= C.READ_CHUNK_MAX
+
+
+def test_download_falls_back_to_64k_when_big_reads_fail():
+    blob, got, sizes, final, C = _download_via_fake(C_SAFE := 0xFFFF)
+    assert got == blob, "fallback must resume at the same offset"
+    assert sizes[0] > C_SAFE and all(s <= C_SAFE for s in sizes[1:])
+    assert final == C.READ_CHUNK_SAFE
+
+
 def test_uart_header_stripped():
     from extralytro.client import strip_uart_header
     assert strip_uart_header(b"\x01\x00\x00\x00@\x96N\x00008.JPG") == b"008.JPG"

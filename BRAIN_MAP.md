@@ -309,6 +309,40 @@ Ghidra, so this is the architecture, not the byte-level protocol:
   program with these made into functions first (`re/ghidra/DecompileAt.java` forces them in); the
   one-off force-decompile gives poor frame recovery. That is the concrete next step.
 
+### The update path, end to end (decompiled 2026-12-09)
+**Correction:** the Zburn code is not a separate program. Its addresses (`0x807E5xxx`) lie inside
+the main app's third segment (`0x80657780`–`0x8081F580`); the "`elf_0678a14`" carve starts in the
+middle of that segment. Decompile it in `elf_0002940.elf`, where the names and callers are.
+
+`rfifwup` (`0x8013D3C4`) → `RfiFirmwareUpdate FUN_80156c90("I:\FIRMWARE.BIN")`:
+1. `FUN_801569c0` reads the whole file into one heap buffer (64 KB `RfiFileRead`s; a short
+   read fails it).
+2. `FUN_801565f8` checks the file — exactly what `extralytro/fwfile.check()` repeats offline:
+   JSON header with string `model`/`version` (< 1024 chars), integer `dataOffset` and
+   `dataSize`, optional bool `fullBurn`; `0 <= dataSize < size`; `dataOffset` 128-aligned and
+   in range; data must end before the 45-byte trailer; trailer = `"sha1-"` + 40 lowercase hex
+   SHA-1 of everything before it. **No key, no signature.** `model` and `version` are copied
+   out but **never compared** with the camera; `fullBurn` is returned and then ignored.
+3. `FUN_801564ec` → `RfiCoach FUN_800fa308(payload, size)` burns the payload ("Burning Coach
+   firmware"); QUERY 0x01 reports its progress.
+4. Any failure → `rfifwup` asserts "Failed to burn" → the camera reboots. Nothing was written.
+
+**Recover Area decision** (`Zburn/Burn/SdMmc/SdMmc.c`, `FUN_807e5d28`). The burner reads the
+current 0x200-byte boot header and the new image's one:
+- if the new image's sizes (main + alt) are bigger than the current ones, or its MainRomAddr
+  is set, it refuses ("UNABLE TO UPGRADE: FULL BURN MUST…") — an upgrade must fit the current
+  layout;
+- word `[4]` of the new header says whether to rewrite the Recover Area. If 0, it logs
+  "Do not upgrade Recover Area / Use old Recover area configuration" and **keeps the old one**;
+  a FORCE flag in the burn state (+0x1264) overrides that;
+- if the live boot header's word `[0]` or `[4]` reads 0 or 0xFFFFFFFF, it first logs
+  "Restore boot header from recover area" and copies the backup header back.
+
+What this means for custom firmware: a package built with Recover-Area word `[4]` = 0 leaves the
+stock recovery copy alone. **Not yet known:** what makes the *boot* (not the burner) fall back to
+the Recover Area when the main image is broken but its header is intact — the bootloader's
+mode 0–3 straps are the lead. Until that's known, treat a flash as possibly unrecoverable.
+
 ### The bootloader (second-stage, 36 functions at `0x81000400`)
 Read from the boot ELF (`elf_0000940.elf`), entry `0x81000C9C`. This is the stage the on-SoC
 mask ROM at `0xBFC00000` loads; the mask ROM itself isn't in the update image. The flow:
@@ -371,5 +405,5 @@ SSID. `STATE.TXT` holds the calibration-done flags. The `Manual*` keys drive sta
 5. **Unnamed 90%.** Most of it is ThreadX/NetX/FileX (now open source as Eclipse ThreadX) and the Zoran SDK. Matching against the Eclipse sources by call order (as `luainfer.py` does for Lua) is the next big naming jump.
 6. **Peripheral map → register-level.** Confirm the bases in section 4 with `rl` reads on the camera (read-only), starting with the UART and I²C.
 7. **COP kernels** are identified (masking, numeric loop, JPEG quant, transform — imaging, not audio). Reversing their MIPS code is open. No separate ARC image appears in the package.
-8. **Flashing / unbrick** architecture is mapped from the Zburn image (`elf_0678a14`): eMMC/NOR/NAND burn + a Recover Area that restores the boot header. Next: import `elf_0678a14` into Ghidra for the byte-level burn protocol. The bootloader (section 4) is also mapped.
+8. **Flashing / unbrick.** The update-file checks are fully known (`extralytro/fwfile.py`) and the burner's Recover-Area decision is read (section 4, "The update path"). Still open: what makes the *boot* fall back to the Recover Area when the main image is broken, and how `RfiCoach FUN_800fa308` splits the payload into sections. Both are needed before any flash. Run `scripts/hwcheck.py` (items 1-4) first; it's safe.
 9. **Small unknowns:** QUERY 0x05 (a gp-relative COACH status word), the photo-record field at 0x2C, and the two dir-list fields. QUERY 0x01 (firmware-flash progress) and the CTRL 0x05 24-byte DCF key are now solved.

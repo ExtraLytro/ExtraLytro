@@ -32,8 +32,11 @@ def _resp(cmd_class, cmd_sub, payload=b""):
 
 
 class FakeCamera(threading.Thread):
-    def __init__(self, host="127.0.0.1", port=0, memory=False, lag=False):
+    def __init__(self, host="127.0.0.1", port=0, memory=False, lag=False, max_read=None):
         super().__init__(daemon=True)
+        self.max_read = max_read  # reads bigger than this return no data
+        self.read_sizes = []      # size asked for by every Read
+        self._hdr = b""
         self.srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self.srv.bind((host, port))
@@ -84,6 +87,7 @@ class FakeCamera(threading.Thread):
                 payload = b""
                 if not flags & 0x01:
                     payload = self._recvn(conn, length) or b""
+                self._hdr = hdr
                 self._handle(conn, cclass, csub, length, payload)
 
     def _handle(self, conn, cclass, csub, length, payload):
@@ -100,9 +104,15 @@ class FakeCamera(threading.Thread):
             total = len(self._pending_stream or b"")
             conn.sendall(_resp(cclass, csub, struct.pack("<I", total)))
         elif cclass == P.CMD_READ and csub == P.READ_READ:
+            # the camera reads the offset from frame bytes 15-18 and returns
+            # `length` bytes from there (our client fix; see protocol.read_chunk)
             data = self._pending_stream or b""
-            chunk = data[self._stream_off:self._stream_off + 4096]
-            self._stream_off += len(chunk)
+            off = struct.unpack("<I", self._hdr[15:19])[0]
+            self.read_sizes.append(length)
+            if self.max_read is not None and length > self.max_read:
+                chunk = b""
+            else:
+                chunk = data[off:off + length]
             conn.sendall(_resp(cclass, csub, chunk))
         elif cclass == P.CMD_CTRL and csub == P.CTRL_EXEC_CMD:
             text = payload.split(b"\x00", 1)[0].decode("utf-8", "replace")

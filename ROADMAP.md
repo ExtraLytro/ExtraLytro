@@ -1,55 +1,59 @@
-# ExtraLytro — roadmap & ideas
+# ExtraLytro — roadmap
 
-What's worth building next with the access we have (unlocked first-gen Lytro F01).
-Detail lives in [LUA_API.md](LUA_API.md) and [FINDINGS.md](FINDINGS.md); current
-state in [STATUS.md](STATUS.md). The Studio app is a separate repo
-(`F:\ExtraStudio`).
+What's worth doing next with the access we have (unlocked first-gen Lytro F01, stock
+firmware). Current state is in [STATUS.md](STATUS.md); the firmware map in
+[BRAIN_MAP.md](BRAIN_MAP.md). App work lives in ExtraStudio (`F:\ExtraStudio`) and
+ExtraCompanion (`F:\ExtraCompanion`).
 
-## Done (this project)
-- Full control client, byte-exact downloads, resumable backup.
-- Calibrated colour decode → refocus → depth → all-in-focus → x2 light-field
-  super-resolution (on the 9070XT via DirectML / CUDA / CPU). Output matches/beats
-  the camera JPG. **x2 is the keeper**; x4 is "go big" but grainier.
-- On-camera Lua API (`rfi.*`) mapped live; firmware extension surface documented.
+## Done
+- Control client over Wi-Fi and USB, byte-exact downloads, resumable full backup with
+  the per-unit calibration.
+- Calibrated colour decode → refocus → depth → all-in-focus → x2 LF super-resolution
+  (CUDA / DirectML / CPU). Output matches or beats the camera JPG.
+- `rfi.*` Lua API mapped live; native code runs from RAM and from module files.
+- Wire protocol, command tables, events, upload path, compressed RAW, station mode,
+  bootloader, 9-image update package and the Zburn flasher mapped from the firmware.
 
-## Key decision
-- **Launch model = companion PHONE APP** on the camera's Wi-Fi. It fires
-  `rfilua2 i:/lua/<name>.lua`; the script then runs on-camera and reads the
-  buttons (POWER/PLAY/MENU/SHUTTER). No app-launcher in stock UI, no boot autorun.
+## Launch model (decided 2026-11-19)
+A companion on the camera's Wi-Fi (ExtraCompanion on a phone, or ExtraStudio) sends
+`rfilua2 i:/lua/<name>.lua`; the script then runs on the camera and reads the buttons.
+Stock firmware has no app launcher and no boot autorun.
 
-## Do now — Lua + settings, no flashing, zero brick risk
-1. **`rfiidle 0` on connect** — disable the idle/auto-power-off timeout that keeps
-   dropping Wi-Fi. Wire into the client right after unlock. (`rfiidle 1` restores.)
-2. **Phone app** (separate repo): controller + live-view viewer + script launcher.
-3. **On-camera automation scripts** (store in `I:\lua\`): intervalometer/timelapse,
-   HDR + focus-stack bracketing (`rfi.lens.focus` + `rfi.settings` + `rfi.capture`),
-   motion-triggered capture, **dark-frame subtraction** (`rfi.capture.darkframe`,
-   cuts the sensor noise we fight in SR).
-4. **Runtime UI / HUD** in Lua (`rfi.layer` draw + `rfi.inspect` overlays +
-   `rfi.input` buttons): focus peaking, live histogram, custom capture menu.
-5. **Faster transfer** — request bigger chunks per `Read` (not 64 KB); big speedup,
-   client-side only.
-6. **Persistent Wi-Fi** — try the settings DB (`rfisettings`/`rfisetsetting`) to make
-   the camera auto-join a home network (old community TODO), simplifying the app link.
+## Next — needs the camera, no flashing
+Run `scripts/hwcheck.py` (it does these in this order, safest first):
+1. **Wi-Fi file upload** (`camfiles.put_file_native`) into `I:\XLYTRO`, read back,
+   clean up. Unblocks fast "deploy script to camera".
+2. **Push events** on 5677 while pressing the shutter; a parallel read on port 5679.
+3. **Compressed RAW** of one picture vs its full RAW (`craw.py`).
+4. **Lua tools** in `lua/`: deploy, then run the dark frame, intervalometer and
+   bracketing scripts with small counts.
+5. **Station mode** (`rfiwifimode sync` with a home network) — have the buttons or a
+   reboot ready as the way back.
 
-## Research — reboot-safe
-7. Map the settings DB fully (what each key does).
-8. On-camera dark-frame / flat-field pipeline to feed cleaner raws into decode/SR.
-9. Fully RE the `rfi.*` C bindings (exact args/returns per sub-function).
+## Next — offline
+6. **Flash safety, remaining pieces**: the update-file checks and the burner's Recover-Area
+   decision are done (BRAIN_MAP section 4). Still open: how the boot falls back to the
+   Recover Area, and how `RfiCoach FUN_800fa308` splits the payload. Required before any flash.
+7. **Name more of the firmware** by matching ThreadX/NetX/FileX (now open source as
+   Eclipse ThreadX) by call order, the way `luainfer.py` did for Lua.
+8. **On-screen HUD** in Lua (`rfi.layer` + `rfi.inspect` + `rfi.input`): focus peaking,
+   live histogram, a custom capture menu.
+9. **Dark-frame / flat-field pipeline** on the PC side: feed `rfi.capture.darkframe`
+   output and the T1CALIB white image into decode to cut the noise SR amplifies.
+10. Small unknowns: QUERY 0x05, photo-record field 0x2C, the two dir-list fields;
+    reverse the 4 COP imaging kernels.
 
-## Bigger — custom firmware (higher risk, real safety net)
-Install path: drop `I:/FIRMWARE.BIN`, burn via `rfifwup`. No signature check found;
-a **Recover Area** dual-bank fallback exists (RE the trigger + do a stock re-flash
-test before trusting it). Only worth it for what Lua can't do alone:
-10. **Boot-autorun hook** → truly standalone (power on straight into your program).
-11. **Permanent custom UI** (replace stock capture/review screens).
-12. New sensor/capture modes; protocol-level transfer speed.
+## Bigger — custom firmware (real risk; only with a proven way back)
+Install path: `I:/FIRMWARE.BIN` + `rfifwup`, checked only by an unkeyed SHA-1. Before
+trusting it: finish item 6, take a raw eMMC image (needs a streaming transport or an
+external reader), and re-flash **stock** once as a test. Only then:
+11. **Boot-autorun hook** → power on straight into your own program.
+12. **Permanent custom UI**, new sensor/capture modes, faster transfers.
 
 ## Honest framing
-Items 1–6 add a lot of genuinely new capability with no brick risk and are exactly
-what the Studio app orchestrates. Custom firmware (10–12) is only worth it once you
-want the camera to boot into your own UI with nothing attached. Resolution ceiling
-is the microlens count (~325 px/view); x2 LF-SR is the practical answer, true gains
-beyond that need better/learned models, not firmware.
+Items 1–9 add real capability with no brick risk. Custom firmware is only worth it for a
+camera that boots into your own UI with nothing attached. Resolution is capped by the
+microlens count (~325 px per view); learned LF super-resolution is the answer there, not
+firmware.
 
-_Last updated 2026-11-20._
+_Last updated 2026-12-09._

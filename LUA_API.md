@@ -52,6 +52,52 @@ custom capture modes, on-screen UI) with no flashing and no exploit.
   — on-screen drawing / custom UI
 - **`rfi.uart`**: `read`, `write`, `flush`
 
+## Exact signatures (decompiled from RfiLua.c, 2026-12-09)
+
+The firmware builds `rfi` from a Lua chunk embedded in the image (`rfi = {}`,
+`rfi.lens.zoom = ___zoom`, …); the C functions are registered by `FUN_8067be74`.
+**ASSERT** below means the binding calls `RfiAssertFailed` on a bad argument, which
+**reboots the camera**. "error" means an ordinary Lua error the script can `pcall`.
+
+| call | arguments → returns | bad args |
+|---|---|---|
+| `rfi.monitor(cmd)` | one string; only **queues** the console command and returns nothing at once. **Bypasses safety.py.** | error |
+| `rfi.sleep(n)` | one number: sleeps `n+1` OS ticks (rate unknown; the tools measure it against `rfi.clock()`) | error |
+| `rfi.clock()` | → uptime in seconds (float) | error if args |
+| `rfi.rtc()` | → year, month, day | **ASSERT** if args |
+| `rfi.bat()` | → CSV string `volts,current,charge%,temp,…` | |
+| `rfi.lens.zoom([pos])` | none → current motor position (int); one number → move there, wait ≤ 3 s, → reached position | **ASSERT** |
+| `rfi.lens.focus([pos])` | same as zoom, for focus | **ASSERT** |
+| `rfi.lens.info()` | → focal length mm, f-number, focus, zoom (4 floats) | error if args |
+| `rfi.lens.offset([x])` | none → lens-mount offset; one number → **writes the calibration** (`RfiCalibrationSetLensMountOffset`) | **ASSERT**. Never call with an argument. |
+| `rfi.lens.lambda` | **nil** — named in the Lua chunk, but `___lensgetchartlambda` is never registered | |
+| `rfi.capture.saveraw([bool])` | none → flag; bool → set the "save RAW" flag. **Does not take a picture.** | **ASSERT** unless a real boolean |
+| `rfi.capture.darkframe([bool])` | same, for the dark-frame flag | **ASSERT** |
+| `rfi.capture.calibration([bool])` | same, for calibration capture mode (also flips another flag to `not value`) | **ASSERT** |
+| `rfi.capture.getPending()` | → number of captures still in the pipeline | error if args |
+| `rfi.input.wait([ticks])` | none = wait forever; → `button, 1` for a press / `button, 0` for a release; nothing on timeout | error |
+| `rfi.input.mask(id, …)` / `unmask(id, …)` | 1–4 button ids; masked buttons go to the script, not the stock UI | error |
+| `rfi.settings.setint/setbool/setdouble(key, v)` | exactly 2 args; writes the settings DB and saves it | error |
+| `rfi.file.open(path, mode)` | → handle (light userdata) or nil | error |
+| `rfi.file.read(h)` | → up to 1024 bytes, or nil at the end | error |
+| `rfi.file.write(h, s)` | → bytes written | error |
+
+There is **no capture function**: take a picture with `rfi.monitor("rficapture")`, then poll
+`rfi.capture.getPending()`.
+
+## Ready-made tools (`lua/`)
+`lua/tools/*.lua` + the shared `lua/lib/xly.lua`, packed into one file each by
+`extralytro/luatools.py`, which also lints them: `rfi.monitor` only with allowlisted literal
+commands, never `rfi.lens.offset`, calibration captures or settings writes. Each tool
+checks every argument before an asserting call, and restores the focus, flags and button masks
+on any exit path. Tested offline under Lua 5.1 against `tests/lua/mock_rfi.lua`.
+- `probe` — read-only: tick rate, battery, lens, flags.
+- `intervalometer` — `interval`, `count`, `delay`, `min_battery`; MENU stops it.
+- `focusbracket` — `count`, `step`, `max_span`, `settle`; restores focus.
+- `darkframes` — `count`, `delay`; restores the dark-frame flag.
+Deploy: `luatools.deploy(cam, "intervalometer", {"count": 30}, run=True)` writes
+`I:\LUA\INTERVALOMETER.LUA` and starts it with `rfilua2`. Logs go to `i:/lua/<tool>.log`.
+
 ## How scripts are launched ("in the wild")
 
 Stock firmware has **no app-launcher button and no boot autorun** for Lua (checked
@@ -119,7 +165,8 @@ and reads the buttons. (ExtraStudio is the separate app repo.)
 - Anything the monitor can do, via `rfi.monitor(cmd)`.
 
 ## Not yet exercised (physical actions — do on request)
-`rfi.capture.saveraw` (takes a photo), `rfi.lens.zoom`/`focus` (moves optics).
-Mapped and ready; not fired during this read-only mapping pass.
+`rfi.lens.zoom`/`focus` with an argument (moves the optics) and pictures taken from Lua
+(`rfi.monitor("rficapture")`). The decompile shows `rfi.capture.saveraw` only sets a flag; it
+was wrongly listed here as taking a photo. `scripts/hwcheck.py` step 9 tries them.
 
 _Verified 2026-11-19 over Wi-Fi (`lytro.camera.<nnn>`, 10.100.1.1:5678)._
