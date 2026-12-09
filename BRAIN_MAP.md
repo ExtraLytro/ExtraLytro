@@ -443,7 +443,18 @@ SSID. `STATE.TXT` holds the calibration-done flags. The `Manual*` keys drive sta
 2. **Event socket 5677 + second command port 5679.** The event framing is now mapped and in the client (`client.iter_events`). Listen on hardware while pressing the shutter to confirm it. Port 5679 might allow parallel transfers. Note that battery and capacity events are never sent, so the app still has to poll for those.
 3. **Try station ("sync") mode.** Set `ManualESSID`, `ManualAuthType=WPA2` and `ManualAuthToken`, then `rfiwifimode sync`. Have the button UI or a reboot ready as the way back.
 4. **Check the compressed-RAW decoder on a real transfer.** `craw.py` implements the tile layout and code lookup. Download one with `capture.download_raw_compressed` and compare it with the full RAW of the same picture. Lossy, but much smaller to transfer.
-5. **Unnamed 90%.** Most of it is ThreadX/NetX/FileX (now open source as Eclipse ThreadX) and the Zoran SDK. Matching against the Eclipse sources by call order (as `luainfer.py` does for Lua) is the next big naming jump.
+5. **Unnamed 90%.** Most of it is ThreadX/NetX/FileX (now open source as Eclipse ThreadX) and the Zoran SDK.
+   **2026-12-09:** the ThreadX services are named without needing the sources.
+   - The port asserts with `__FILE__` in 8.3 names (`tx_qc.c` = queue create), and each
+     service prints its own name in its "TX_SERVICE_CHECK" message.
+   - All 22 queue/semaphore/mutex/event-flags services are now named (`re/rtos_names.py` →
+     `functions.tsv`, `curated_labels.tsv`), along with FileX `_fx_media_open_ex`, media
+     close/abort, and file open/close.
+   - `re/rtos_ids.py` finds every function that uses an object's magic ID (`'QUEU'`, `'IP  '`,
+     `'PACK'`, `'TCP '`, `'MEDI'`, `'FILE'`, …): 121 functions, mostly NetX and FileX, are in
+     `re/rtos_objects.tsv`.
+   - NetX has no name strings, so naming those is the part where matching against the Eclipse
+     sources would still pay.
 6. **Peripheral map → register-level.** Confirm the bases in section 4 with `rl` reads on the camera (read-only), starting with the UART and I²C.
 7. **COP kernels** are identified (masking, numeric loop, JPEG quant, transform — imaging, not audio). Reversing their MIPS code is open. No separate ARC image appears in the package.
 8. **Flashing / unbrick.** The update-file checks, the payload format and the burner's paths are known (`extralytro/fwfile.py`: `check`, `describe_payload`, `risks`; section 4). Answer to the boot fallback: there isn't one. The F01 almost certainly has no Recover Area enabled, and the bootloader has no alternate image. Still open: the on-chip mask ROM (a USB/SD recovery mode?), which isn't in the update image. Treat any flash as unrecoverable. Run `scripts/hwcheck.py` (items 1-4) first; it's safe.

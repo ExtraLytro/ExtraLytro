@@ -4849,10 +4849,10 @@ address	program	name	name_source	size	src_file
 80378534	main	FUN_80378534	default	368	Os/Fs/Fx/fx_fwb.c
 803786a4	main	FUN_803786a4	default	6052	
 80379e48	main	FUN_80379e48	default	2308	Os/Fs/Fx/fx_fwb.c
-8037a760	main	FUN_8037a760	default	412	Os/Fs/Fx/fx_ma.c
+8037a760	main	_fx_media_abort	rtos_file	412	Os/Fs/Fx/fx_ma.c
 8037a8fc	main	FUN_8037a8fc	default	276	
 8037aa10	main	FUN_8037aa10	default	84	
-8037aad0	main	FUN_8037aad0	default	2980	Os/Fs/Fx/fx_mo.c
+8037aad0	main	_fx_media_open_ex	rtos_file	2980	Os/Fs/Fx/fx_mo.c
 8037b674	main	FsMediaOpen	calls	56	
 8037b6ac	main	FUN_8037b6ac	default	60	
 8037b6e8	main	FUN_8037b6e8	default	60	
@@ -4916,7 +4916,7 @@ address	program	name	name_source	size	src_file
 80386810	main	FUN_80386810	default	140	
 8038689c	main	FUN_8038689c	default	1404	
 80386e18	main	FsMediaRead	calls	192	
-80386eec	main	FUN_80386eec	default	2832	Os/Fs/Fx/fx_fo.c
+80386eec	main	_fx_file_open	rtos_file	2832	Os/Fs/Fx/fx_fo.c
 803879fc	main	FUN_803879fc	default	28	
 80387a18	main	thunk_FUN_803879fc	default	8	
 80387a20	main	FUN_80387a20	default	260	
@@ -4932,7 +4932,7 @@ address	program	name	name_source	size	src_file
 803885b8	main	FUN_803885b8	default	92	
 80388614	main	FUN_80388614	default	156	Os/Fs/Fx/fx_mc.c
 803886b0	main	FUN_803886b0	default	392	
-80388838	main	FUN_80388838	default	392	Os/Fs/Fx/fx_mc.c
+80388838	main	_fx_media_close	rtos_file	392	Os/Fs/Fx/fx_mc.c
 803889c0	main	FUN_803889c0	default	32	
 803889e0	main	FUN_803889e0	default	2104	
 80389218	main	FUN_80389218	default	44	
@@ -4961,7 +4961,7 @@ address	program	name	name_source	size	src_file
 8038bce8	main	FUN_8038bce8	default	248	
 8038bdfc	main	FUN_8038bdfc	default	372	Os/Fs/Fx/Fx_exFatBitMap.c
 8038bf70	main	FUN_8038bf70	default	184	
-8038c03c	main	FUN_8038c03c	default	980	Os/Fs/Fx/fx_fc.c
+8038c03c	main	_fx_file_close	rtos_file	980	Os/Fs/Fx/fx_fc.c
 8038c410	main	FUN_8038c410	default	144	Os/Fs/Fx/fx_fc.c
 8038c4a0	main	FUN_8038c4a0	default	480	
 8038c680	main	FUN_8038c680	default	20	
@@ -5618,7 +5618,7 @@ address	program	name	name_source	size	src_file
 803cb064	main	FUN_803cb064	default	672	
 803cb35c	main	_tx_mutex_get	calls	656	Os/Rtos/Tx/tx_mg.c
 803cb798	main	_tx_event_flags_get	calls	620	Os/Rtos/Tx/tx_efg.c
-803cba40	main	FUN_803cba40	default	552	Os/Rtos/Tx/tx_qc.c
+803cba40	main	_tx_queue_create	rtos_file	552	Os/Rtos/Tx/tx_qc.c
 803cbc68	main	FUN_803cbc68	default	424	
 803cbe10	main	FUN_803cbe10	default	152	
 803cc094	main	FUN_803cc094	default	44	
@@ -5644,19 +5644,19 @@ address	program	name	name_source	size	src_file
 803cd3b8	main	FUN_803cd3b8	default	148	
 803cd484	main	_tx_queue_delete	calls	500	Os/Rtos/Tx/tx_qd.c
 803cd678	main	FUN_803cd678	default	308	
-803cd7f0	main	FUN_803cd7f0	default	412	Os/Rtos/Tx/tx_sc.c
+803cd7f0	main	_tx_semaphore_create	rtos_file	412	Os/Rtos/Tx/tx_sc.c
 803cd98c	main	FUN_803cd98c	default	520	
 803cdb94	main	FUN_803cdb94	default	272	
 803cdca4	main	FUN_803cdca4	default	12	
 803cdcb0	main	FUN_803cdcb0	default	296	
-803cde04	main	FUN_803cde04	default	500	Os/Rtos/Tx/tx_efd.c
+803cde04	main	_tx_event_flags_delete	rtos_file	500	Os/Rtos/Tx/tx_efd.c
 803cdff8	main	FUN_803cdff8	default	76	
 803ce044	main	FUN_803ce044	default	272	
 803ce154	main	FUN_803ce154	default	40	
 803ce17c	main	FUN_803ce17c	default	444	
 803ce360	main	_tx_mutex_info_get	calls	436	Os/Rtos/Tx/tx_mig.c
 803ce514	main	FUN_803ce514	default	88	
-803ce5a8	main	FUN_803ce5a8	default	512	Os/Rtos/Tx/tx_sg.c
+803ce5a8	main	_tx_semaphore_get	rtos_file	512	Os/Rtos/Tx/tx_sg.c
 803ce7a8	main	FUN_803ce7a8	default	276	
 803ce8bc	main	FUN_803ce8bc	default	504	
 803ceab4	main	FUN_803ceab4	default	16	
@@ -5665,18 +5665,18 @@ address	program	name	name_source	size	src_file
 803cf2f0	main	FUN_803cf2f0	default	404	
 803cf488	main	FUN_803cf488	default	320	
 803cf5c8	main	FUN_803cf5c8	default	148	
-803cf688	main	FUN_803cf688	default	496	Os/Rtos/Tx/tx_sd.c
-803cf8a0	main	FUN_803cf8a0	default	464	Os/Rtos/Tx/tx_sp.c
+803cf688	main	_tx_semaphore_delete	rtos_file	496	Os/Rtos/Tx/tx_sd.c
+803cf8a0	main	_tx_semaphore_put	rtos_file	464	Os/Rtos/Tx/tx_sp.c
 803cfa70	main	FUN_803cfa70	default	96	
 803cfad0	main	FUN_803cfad0	default	44	
 803cfafc	main	FUN_803cfafc	default	352	
 803cfc70	main	FUN_803cfc70	default	200	
-803cfd64	main	FUN_803cfd64	default	416	Os/Rtos/Tx/tx_sig.c
+803cfd64	main	_tx_semaphore_info_get	rtos_file	416	Os/Rtos/Tx/tx_sig.c
 803cff04	main	FUN_803cff04	default	228	
 803cffe8	main	FUN_803cffe8	default	272	
 803d00f8	main	FUN_803d00f8	default	156	
 803d0194	main	FUN_803d0194	default	228	
-803d02ac	main	FUN_803d02ac	default	416	Os/Rtos/Tx/tx_efig.c
+803d02ac	main	_tx_event_flags_info_get	rtos_file	416	Os/Rtos/Tx/tx_efig.c
 803d04f4	main	FUN_803d04f4	default	172	
 803d05a0	main	FUN_803d05a0	default	40	
 803d05c8	main	FUN_803d05c8	default	272	
@@ -5684,10 +5684,10 @@ address	program	name	name_source	size	src_file
 803d08ec	main	FUN_803d08ec	default	460	Os/Rtos/Tx/tx_isrhi.c
 803d0ab8	main	FUN_803d0ab8	default	568	Os/Rtos/Tx/tx_isrhi.c
 803d0cf0	main	FUN_803d0cf0	default	104	
-803d0d80	main	FUN_803d0d80	default	436	Os/Rtos/Tx/tx_qig.c
+803d0d80	main	_tx_queue_info_get	rtos_file	436	Os/Rtos/Tx/tx_qig.c
 803d0f34	main	FUN_803d0f34	default	276	
 803d1048	main	FUN_803d1048	default	268	
-803d1178	main	FUN_803d1178	default	884	Os/Rtos/Tx/tx_mp.c
+803d1178	main	_tx_mutex_put	rtos_file	884	Os/Rtos/Tx/tx_mp.c
 803d14ec	main	FUN_803d14ec	default	196	
 803d15b0	main	FUN_803d15b0	default	108	
 803d161c	main	FUN_803d161c	default	352	
@@ -5697,8 +5697,8 @@ address	program	name	name_source	size	src_file
 803d1d98	main	FUN_803d1d98	default	52	
 803d1dcc	main	FUN_803d1dcc	default	332	
 803d1f40	main	_tx_mutex_delete	calls	496	Os/Rtos/Tx/tx_md.c
-803d2170	main	FUN_803d2170	default	424	Os/Rtos/Tx/tx_efc.c
-803d2348	main	FUN_803d2348	default	448	Os/Rtos/Tx/tx_mpri.c
+803d2170	main	_tx_event_flags_create	rtos_file	424	Os/Rtos/Tx/tx_efc.c
+803d2348	main	_tx_mutex_prioritize	rtos_file	448	Os/Rtos/Tx/tx_mpri.c
 803d2508	main	FUN_803d2508	default	320	
 803d2648	main	FUN_803d2648	default	236	
 803d2838	main	FUN_803d2838	default	28	
@@ -5742,7 +5742,7 @@ address	program	name	name_source	size	src_file
 803d834c	main	FUN_803d834c	default	420	
 803d84f0	main	FUN_803d84f0	default	312	
 803d8628	main	FUN_803d8628	default	128	
-803d86cc	main	FUN_803d86cc	default	1296	Os/Rtos/Tx/tx_qs.c
+803d86cc	main	_tx_queue_send	rtos_file	1296	Os/Rtos/Tx/tx_qs.c
 803d8c64	main	FUN_803d8c64	default	308	
 803d8e94	main	FUN_803d8e94	default	320	Os/Rtos/OsTimer.c
 803d8fd4	main	FUN_803d8fd4	default	16	
@@ -5757,7 +5757,7 @@ address	program	name	name_source	size	src_file
 803d94bc	main	FUN_803d94bc	default	564	
 803d96f0	main	FUN_803d96f0	default	336	
 803d9864	main	_tx_queue_flush	calls	488	Os/Rtos/Tx/tx_qf.c
-803d9a74	main	FUN_803d9a74	default	1188	Os/Rtos/Tx/tx_efs.c
+803d9a74	main	_tx_event_flags_set	rtos_file	1188	Os/Rtos/Tx/tx_efs.c
 803d9f18	main	FUN_803d9f18	default	356	
 803da07c	main	FUN_803da07c	default	560	
 803da2ac	main	FUN_803da2ac	default	192	
