@@ -144,7 +144,64 @@ def test_focus_bracket_restores_focus_after_an_error():
 @needs_lua
 def test_focus_bracket_refuses_a_wide_span():
     mock, err = run_tool("focusbracket", {"count": 9, "step": 200})
-    assert err and "max_span" in err and len(mock.shots) == 0 and mock.focus == 1200
+    assert err is None and len(mock.shots) == 0 and mock.focus == 1200   # logged, refused
+
+
+@needs_lua
+def test_focus_bracket_explicit_positions_and_range():
+    mock, err = run_tool("focusbracket", {"positions": "1180, 1200,1220", "min_pos": 1100,
+                                          "max_pos": 1300})
+    assert err is None, err
+    assert [mock.shots[i + 1].focus for i in range(3)] == [1180, 1200, 1220]
+    mock, err = run_tool("focusbracket", {"positions": "1180,1400", "min_pos": 1100,
+                                          "max_pos": 1300})
+    assert err is None and len(mock.shots) == 0 and mock.focus == 1200   # refused, restored
+    mock, err = run_tool("focusbracket", {"positions": "1180,abc"})
+    assert len(mock.shots) == 0 and mock.focus == 1200
+
+
+@needs_lua
+def test_usb_mode_brings_up_the_viewfinder_and_back():
+    mock, err = run_tool("intervalometer", {"interval": 3, "count": 2, "usb": True})
+    assert err is None, err
+    cmds = list(mock.monitor.values())
+    assert cmds[0] == "rfiusb 0" and cmds[-1] == "rfiusb 1" and cmds.count("rficapture") == 2
+    mock, err = run_tool("focusbracket", {"count": 3, "usb": True}, "MOCK.fail_capture_at = 2")
+    cmds = list(mock.monitor.values())
+    assert cmds[-1] == "rfiusb 1" and mock.focus == 1200
+
+
+def test_minify_keeps_strings_and_drops_comments():
+    src = 'local a = "x -- y" -- comment\n\n  -- whole line\nprint(\'--\', a)  \n'
+    assert luatools.minify(src) == "local a = \"x -- y\"\nprint('--', a)\n"
+    assert len(luatools.pack("intervalometer")) < 0.75 * len(luatools.pack("intervalometer", compact=False))
+
+
+def test_focus_positions_clamp_into_the_calibrated_range():
+    assert luatools.focus_positions(600, 5, 20, 595, 700) == [595, 615, 635, 655, 675]
+    assert luatools.focus_positions(700, 3, 10, 595, 700) == [680, 690, 700]
+    try:
+        luatools.focus_positions(650, 9, 50, 595, 700)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("an over-wide bracket was accepted")
+
+
+def test_bundle_template_filled_matches_pack():
+    import json
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        luatools.export_bundle(d)
+        man = json.load(open(os.path.join(d, "tools.json"), encoding="utf-8"))
+        assert {t["name"] for t in man["tools"]} == set(luatools.list_tools())
+        settings = {"count": 7, "interval": 2.5, "log": "", "usb": True}
+        tmpl = open(os.path.join(d, "intervalometer.lua.tmpl"), encoding="utf-8").read()
+        cfg = ", ".join(f"{k} = {luatools.lua_value(v)}" for k, v in sorted(settings.items()))
+        assert tmpl.replace(man["config_slot"], cfg) == luatools.pack("intervalometer", settings)
+    info = luatools.tool_info("intervalometer")
+    assert {"name": "interval", "default": 10, "type": "number",
+            "help": "seconds between shot starts (>= 2)"} in info["settings"]
 
 
 @needs_lua

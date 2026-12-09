@@ -64,7 +64,7 @@ All in [BRAIN_MAP.md](BRAIN_MAP.md); code is in the client, waiting for hardware
   + `craw.py`).
 - **Station mode** — `ManualESSID`/`ManualAuthType`/`ManualAuthToken` then
   `rfiwifimode sync` makes the camera join a router.
-- **On-camera Lua tools** in [`lua/`](lua/) (2026-12-09): intervalometer, bracketing,
+- **On-camera Lua tools** in [`extralytro/lua/`](extralytro/lua/) (2026-12-09): intervalometer, bracketing,
   dark frames. Tested offline against a mock `rfi`; not run on the camera yet.
 - **Hardware checklist** — `scripts/hwcheck.py` runs the checks above in order of risk.
 

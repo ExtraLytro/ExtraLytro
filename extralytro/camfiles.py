@@ -19,7 +19,14 @@ from __future__ import annotations
 import re
 import time
 
-from .ramload import clean
+_ANSI = re.compile(r"\x1b\[[0-9;]*m")
+_LOGMSG = re.compile(r"\[\d{8}\.\d{6}\][^\n]*\n?")
+
+
+def clean(text: str) -> str:
+    """Console text without colour codes and interleaved firmware log lines
+    (same as ramload.clean; kept here so this module stands alone)."""
+    return _LOGMSG.sub("", _ANSI.sub("", text))
 
 MAX_CMD = 400
 _ERR = re.compile(r"stdin:\d+:[^\n]*|attempt to [^\n]*|No such file[^\n]*")

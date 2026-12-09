@@ -145,8 +145,14 @@ end
 
 -- Merge XLY_CONFIG (written by luapack.py) over a tool's defaults. A value
 -- must have the same type as its default; unknown keys are an error.
+-- Every tool also takes `usb` (bool): set by luatools.deploy when the camera is
+-- on USB, where the lens is unpowered and the shutter ignored until the
+-- viewfinder is up (`rfiusb 0`); xly.run then switches back with `rfiusb 1`.
+xly.USB = false
+
 function xly.config(defaults)
   local c = {}
+  if defaults.usb == nil then defaults.usb = false end
   for k, v in pairs(defaults) do c[k] = v end
   for k, v in pairs(XLY_CONFIG or {}) do
     if defaults[k] == nil then error("unknown setting " .. tostring(k)) end
@@ -155,20 +161,28 @@ function xly.config(defaults)
     end
     c[k] = v
   end
+  xly.USB = c.usb
   return c
 end
 
 -- Run a tool body with guaranteed cleanup. `cleanup` runs on success, error
 -- and abort; buttons are always unmasked.
 function xly.run(name, body, cleanup)
-  xly.log("%s: start", name)
-  local ok, err = pcall(body)
+  xly.log("%s: start%s", name, xly.USB and " (USB: viewfinder on)" or "")
+  local ok, err = pcall(function()
+    if xly.USB then
+      rfi.monitor("rfiusb 0")
+      xly.sleep(3)                 -- the viewfinder needs ~3 s before the lens is powered
+    end
+    body()
+  end)
   if not ok then xly.log("%s: ERROR %s", name, tostring(err)) end
   if cleanup then
     local cok, cerr = pcall(cleanup)
     if not cok then xly.log("%s: cleanup error %s", name, tostring(cerr)) end
   end
   xly.unmask_all()
+  if xly.USB then pcall(rfi.monitor, "rfiusb 1") end
   xly.log("%s: %s", name, ok and "done" or "stopped")
   return ok
 end

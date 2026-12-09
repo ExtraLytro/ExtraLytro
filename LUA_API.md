@@ -86,14 +86,14 @@ There is **no capture function**: take a picture with `rfi.monitor("rficapture")
 `rfi.capture.getPending()`.
 
 ## Ready-made tools (`lua/`)
-`lua/tools/*.lua` + the shared `lua/lib/xly.lua`, packed into one file each by
+`extralytro/lua/tools/*.lua` + the shared `extralytro/lua/lib/xly.lua`, packed into one file each by
 `extralytro/luatools.py`, which also lints them: `rfi.monitor` only with allowlisted literal
 commands, never `rfi.lens.offset`, calibration captures or settings writes. Each tool
 checks every argument before an asserting call, and restores the focus, flags and button masks
 on any exit path. Tested offline under Lua 5.1 against `tests/lua/mock_rfi.lua`.
 - `probe` — read-only: tick rate, battery, lens, flags.
 - `intervalometer` — `interval`, `count`, `delay`, `min_battery`; MENU stops it.
-- `focusbracket` — `count`, `step`, `max_span`, `settle`; restores focus.
+- `focusbracket` — `positions` (or `count`/`step`), `min_pos`/`max_pos`, `max_span`, `settle`; restores focus.
 - `darkframes` — `count`, `delay`; shutter stays shut, no lens cap; restores the flag.
 Deploy: `luatools.deploy(cam, "intervalometer", {"count": 30}, run=True)` writes
 `I:\LUA\INTERVALOMETER.LUA` and starts it with `rfilua2`. Logs go to `i:/lua/<tool>.log`.

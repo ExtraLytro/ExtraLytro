@@ -25,7 +25,7 @@ Run `scripts/hwcheck.py` (it does these in this order, safest first):
    clean up. Unblocks fast "deploy script to camera".
 2. **Push events** on 5677 while pressing the shutter; a parallel read on port 5679.
 3. **Compressed RAW** of one picture vs its full RAW (`craw.py`).
-4. **Lua tools** in `lua/`: deploy, then run the dark frame, intervalometer and
+4. **Lua tools** in `extralytro/lua/`: deploy, then run the dark frame, intervalometer and
    bracketing scripts with small counts.
 5. **Station mode** (`rfiwifimode sync` with a home network) — have the buttons or a
    reboot ready as the way back.
