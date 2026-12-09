@@ -32,9 +32,11 @@ Run `scripts/hwcheck.py` (it does these in this order, safest first):
    A failed join turns Wi-Fi off after 300 s; a restart clears the mode.
 
 ## Next — offline
-6. **Flash safety, remaining pieces**: the update-file checks and the burner's Recover-Area
-   decision are done (BRAIN_MAP section 4). Still open: how the boot falls back to the
-   Recover Area, and how `RfiCoach FUN_800fa308` splits the payload. Required before any flash.
+6. **Flash safety, remaining piece: the mask ROM.** The update file, payload format, burner paths
+   and bootloader are read (BRAIN_MAP section 4; `fwfile.risks()`). There is no fallback in the
+   image: no Recover Area on the F01 (inferred), no alternate image in the bootloader. Whether the
+   on-chip ROM has a USB/SD recovery mode is the one thing that would make a flash recoverable.
+   Until then, no flashing.
 7. **Name more of the firmware** by matching ThreadX/NetX/FileX (now open source as
    Eclipse ThreadX) by call order, the way `luainfer.py` did for Lua.
 8. **On-screen HUD** in Lua (`rfi.layer` + `rfi.inspect` + `rfi.input`): focus peaking,

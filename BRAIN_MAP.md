@@ -342,10 +342,47 @@ current 0x200-byte boot header and the new image's one:
 - if the live boot header's word `[0]` or `[4]` reads 0 or 0xFFFFFFFF, it first logs
   "Restore boot header from recover area" and copies the backup header back.
 
-What this means for custom firmware: a package built with Recover-Area word `[4]` = 0 leaves the
-stock recovery copy alone. **Not yet known:** what makes the *boot* (not the burner) fall back to
-the Recover Area when the main image is broken but its header is intact — the bootloader's
-mode 0–3 straps are the lead. Until that's known, treat a flash as possibly unrecoverable.
+**The payload, decompiled 2026-12-09** (`FUN_807e4fe4` → `Burn FUN_807e7df0`/`FUN_807e81b4` →
+`SdMmc FUN_807e57a8`, sections `FUN_807e7368`; offline reader: `fwfile.describe_payload()` and
+`fwfile.risks()`):
+- **Burn descriptor**, 0x40 bytes of u32 words, or 0xC0 when the u16 at 0x3E is `0x55AA` (stock):
+  - word 1 = chunk size (stock 0x20000; must be a multiple of the 512-byte sector);
+  - word 2 = media (5 = internal SD/MMC, the eMMC; 0/1 NOR, 2/3/9 NAND, 4 disk, 6 OneNAND,
+    8 LBA NAND, 11 SD patch);
+  - byte 0x1C = **FORCE** (state +0x1264): rewrites the Recover Area, and also erases section 3's
+    filesystem ("Erasing Fs/Res"). It reads that FAT boot sector to size the erase and fills it
+    with 0xFF;
+  - u16 0x3C starts a hash-check thread (off in stock).
+
+  Stock values: chunk 0x20000, media 5, FORCE 0, hash off.
+- Then **128 KB chunks**. Chunk 0 is the image's ROM boot header:
+  - words 0/2/3 = MainAddr 0x600, MainSize 0x2000, AltSize 0x3FFA00;
+  - word 5 = MainRomAddr; bit 31 = Recover Area enabled;
+  - from word 8, register-init pairs the mask ROM runs: `0xB000821C=0x35`, the PLL multiplier
+    the bootloader also uses for board 0xA2;
+  - +0x218..0x220 = three partition totals;
+  - +0x22C = user-area location (must be 0);
+  - **+0x234 = upgrade flag**;
+  - +0x238 = the section table.
+- **Byte 0x234 = 0 is FULL BURN.** It recomputes the whole partition layout from the flash size,
+  randomises 0x80 bytes at +0x318 and rewrites the MBR. Never do this. Stock is 1 (**upgrade**):
+  it copies the live section table and refuses unless the three partition totals match the
+  camera's ("Validate total size"). It then writes up to 7 sections, each logged with
+  start sector, burn size and total size.
+- **Stock has the Recover Area bit clear.** On that path the burner refuses with
+  "UPGRADE: ERROR! RECOVER AREA WAS ENABLED BEFORE. FULL BURN REQUIRES!" if the *camera's*
+  header has it set. Since F01s took this update, their boot header almost certainly has **no
+  Recover Area enabled**, so there is no recovery copy to fall back to. That's inferred, not
+  read from a camera: no raw eMMC image exists, and `sdread` stalls the flash controller.
+- **The boot:** the second-stage bootloader (`FUN_81000E94`) reads an ELF (0x34-byte header,
+  program headers) from the location the boot header gives, without a checksum and without an
+  alternate image. Its panic path is an endless loop.
+
+**Conclusion for flashing:** nothing in the update image rescues a broken main image. The only
+unknown left is the on-chip mask ROM (not in the image): whether it has a USB/SD recovery mode.
+A custom package must take the stock path, which `fwfile.risks()` checks: eMMC, upgrade,
+FORCE 0, Recover Area off, same partition sizes. Even then a bad main image is a brick until the
+mask ROM is understood. Treat any flash as unrecoverable.
 
 ### The bootloader (second-stage, 36 functions at `0x81000400`)
 Read from the boot ELF (`elf_0000940.elf`), entry `0x81000C9C`. This is the stage the on-SoC
@@ -409,5 +446,5 @@ SSID. `STATE.TXT` holds the calibration-done flags. The `Manual*` keys drive sta
 5. **Unnamed 90%.** Most of it is ThreadX/NetX/FileX (now open source as Eclipse ThreadX) and the Zoran SDK. Matching against the Eclipse sources by call order (as `luainfer.py` does for Lua) is the next big naming jump.
 6. **Peripheral map → register-level.** Confirm the bases in section 4 with `rl` reads on the camera (read-only), starting with the UART and I²C.
 7. **COP kernels** are identified (masking, numeric loop, JPEG quant, transform — imaging, not audio). Reversing their MIPS code is open. No separate ARC image appears in the package.
-8. **Flashing / unbrick.** The update-file checks are fully known (`extralytro/fwfile.py`) and the burner's Recover-Area decision is read (section 4, "The update path"). Still open: what makes the *boot* fall back to the Recover Area when the main image is broken, and how `RfiCoach FUN_800fa308` splits the payload into sections. Both are needed before any flash. Run `scripts/hwcheck.py` (items 1-4) first; it's safe.
+8. **Flashing / unbrick.** The update-file checks, the payload format and the burner's paths are known (`extralytro/fwfile.py`: `check`, `describe_payload`, `risks`; section 4). Answer to the boot fallback: there isn't one. The F01 almost certainly has no Recover Area enabled, and the bootloader has no alternate image. Still open: the on-chip mask ROM (a USB/SD recovery mode?), which isn't in the update image. Treat any flash as unrecoverable. Run `scripts/hwcheck.py` (items 1-4) first; it's safe.
 9. **Small unknowns:** QUERY 0x05 (a gp-relative COACH status word), the photo-record field at 0x2C, and the two dir-list fields. QUERY 0x01 (firmware-flash progress) and the CTRL 0x05 24-byte DCF key are now solved.

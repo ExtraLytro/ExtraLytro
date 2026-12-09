@@ -102,3 +102,79 @@ def build(header: dict, payload: bytes) -> bytes:
     out = body + TRAILER_TAG + hashlib.sha1(body).hexdigest().encode()
     assert check(out) == [], check(out)
     return out
+
+
+# ---- the payload: what the burner (Zburn, inside the main app) does with it ----
+# Decompiled 2026-12-09 (RfiCoach FUN_800fa308 -> FUN_807e4fe4 -> Burn FUN_807e7df0 /
+# FUN_807e81b4 -> SdMmc FUN_807e57a8, sections FUN_807e7368; BRAIN_MAP section 4):
+#   payload[0:0x40]   burn descriptor, u32 words; if the u16 at 0x3E is 0x55AA it
+#                     is 0xC0 bytes long (the u32 at 0x40 is kept, the rest unused)
+#   then a stream of chunks of descriptor word 1 bytes (128 KB in stock):
+#   chunk 0           the image's ROM boot header (0x200 B, extended to 0x600)
+#   following chunks  section data
+DESC_MARK = 0x55AA
+MEDIA = {0: "NOR", 1: "NOR", 2: "NAND (NSR)", 3: "NAND (NSR)", 4: "hard disk",
+         5: "internal SD/MMC (eMMC)", 6: "OneNAND", 8: "LBA NAND", 9: "NAND",
+         11: "internal SD patch"}
+
+
+def _u32(b: bytes, off: int) -> int:
+    return int.from_bytes(b[off:off + 4], "little")
+
+
+def describe_payload(payload: bytes) -> dict:
+    """The burn descriptor and the image's boot-header fields the burner acts on."""
+    if len(payload) < 0x40:
+        raise ValueError("payload shorter than a burn descriptor")
+    ext = int.from_bytes(payload[0x3E:0x40], "little") == DESC_MARK
+    desc_len = 0xC0 if ext else 0x40
+    chunk = _u32(payload, 0x04)
+    media = _u32(payload, 0x08)
+    out = {
+        "descriptor_len": desc_len,
+        "word0": _u32(payload, 0x00),
+        "chunk": chunk,
+        "media": media,
+        "media_name": MEDIA.get(media, "unknown"),
+        "force_recover": payload[0x1C] == 1,          # state +0x1264; also erases section 3's FS
+        "hash_thread": int.from_bytes(payload[0x3C:0x3E], "little") != 0,
+    }
+    hdr = payload[desc_len:desc_len + 0x600]
+    if len(hdr) >= 0x400:
+        out.update({
+            "main_addr": _u32(hdr, 0x00), "main_size": _u32(hdr, 0x08),
+            "alt_size": _u32(hdr, 0x0C), "main_rom_addr": _u32(hdr, 0x14),
+            "recover_area": bool(_u32(hdr, 0x14) & 0x80000000),
+            "upgrade": hdr[0x234] != 0,             # 0 = FULL BURN: repartitions the eMMC
+            "user_area_location": _u32(hdr, 0x22C),
+            "partition_totals": [_u32(hdr, 0x218 + 4 * i) for i in range(3)],
+        })
+    return out
+
+
+def risks(data: bytes) -> list[str]:
+    """Why burning this file would be dangerous on an F01, beyond what check()
+    covers. An empty list means it takes the same path as the stock update:
+    an upgrade in place on the eMMC, Recover Area untouched, no forced erase.
+    The partition sizes still have to match the camera's (the burner refuses
+    otherwise, "Validate total size"), which only the camera knows."""
+    p = parse(data)["payload"]
+    d = describe_payload(p)
+    out = []
+    if d["media"] != 5:
+        out.append(f"burns to {d['media_name']} (media {d['media']}), not the eMMC")
+    if d["chunk"] == 0 or d["chunk"] % 0x200:
+        out.append(f"chunk size {d['chunk']} isn't a multiple of 512")
+    if d["force_recover"]:
+        out.append("FORCE flag set: rewrites the Recover Area and erases section 3's filesystem")
+    if "upgrade" not in d:
+        out.append("payload too short to hold a boot header")
+        return out
+    if not d["upgrade"]:
+        out.append("FULL BURN: recomputes the partition layout and rewrites the MBR")
+    if d["recover_area"]:
+        out.append("boot header enables a Recover Area; the stock image doesn't "
+                   "(an upgrade then refuses or rewrites the recovery copy)")
+    if d["user_area_location"] != 0:
+        out.append("unsupported user-area location (the burner refuses it)")
+    return out

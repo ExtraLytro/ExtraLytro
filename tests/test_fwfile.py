@@ -56,6 +56,38 @@ def test_stock_image_passes_the_firmware_checks():
     assert len(p["payload"]) == h["dataSize"]
 
 
+def _payload(media=5, force=0, upgrade=1, recover=False, chunk=0x20000):
+    desc = bytearray(0xC0)
+    desc[0x04:0x08] = chunk.to_bytes(4, "little")
+    desc[0x08:0x0C] = media.to_bytes(4, "little")
+    desc[0x1C] = force
+    desc[0x3E:0x40] = (0x55AA).to_bytes(2, "little")
+    hdr = bytearray(0x600)
+    hdr[0x14:0x18] = (0x80000000 if recover else 0).to_bytes(4, "little")
+    hdr[0x234] = upgrade
+    return bytes(desc + hdr)
+
+
+def test_risks_flag_each_dangerous_descriptor_field():
+    assert fwfile.risks(fwfile.build(HDR, _payload())) == []
+    cases = {"not the eMMC": _payload(media=2), "FORCE": _payload(force=1),
+             "FULL BURN": _payload(upgrade=0), "Recover Area": _payload(recover=True),
+             "multiple of 512": _payload(chunk=1000)}
+    for word, payload in cases.items():
+        r = fwfile.risks(fwfile.build(HDR, payload))
+        assert any(word in x for x in r), (word, r)
+
+
+def test_stock_image_takes_the_safe_path():
+    if not os.path.exists(STOCK):
+        print("  (skipped: no stock image)")
+        return
+    data = open(STOCK, "rb").read()
+    d = fwfile.describe_payload(fwfile.parse(data)["payload"])
+    assert d["media"] == 5 and d["upgrade"] and not d["recover_area"] and not d["force_recover"]
+    assert fwfile.risks(data) == []
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for fn in fns:
