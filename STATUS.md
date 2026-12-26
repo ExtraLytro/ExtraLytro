@@ -1,13 +1,13 @@
 # ExtraLytro — status & resume guide
 
-_Last updated: 2026-12-09._
+_Last updated: 2026-12-26 (first alpha prep)._
 
 One-stop "where are we / how to continue" doc. The firmware and wire-protocol map is in
 [BRAIN_MAP.md](BRAIN_MAP.md), the on-camera Lua API in [LUA_API.md](LUA_API.md), the
 ranked next steps in [ROADMAP.md](ROADMAP.md), older hardware notes in
 [FINDINGS.md](FINDINGS.md), and code layout in [docs/DEVELOPING.md](docs/DEVELOPING.md).
-The desktop app is **ExtraStudio** (`F:\ExtraStudio`), the phone app **ExtraCompanion**
-(`F:\ExtraCompanion`); both carry their own copy of the `extralytro` package.
+The desktop app is **ExtraStudio** (its own repo), the phone app **ExtraCompanion**
+(also its own); both carry their own copy of the `extralytro` package.
 
 ## TL;DR
 
@@ -19,7 +19,7 @@ matches or beats the camera's JPG. The firmware's wire protocol, command tables,
 chain, update package and on-device flasher are mapped from the image. Nothing has been
 flashed; every experiment so far is undone by a reboot.
 
-## What works (verified on the real unit, serial A100000000, fw 1.0a208)
+## What works (verified on the test camera, fw 1.0a208)
 
 - **Control** — `extralytro/client.py`: unlock (SHA1(serial+" please")), monitor
   console, inline Lua (`rfilua3`), file download, keep-alive, `rfiidle 0/1` (idle
@@ -31,13 +31,13 @@ flashed; every experiment so far is undone by a reboot.
   takes the vendor SCSI commands through ordinary pass-through, no driver, no admin —
   info, unlock, console, Lua, photo list, downloads at 7.3 MB/s. One USB download is
   capped at 16 MiB (one-byte chunk index).
-- **Backup** — `scripts/backup.py`, resumable. Complete in `backups/A100000000/`
+- **Backup** — `scripts/backup.py`, resumable. Complete in `backups/<camera>/`
   (1.1 GB, 525 files, `SHA256SUMS.txt`): every capture, every `I:\` log, and the 47
   `A:`/`B:`/`C:` system files that exist on this unit, including **the per-unit
   calibration** (`C:/T1CALIB` white image + MLA calibration, `C:/T2CALIB` hot pixels,
   `B:/T2CALIB/BIPOS.BIN`, `C:/L50CALIB`, `C:/DEVICES/*.TXT`). Storage is a Samsung 8 GB
   eMMC. The camera-wide `calibration.bin` request **crashes the firmware** (it tries to
-  create a file on `C:\`); it's opt-in `--calib-blob`, never use it.
+  create a file on `C:\`); the code refuses to send it.
 - **Decode** — `extralytro/pipeline.py`: raw + `.TXT` → calibrated colour light field
   (unpack, metadata calibration, FFT origin refinement, BGGR demosaic, camera WB/CCM/gamma,
   sub-aperture slicing).
@@ -97,19 +97,29 @@ RAW, crash logs and dir listing are wrong; ours are read from the handlers.
 
 ## How to connect the camera
 
-1. **USB** (fastest): plug in; Windows shows a CD drive "Lytro 8GB Camera". ExtraStudio's
-   `extralytro/usb.py` drives it. Switching between USB and Wi-Fi reboots the camera.
+1. **USB** (fastest): plug in; Windows shows a CD drive "Lytro 8GB Camera". `extralytro/usb.py`
+   drives it (`scripts/probe.py --usb`); taking pictures over USB is in ExtraStudio only. Switching between USB and Wi-Fi reboots the camera.
 2. **Wi-Fi**: wake the camera, enable Wi-Fi, join `lytro.camera.<nnn>`
    (camera = `10.100.1.1:5678`, PC gets `10.100.1.x`). Send `rfiidle 0` after unlock,
    or the camera powers Wi-Fi off about a minute after the keep-alive stops.
 
 Common commands (always a venv Python):
 ```
-.venv/Scripts/python scripts/backup.py --out backups/A100000000
+.venv/Scripts/python scripts/backup.py --out backups/<camera>
 .venv/Scripts/python scripts/capture_decode.py --raw captures/IMG_0024.RAW --out out/
 .venv-dml/Scripts/python scripts/upscale.py --raw captures/<IMG>.RAW --out out/ --prefer directml
 .venv/Scripts/python scripts/hwcheck.py --list
 ```
+
+## First alpha (2026-12-26)
+
+- **Source only.** Users are pointed to ExtraStudio; this repo has just the simple USB client
+  (info, console, Lua, downloads), which station mode needs.
+- **Safety list** merged with ExtraStudio's: `repeat` and `rfisfc` got around the old one. Raw
+  flash reads, media mounting and fake USB events are blocked too. Inline Lua that calls
+  `rfi.monitor` is allowed but logged as risky.
+- **Not run on hardware since:** the station-mode setters over USB (`LytroUSBClient._transact`).
+- **Before publishing:** [docs/RELEASING.md](docs/RELEASING.md), above all the git history.
 
 ## Gotchas (learned the hard way)
 
@@ -132,7 +142,7 @@ Common commands (always a venv Python):
 ## Data on disk (all gitignored)
 
 - `captures/` — working captures (IMG_0020 room, IMG_0024 close-up, IMG_0025 cat).
-- `backups/A100000000/` — full camera backup. Keep a second copy on another drive.
+- `backups/<camera>/` — full camera backup. Keep a second copy on another drive.
 - `firmware/stock/1.0a208-u.bin` — stock firmware for offline analysis.
 - `re/project/` — Ghidra project; `out/` — rendered results.
 

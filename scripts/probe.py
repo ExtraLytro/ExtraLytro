@@ -4,6 +4,7 @@ Run with the camera powered on and this PC joined to its Wi-Fi (default
 10.100.1.1). Nothing here writes to flash or storage.
 
     python scripts/probe.py            # full probe
+    python scripts/probe.py --usb      # over USB instead of Wi-Fi
     python scripts/probe.py --no-lua   # skip the Lua test
 
 It will: read camera info, unlock, print `ver`, try `rfilua3 print(_VERSION)`,
@@ -16,17 +17,20 @@ import os
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from extralytro import LytroClient  # noqa: E402
+from extralytro.usb import LytroUSBClient  # noqa: E402
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-a", "--address", default="10.100.1.1")
     ap.add_argument("-p", "--port", type=int, default=5678)
+    ap.add_argument("--usb", action="store_true", help="connect over USB instead of Wi-Fi")
     ap.add_argument("--no-lua", action="store_true")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args()
 
-    with LytroClient(host=args.address, port=args.port, verbose=args.verbose) as cam:
+    wifi = LytroClient(host=args.address, port=args.port, verbose=args.verbose)
+    with (LytroUSBClient() if args.usb else wifi) as cam:
         print("== camera info ==")
         info = cam.info()
         for k, v in info.items():

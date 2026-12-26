@@ -63,6 +63,25 @@ def test_safety_risky_and_ok():
     assert safety.classify("rfilua3 print(1)") == "ok"
 
 
+def test_safety_closes_bypasses():
+    for c in ("repeat 1 format I:", "REPEAT 1 format I:", "rfisfc 0x1", "sdread 0 1", "mount 1",
+              "mdirect 1", "msextra x", "cmdex x", "rfiinject usb 1 1", "rfiinject"):
+        assert safety.classify(c) == "blocked", c
+    assert safety.classify("rfiinject button-down 0") == "ok"         # shutter
+    assert safety.classify("rfiinject button-down 1") == "risky"      # power
+    assert safety.classify("rfilua3 rfi.monitor('format I:')") == "risky"
+
+
+def test_calibration_blob_is_never_requested():
+    from extralytro import capture
+    try:
+        capture.download_calibration(None, "x")
+    except RuntimeError as e:
+        assert "crashes" in str(e)
+        return
+    raise AssertionError("must refuse: it reboots the camera")
+
+
 def test_end_to_end_fake_camera():
     cam_srv = FakeCamera()
     cam_srv.start()

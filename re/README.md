@@ -92,16 +92,16 @@ device (also `flashdump` type `RES_SD_MMC`). If it's eMMC/SD on the board, the
 firmware can in principle be read and rewritten externally, as an unbrick path
 independent of JTAG. Confirm on the PCB.
 
-Tooling (installed 2026-12-06, portable, under `F:\tools`):
-- Ghidra 12.2 (`F:\tools\ghidra_12.2_PUBLIC`), from the NSA GitHub releases, SHA-256 verified.
-- Temurin JDK 25 (`F:\tools\jdk25`). Ghidra 12.2 **requires Java 25**.
-- Ghidra settings live in `F:\tools\ghidra-home`. The runner overrides
+Tooling (portable; `<tools>` is wherever you unpack it):
+- Ghidra 12.2 (`<tools>\ghidra_12.2_PUBLIC`), from the NSA GitHub releases, SHA-256 verified.
+- Temurin JDK 25 (`<tools>\jdk25`). Ghidra 12.2 **requires Java 25**.
+- Ghidra settings live in `<tools>\ghidra-home`. The runner overrides
   `APPDATA`/`LOCALAPPDATA` because Ghidra's OSGi (Felix) script cache failed to
-  initialise under the normal `AppData\Roaming` here.
+  initialise under the normal `AppData\Roaming`.
 
-Open the project in the GUI: run `F:\tools\ghidra_12.2_PUBLIC\ghidraRun.bat`, then
-use File → Open Project → `F:\ExtraLytro\re\project\lytro_f01.gpr`. Launch it with
-`JAVA_HOME=F:\tools\jdk25` and the same `APPDATA` override if it complains.
+Open the project in the GUI: run `<tools>\ghidra_12.2_PUBLIC\ghidraRun.bat`, then
+use File → Open Project → `re\project\lytro_f01.gpr`. Launch it with
+`JAVA_HOME=<tools>\jdk25` and the same `APPDATA` override if it complains.
 
 ## Files
 | File | What |

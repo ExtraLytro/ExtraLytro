@@ -1,4 +1,4 @@
-"""Capture and download helpers for the first-gen Lytro (model F01).
+r"""Capture and download helpers for the first-gen Lytro (model F01).
 
 These sit on top of LytroClient. The camera stores light-field captures on its
 `I:\` volume (e.g. `I:\DCIM\...`). There are two ways to pull a capture:
@@ -27,6 +27,10 @@ def capture(cam, settle=2.0) -> str:
     Autofocus is irrelevant for a light field — you refocus later — so this just
     fires the shutter. `settle` gives the camera time to write the file.
     """
+    if getattr(cam, "transport", "") == "usb":
+        # the "USB connected" screen ignores the shutter press
+        raise RuntimeError("taking pictures over USB isn't supported here: "
+                           "use Wi-Fi, or ExtraStudio")
     out = cam.shell("rficapture")
     time.sleep(settle)
     return out
@@ -55,18 +59,13 @@ def download_path(cam, cam_path: str, out_path: str) -> int:
 
 
 def download_calibration(cam, out_path: str) -> int:
-    """Pull the camera's calibration blob (LOAD_CALIBRATION 0xC2/0x06).
+    r"""DISABLED. LOAD_CALIBRATION (0xC2/0x06) crashes the F01 on fw 1.0a208.
 
-    Needed by the decoder for accurate microlens-grid geometry.
+    The firmware tries to create a file on C:\ for this request, asserts and
+    reboots. `scripts/backup.py --system` copies the calibration files instead.
     """
-    with cam._lock:
-        cam._send(P.load_calibration())
-        cam._recv()
-        data = cam._read_stream()
-    _ensure_parent(out_path)
-    with open(out_path, "wb") as f:
-        f.write(data)
-    return len(data)
+    raise RuntimeError("LOAD_CALIBRATION crashes the F01 (fw 1.0a208); use "
+                       "scripts/backup.py --system to copy the calibration files")
 
 
 def _open_and_read(cam, msg) -> bytes:
