@@ -116,6 +116,14 @@ catches mistakes, but it isn't a sandbox: **a Lua script or native module runnin
 the camera can do anything**, so read one before you run it. Never
 flash firmware before the backup and re-flash checks in FINDINGS.md.
 
+## How this was made
+
+**Directed by a human, tested by a human, brought to life with
+[Claude Code](https://claude.com/claude-code).** I could have written this by hand, but it
+would have taken me years. I decide what gets built, Claude writes most of the code, and
+I try it on my own Lytro. Anything that hasn't run on a real camera yet is listed under
+[Experimental](#experimental).
+
 ## License
 
 Copyright © 2026 the ExtraLytro contributors.
