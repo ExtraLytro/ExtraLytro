@@ -71,7 +71,7 @@ demodulation (`calib_refine.py`, after Dansereau CVPR 2013).
 ### Backup (test camera)
 `scripts/backup.py` saved all 45 RAWs + most side-files (~797 MB,
 `backups/<camera>/`). 7 small files (5 .TXT, 2 .JPG) failed on an ANSI-garbled
-dir listing (parser fixed, d0b687c) and the camera-wide calibration/settings
+dir listing (parser fixed) and the camera-wide calibration/settings
 timed out — all collectable on a resumable re-run (see STATUS.md).
 
 ## Extension & exploit surface (firmware analysis 2026-11-19)

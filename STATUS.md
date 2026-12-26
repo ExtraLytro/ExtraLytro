@@ -119,7 +119,9 @@ Common commands (always a venv Python):
   flash reads, media mounting and fake USB events are blocked too. Inline Lua that calls
   `rfi.monitor` is allowed but logged as risky.
 - **Not run on hardware since:** the station-mode setters over USB (`LytroUSBClient._transact`).
-- **Before publishing:** [docs/RELEASING.md](docs/RELEASING.md), above all the git history.
+- **Git history** was rewritten to remove the test camera's details, so commit IDs in older
+  notes no longer match.
+- **Before publishing:** [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Gotchas (learned the hard way)
 
