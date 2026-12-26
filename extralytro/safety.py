@@ -3,6 +3,10 @@
 The first-gen Lytro has no known recovery path that does not need JTAG, so a
 mistaken `format` or `nanderase` can be unrecoverable. Any command whose first
 token is in BLOCKED is refused unless the caller passes allow_dangerous=True.
+
+This catches mistakes; it is not a sandbox. Lua run on the camera (`rfilua*`) can
+call rfi.monitor() with ANY command, and `fc` / `wl` can do anything at all. The
+filter can't see what a script on the camera does, so read one before running it.
 """
 from __future__ import annotations
 
@@ -30,6 +34,8 @@ BLOCKED = {
     "msflush": "writes contents into a file",
     "msflushp": "writes physical contents into a file",
     # found in the firmware's command tables (re/MONITOR_COMMANDS.md), 2026-12-06
+    "repeat": "runs another command, bypassing this filter",
+    "rfisfc": "calls an arbitrary function",
     "rfical": "re-runs the per-unit calibration (overwrites this camera's calibration)",
     "rfimcusetserno": "rewrites the camera serial number (the Wi-Fi unlock is derived from it)",
     "rfideldcf": "deletes all DCF images",
@@ -59,6 +65,36 @@ BLOCKED = {
     "cgudis": "disables a hardware clock",
     "cguop": "gets/sets hardware clocks",
     "cmdex": "executes a command file on the camera, bypassing this filter",
+    # raw media access through the flash controller, under the mounted volumes.
+    # `sdread 0 1` (2026-12-07) timed out the FCU ("FCU failed: timed out!")
+    # and reset the USB link; no damage, but it is the live eMMC's controller.
+    "sdread": "raw sector read through the flash controller (stalled it on hardware)",
+    "cfread": "raw sector read through the flash controller",
+    "ideread": "raw sector read through the flash controller",
+    "ataread": "raw sector read through the flash controller",
+    "msread": "raw sector read through the flash controller",
+    "msreadp": "raw sector read through the flash controller",
+    "ssfdcread": "raw sector read through the flash controller",
+    "ssfdcreadp": "raw sector read through the flash controller",
+    "nandread": "raw sector read through the flash controller",
+    "nandreadp": "raw sector read through the flash controller",
+    "nandnsread": "raw sector read through the flash controller",
+    "nandnsreadp": "raw sector read through the flash controller",
+    "noraread": "raw sector read through the flash controller",
+    "noriread": "raw sector read through the flash controller",
+    "norreadp": "raw sector read through the flash controller",
+    "mdirect": "direct media access (can write a byte pattern)",
+    "mspeedtest": "media speed test (has a write mode)",
+    "set_media": "switches the current media under the filesystem",
+    "smed": "switches the current media under the filesystem",
+    "mount": "mounts a media",
+    "mountx": "mounts a media",
+    "mountdram": "creates and mounts a DRAM media",
+    "burstmode": "switches the media read mode",
+    "mretry": "changes the media retry mechanism",
+    "msextra": "writes a file",
+    "nandextra": "writes a file",
+    "ssfdcextra": "writes a file",
 }
 
 # Commands that write memory / lower protections. Allowed, but logged loudly.
@@ -102,6 +138,32 @@ def first_token(cmd: str) -> str:
     return cmd.split()[0] if cmd else ""
 
 
+def _inject_rule(cmd: str):
+    """`rfiinject` is safe or not depending on its event (fw 1.0a208, RE'd
+    2026-12-07 from cmd_rfiinject @0x80138ea4). Returns (kind, reason) or None.
+
+    Usage: rfiinject ["verbose"] <event> [args]. Events: touch-down/touch-up
+    <x> <y>, slider-down/slider-up <x 0..100>, button-down/button-up <id 0|1>,
+    usb <a> <b>. Button 0 is the shutter (rficapture presses it); button 1 is
+    power, whose press runs the long-hold power-off handling. A fake USB event
+    changes what the camera thinks the cable is doing, and the USB-connected
+    screen's only command enters firmware-update mode, so it is never sent."""
+    toks = cmd.strip().lower().split()
+    if not toks or toks[0] != "rfiinject":
+        return None
+    args = toks[1:]
+    if args and args[0] == "verbose":
+        args = args[1:]
+    event = args[0] if args else ""
+    if event in ("touch-down", "touch-up", "slider-down", "slider-up"):
+        return None
+    if event in ("button-down", "button-up"):
+        if args[1:2] == ["0"]:
+            return None
+        return ("risky", "presses the power button (can switch the camera off)")
+    return ("blocked", f"injects an unknown or USB event ({event or 'none'})")
+
+
 # Sub-commands of the Marvell `wifi` console (help text at 0x801FC094 in 1.0a208).
 # `wifi mfg ...` starts RF test transmissions (continuous Tx, set power/channel):
 # a regulatory problem, never needed. Anything that reconfigures or unloads the
@@ -110,28 +172,38 @@ WIFI_BLOCKED = {"mfg": "starts RF manufacturing test transmissions"}
 WIFI_READONLY = {"print", "mac", "showmem", "help"}
 
 
-def _wifi_class(cmd: str) -> str:
+def _wifi_rule(cmd: str):
     parts = cmd.split()
     sub = parts[1].lower() if len(parts) > 1 else "help"
     if sub in WIFI_BLOCKED:
-        return "blocked"
+        return "blocked", WIFI_BLOCKED[sub]
     if sub in WIFI_READONLY or (sub == "sta" and len(parts) > 2 and parts[2].lower() == "scan"):
-        return "ok"
-    return "risky"
+        return "ok", ""
+    return "risky", "reconfigures the radio (can drop the Wi-Fi link)"
+
+
+def _rule(cmd: str):
+    """(kind, reason) for a command; kind is 'blocked', 'risky' or 'ok'."""
+    rule = _inject_rule(cmd)
+    if rule:
+        return rule
+    tok = first_token(cmd).lower()
+    if tok == "wifi":
+        return _wifi_rule(cmd)
+    if tok == "rfiwifimode" and len(cmd.split()) > 1:
+        return "risky", "changes the Wi-Fi mode (drops the current link)"
+    if tok in ("rfilua", "rfilua3") and "monitor" in cmd:
+        return "risky", "inline Lua that runs console commands without this filter"
+    if tok in BLOCKED:
+        return "blocked", BLOCKED[tok]
+    if tok in RISKY:
+        return "risky", RISKY[tok]
+    return "ok", ""
 
 
 def classify(cmd: str) -> str:
     """Return 'blocked', 'risky', or 'ok'."""
-    tok = first_token(cmd).lower()
-    if tok == "wifi":
-        return _wifi_class(cmd)
-    if tok == "rfiwifimode" and len(cmd.split()) > 1:
-        return "risky"                      # off/sync/share drops the current link
-    if tok in BLOCKED:
-        return "blocked"
-    if tok in RISKY:
-        return "risky"
-    return "ok"
+    return _rule(cmd)[0]
 
 
 def check(cmd: str, allow_dangerous: bool = False) -> str:
@@ -139,16 +211,13 @@ def check(cmd: str, allow_dangerous: bool = False) -> str:
 
     Returns the classification so the caller can log risky commands.
     """
-    kind = classify(cmd)
+    kind, reason = _rule(cmd)
     if kind == "blocked" and not allow_dangerous:
         tok = first_token(cmd)
         if tok.lower() == "wifi":
-            sub = cmd.split()[1].lower()
-            tok, why = f"wifi {sub}", WIFI_BLOCKED[sub]
-        else:
-            why = BLOCKED.get(tok.lower(), BLOCKED.get(tok, "dangerous"))
+            tok = "wifi " + cmd.split()[1].lower()
         raise BlockedCommand(
-            f"'{tok}' is blocked: {why}. "
+            f"'{tok}' is blocked: {reason}. "
             f"Pass allow_dangerous=True only if you are certain."
         )
     return kind

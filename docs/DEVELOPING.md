@@ -9,6 +9,7 @@ how the camera works, see [FINDINGS.md](../FINDINGS.md).
   - `protocol.py`: message framing and command IDs
   - `safety.py`: blocks brick/wipe commands (`format`, `nanderase`, …)
   - `client.py`: `LytroClient`: unlock, shell, Lua, file download, keep-alive
+  - `usb.py`: `LytroUSBClient`, the same calls over USB (no pictures)
   - `capture.py`: shoot (`rficapture`), list/pull files, calibration
   - `rawfmt.py`: unpack the 12-bit packed sensor frame (exact inverse packer)
   - `decode.py`: demosaic → sub-aperture views → shift-and-add refocus
@@ -40,6 +41,18 @@ for reference), `captures/`, `backups/`.
 depth side (`rawfmt.py`, `decode.py`, `depth.py`) needs numpy + Pillow; the
 Depth Anything fusion (`monodepth.py`) also needs torch + transformers. A project
 venv at `.venv/` has them all.
+
+## Install
+
+```bash
+python -m pip install -e ".[dev]"
+```
+
+Extras: `decode` (numpy, Pillow), `ai` (depth and upscaling; install the PyTorch build for
+your graphics card first), `usb` (Linux), `dev` (firmware tools and tests). Upscaling also
+needs a clone of BasicLFSR in `vendor/` and its DistgSSR weights in `models/`; see
+`extralytro/superres.py`. ExtraStudio ships its own package named `extralytro`, so give
+each repo its own venv.
 
 ## Quick start
 
@@ -100,6 +113,7 @@ hexgrid=True, row_pitch=)`; feed it measured calibration once pulled from the ca
 ## Safety
 
 The first-gen Lytro has **no known recovery that does not need JTAG**. The client
-refuses destructive monitor commands unless you pass `allow_dangerous=True`, and
-logs every command to `extralytro.log`. Do not flash firmware before the backup +
+refuses known destructive monitor commands unless you pass `allow_dangerous=True`, and
+logs commands to `extralytro.log`. It can't check what a Lua script or native module does
+on the camera. Do not flash firmware before the backup +
 re-flash-stock checks in FINDINGS.md.

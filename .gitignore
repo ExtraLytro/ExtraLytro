@@ -17,3 +17,6 @@ re/project/
 
 # RAM-module build outputs
 cfw/build/
+*.egg-info/
+build/
+dist/

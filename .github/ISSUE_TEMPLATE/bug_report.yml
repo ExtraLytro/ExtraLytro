@@ -1,0 +1,52 @@
+name: Bug report
+description: Something in the ExtraLytro tools or notes is wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        For problems with the desktop app, please report them in
+        [ExtraStudio](https://github.com/ExtraLytro/ExtraStudio/issues) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: The command or script you ran, what you expected, and what you got instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ExtraLytro version or commit
+      placeholder: 0.1.0a1
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and Python version
+      placeholder: Windows 11, Python 3.12
+    validations:
+      required: true
+  - type: dropdown
+    id: link
+    attributes:
+      label: Camera connection
+      options: [Wi-Fi, USB, No camera involved]
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Camera firmware
+      description: Printed by scripts/probe.py as fw_ver.
+      placeholder: 1.0a208
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: >
+        The last part of extralytro.log. Remove your camera's serial number, its Wi-Fi
+        name and any folder names with your user name first: the camera's unlock is
+        derived from the serial.
+      render: text

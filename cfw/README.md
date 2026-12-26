@@ -3,7 +3,7 @@
 Step 2 of [OPEN_FIRMWARE.md](../OPEN_FIRMWARE.md) §5: prove that our own MIPS
 code runs on the stock firmware, **without writing flash**.
 
-**Confirmed on hardware 2026-12-06** (camera A100000000, fw 1.0a208):
+**Confirmed on hardware 2026-12-06** (test camera, fw 1.0a208):
 ```
 loaded at 0x80c69eb0 (block 0x80c69eb0), 148 bytes verified
 ExtraLytro: hello from RAM at 0x80c69eb0, arg=1234
@@ -36,9 +36,9 @@ always returns the camera to stock.
 | `../scripts/camclean.py` | List / delete what we left in `I:\XLYTRO` |
 | `../tests/test_elm.py` | ELM, C loader (vs. the reference, error paths), upload and cleanup tests (11) |
 
-Toolchain: Zig 0.17.1 at `F:\tools\zig` (official zip, SHA-256 checked against
+Toolchain: Zig 0.17.1 (official zip, SHA-256 checked against
 ziglang.org's index). `zig cc -target mipsel-freestanding-none -mcpu=mips32`,
-linked with `zig ld.lld`. Override the path with `$ZIG`.
+linked with `zig ld.lld`. Point `$ZIG` at the `zig` executable.
 
 ## What we verified offline (stock image, `re/disasm.py`)
 - **`fc <addr|name> [args]`** (handler `0x807FDD64`, table `0x807FAB20`): up to 10

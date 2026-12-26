@@ -2,7 +2,7 @@
 
 <img src="brand/github/extralytro-banner.png" alt="ExtraLytro: research, protocol and firmware for Lytro cameras">
 
-[![Tests](https://github.com/ZeddicusZull/ExtraLytro/actions/workflows/tests.yml/badge.svg)](https://github.com/ZeddicusZull/ExtraLytro/actions/workflows/tests.yml)
+[![Tests](https://github.com/ExtraLytro/ExtraLytro/actions/workflows/tests.yml/badge.svg)](https://github.com/ExtraLytro/ExtraLytro/actions/workflows/tests.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-E9A23B?style=flat-square)](LICENSE)
 ![Camera: Lytro F01](https://img.shields.io/badge/camera-Lytro%20F01-15171A?style=flat-square)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-15171A?style=flat-square&logo=python&logoColor=white)
@@ -14,6 +14,10 @@ light as well as its colour, so you can refocus a photo after taking it. The
 company is gone and its software no longer works. This is the research behind
 bringing the cameras back, building on the Wi-Fi unlock from
 [ea/lytro_unlock](https://github.com/ea/lytro_unlock).
+
+> **Early alpha (0.1.0a1).** This is a research repo: source only, tested on one
+> camera (F01, firmware 1.0a208). Expect rough edges, and back your photos up first.
+> To just get your photos off a Lytro, use [ExtraStudio](https://github.com/ExtraLytro/ExtraStudio).
 
 ## What we've found so far
 
@@ -40,10 +44,51 @@ You probably want one of the apps:
 
 | | |
 |---|---|
-| [**ExtraStudio**](https://github.com/ZeddicusZull/ExtraStudio) | Windows app: get your photos off the camera, refocus, upscale, export |
-| [**ExtraCompanion**](https://github.com/ZeddicusZull/ExtraCompanion) | Phone app: remote control and the launcher for on-camera scripts |
+| [**ExtraStudio**](https://github.com/ExtraLytro/ExtraStudio) | Desktop app for Windows, Linux and macOS: get your photos off the camera over USB or Wi-Fi (Wi-Fi only on macOS), refocus, upscale, export |
+| [**ExtraCompanion**](https://github.com/ExtraLytro/ExtraCompanion) | Phone app: remote control and the launcher for on-camera scripts |
 
 This repo is for the research, the protocol and the firmware work behind them.
+
+## Try the tools
+
+You need Python 3.11 or newer and a Lytro F01.
+
+```bash
+git clone https://github.com/ExtraLytro/ExtraLytro.git
+cd ExtraLytro
+python -m venv .venv
+```
+
+Activate it with `.venv\Scripts\activate` on Windows or `source .venv/bin/activate`
+elsewhere, then:
+
+```bash
+python -m pip install -e ".[decode]"
+```
+
+Turn on the camera's Wi-Fi, join its network, and run a read-only first check:
+
+```bash
+python scripts/probe.py
+```
+
+Simple USB support is here too (`python scripts/probe.py --usb`): info, console, Lua and
+downloads. It's verified on Windows only. Linux needs `pip install -e ".[usb]"` and the rule in
+[tools/linux](tools/linux/60-extralytro.rules), and is untested; macOS is Wi-Fi only.
+Everything else over USB, including taking pictures, is in ExtraStudio.
+
+## Experimental
+
+Worked out from the firmware or tested against a fake camera, but **not yet run on a
+real one**:
+
+- Wi-Fi file upload, push events, the second command port and the native photo and folder lists
+- compressed RAW download and decoding
+- station mode (joining your home network)
+- the on-camera Lua tools: intervalometer, focus bracketing, dark frames
+
+`scripts/hwcheck.py` tests most of these on a camera; station mode has its own steps in
+[STATION_MODE.md](STATION_MODE.md).
 
 ## Which cameras?
 
@@ -66,7 +111,9 @@ test with. Until then, everything here is for the F01 only.
 ## Safety
 
 The first-gen Lytro has **no known recovery that does not need JTAG**. The tools
-here refuse destructive commands by default and log everything they send. Never
+here refuse known destructive commands by default and log what they send. That
+catches mistakes, but it isn't a sandbox: **a Lua script or native module running on
+the camera can do anything**, so read one before you run it. Never
 flash firmware before the backup and re-flash checks in FINDINGS.md.
 
 ## License

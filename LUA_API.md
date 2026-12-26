@@ -1,7 +1,7 @@
 # On-camera Lua API (`rfi.*`) — mapped live
 
 First-gen Lytro F01, firmware 1.0a208. **Lua 5.1.4**, verified on the real unit
-(serial A100000000) via `rfilua3 <chunk>`. This is the camera's built-in scripting
+via `rfilua3 <chunk>`. This is the camera's built-in scripting
 API — enough to write standalone on-camera programs (intervalometer, auto-bracket,
 custom capture modes, on-screen UI) with no flashing and no exploit.
 

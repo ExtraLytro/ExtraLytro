@@ -1,12 +1,12 @@
 """Back up everything off the camera: all DCIM captures, the root logs, and the
-per-unit calibration blob. Resumable (skips files already saved at the right
+per-unit calibration (with --system). Resumable (skips files already saved at the right
 size) and retries transient ContentLength=0 / short reads.
 
-    .venv/Scripts/python scripts/backup.py --out backups/A100000000
+    .venv/Scripts/python scripts/backup.py --out backups/my-camera
 
 Firmware CODE is stock (we already have 1.0a208-u.bin, which matches this unit),
 so this does not dump flash. The per-unit value is the calibration, which is
-saved here (calibration.bin + each capture's .TXT).
+saved by --system, plus each capture's .TXT.
 """
 import argparse
 import os
@@ -84,9 +84,6 @@ def main():
     ap.add_argument("--folders", nargs="*", default=["100PHOTO", "101PHOTO"])
     ap.add_argument("--system", action="store_true",
                     help="also fetch the A:/B:/C: system files named in re/system_paths.txt")
-    ap.add_argument("--calib-blob", action="store_true",
-                    help="also try LOAD_CALIBRATION (has timed out and dropped the "
-                         "connection on this unit; the --system copy covers the calibration files)")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
 
@@ -134,21 +131,7 @@ def main():
                 total_bytes += n if status.startswith("ok") else 0
                 print(f"[sys] {cam_path:40} {status} ({n} bytes)")
 
-        # 3) per-unit calibration blob (LOAD_CALIBRATION 0xC2/0x06), best-effort.
-        #    Each capture's .TXT already carries the MLA + colour calibration, so
-        #    this is a nice-to-have; retry a couple of times then move on.
-        if args.calib_blob and not os.path.exists(os.path.join(args.out, "calibration.bin")):
-            for attempt in range(3):
-                try:
-                    n = cap.download_calibration(
-                        cam, os.path.join(args.out, "calibration.bin"))
-                    print(f"[calib] calibration.bin: {n} bytes")
-                    break
-                except Exception as e:                # noqa: BLE001
-                    print(f"[calib] attempt {attempt} failed: {e}")
-                    time.sleep(0.5)
-
-        # 4) manual-control snapshot (QUERY 0x07), best-effort. The settings
+        # 3) manual-control snapshot (QUERY 0x07), best-effort. The settings
         #    themselves are B:\SETTINGS.TXT etc., already copied by --system;
         #    the old "QUERY SETTINGS 0x0a" doesn't exist on this firmware.
         try:

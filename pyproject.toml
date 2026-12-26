@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "extralytro"
+version = "0.1.0a1"
+description = "Research client, light-field decoder and firmware tools for the first-generation Lytro camera"
+readme = "README.md"
+authors = [{name = "ExtraLytro contributors", email = "extralytro.pa1e6@passmail.com"}]
+requires-python = ">=3.11"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+]
+# The camera client itself needs only the standard library.
+dependencies = []
+
+[project.optional-dependencies]
+# decode, refocus, depth from the light field, effects
+decode = ["numpy>=1.26", "pillow>=10"]
+# Depth Anything v2 and DistgSSR; install the PyTorch build for your graphics card first
+ai = ["numpy>=1.26", "pillow>=10", "torch", "transformers", "einops"]
+# USB on Linux (Windows needs nothing extra; macOS can't do USB)
+usb = ["pyusb", "libusb-package"]
+# firmware analysis, RAM modules and the full test suite
+dev = ["numpy>=1.26", "pillow>=10", "unicorn", "capstone", "lupa"]
+
+[tool.setuptools]
+packages = ["extralytro", "extralytro.lua.lib", "extralytro.lua.tools"]
+
+[tool.setuptools.package-data]
+"extralytro.lua.lib" = ["*.lua"]
+"extralytro.lua.tools" = ["*.lua"]
