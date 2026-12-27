@@ -119,6 +119,11 @@ would have taken me years. I decide what gets built, Claude writes most of the c
 I try it on my own Lytro. Anything that hasn't run on a real camera yet is listed under
 [Experimental](#experimental).
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for reporting bugs and sending changes, and
+[SECURITY.md](SECURITY.md) for reporting security problems privately.
+
 ## License
 
 Copyright © 2026 the ExtraLytro contributors.
@@ -127,6 +132,9 @@ ExtraLytro is free software: you can redistribute it and/or modify it under the
 terms of the [GNU General Public License](LICENSE) as published by the Free
 Software Foundation, either **version 3 of the License, or (at your option) any
 later version** (GPL-3.0-or-later). It comes with no warranty.
+
+ExtraLytro is an independent project. It isn't affiliated with or endorsed by Lytro, Inc. or its
+successors. "Lytro" is used only to say which cameras it works with.
 
 Not covered: the stock firmware is Lytro's and is never committed here, and the
 Space Grotesk font in `brand/fonts/` is under the SIL Open Font License (its own

@@ -1,0 +1,11 @@
+# Keeps the pinned GitHub Actions current. Python packages are left out on purpose:
+# update those by hand, with the camera tools retested.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
