@@ -14,3 +14,6 @@ want their photos use [ExtraStudio](https://github.com/ExtraLytro/ExtraStudio).
    whatever passes out of the README's experimental list.
 5. **Tag** `v0.1.0-alpha.1`, make the repository public, and publish a pre-release from
    the tag.
+
+Releases are immutable: once one is published, its files and tag can't be changed. Check the
+draft before publishing; to fix a published release, make a new version.
