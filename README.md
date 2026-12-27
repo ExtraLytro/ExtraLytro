@@ -111,8 +111,8 @@ test with. Until then, everything here is for the F01 only.
 ## Safety
 
 The first-gen Lytro has **no known recovery that does not need JTAG**. The tools
-here refuse known destructive commands by default and log what they send. That
-catches mistakes, but it isn't a sandbox: **a Lua script or native module running on
+here refuse the destructive commands on their list by default and log what they send. That
+catches mistakes, but the list isn't complete and it isn't a sandbox: **a Lua script or native module running on
 the camera can do anything**, so read one before you run it. Never
 flash firmware before the backup and re-flash checks in FINDINGS.md.
 

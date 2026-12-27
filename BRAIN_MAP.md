@@ -20,7 +20,7 @@ Deeper references: [re/README.md](re/README.md) (tooling, memory map),
  TCP 5679  commands  ─► RfiSocketCommBGThread ─┼─► RfiCommHandleCdbOpcode (0xC0..0xC6)
  USB mass storage    ─► SCSI vendor CDBs  ─────┘        │
  TCP 5677  events   ◄── RfiSocketCallbackThread         ├─► monitor shell (486 cmds) ─► Lua 5.1 (rfi.*)
- UDP 224.0.0.100:10101 live view JPEGs ◄── RfiUdpLiveViewThread
+ UDP 224.0.0.100:10101 live view H.264 ◄── RfiUdpLiveViewThread
  mDNS _lytro._tcp   ◄── RfimDNSThread                   ▼
                                        Rfi* app layer (capture, UI modes, DCF, settings, IQ)
                                                         ▼
@@ -28,7 +28,7 @@ Deeper references: [re/README.md](re/README.md) (tooling, memory map),
                                                         ▼
                                        ThreadX + NetX + FileX, Marvell mlan Wi-Fi
                                                         ▼
-                                       MIPS32 main CPU + COP (imaging-DSP kernels)
+                                       MIPS32 main CPU + COP (coprocessor)
 ```
 
 ## 2. The command protocol, fully decoded (new)
@@ -200,7 +200,8 @@ checks every reply length.
   queue (`tx_queue_send`); the reader thread looks the name up by id and formats the wire line.
   Nothing is queued unless a client is connected, and the detail text is capped at 64 bytes.
   `protocol.parse_events()` and `client.iter_events()` handle this stream.
-- **UDP live view**: JPEG frames of the on-screen view, multicast to `224.0.0.100:10101`.
+- **UDP live view**: H.264 video, 128×128 at about 14 frames/s, multicast to
+  `224.0.0.100:10101`. **Confirmed** by ExtraStudio on the camera (2026-12-07).
 - **mDNS** `_lytro._tcp` (`RfimDNSThread`).
 
 ### Wi-Fi modes: the camera can join your network
@@ -284,14 +285,15 @@ their entry, flags and strings:
 | `elf_0420540` | 2.4 MB | `0x80000608` | **USB / camera-command** image (`USB CamCmd queue`, calib-image checks) |
 | `elf_0678a14` | 1.9 MB | `0x80000608` | **Zburn** — the flashing + Recover-Area manager (below) |
 | `elf_0840868` | 4.6 MB | `0x80000608` | **calibration / manufacturing** image (`calib-target-L62.png`, test targets) |
-| `elf_0ca8740` | 16 KB | `0xBFC08000` | COP kernel `CopMasking.c` |
-| `elf_0cac740` | 16 KB | `0xBFC08000` | COP kernel `CopNmrLoop1.c` (numeric/noise loop) |
-| `elf_0cb0740` | 16 KB | `0xBFC08000` | COP kernel `CopQTTable.c` (JPEG quant table) |
+| `elf_0ca8740` | 16 KB | `0xBFC08000` | COP kernel `CopMasking.c` (audio masking) |
+| `elf_0cac740` | 16 KB | `0xBFC08000` | COP kernel `CopNmrLoop1.c` (audio noise-to-mask loop) |
+| `elf_0cb0740` | 16 KB | `0xBFC08000` | COP kernel `CopQTTable.c` (audio masking thresholds) |
 | `elf_0cb4740` | 1.3 MB | `0xBFC08000` | COP `CopTransform.c` + the **build manifest** (commit `fec5f2a…`, built 2013-09-04, v1.2.2 build 208, `ofw:false`) and charge/menu Lua |
 
-The **COP** (COACH image co-processor) kernels are imaging/compression kernels — masking,
-numeric loops, JPEG quantisation, transform — not audio as earlier assumed. They are the DSP
-side of the capture → compressed-RAW pipeline (`RfiRawCompressJob` runs work here).
+The four **COP** kernels are an **audio codec**, going by their own function names:
+`prvComputeMaskFromSubBarkExcitation`, `prvDecodeAndComputeNmr`, `prvGetMaskingThresholdMono`,
+`auResampleWeightFactorBark`, `prvTransformMono`. (Corrected 2026-12-26: this page used to call
+them imaging kernels.)
 
 ### Zburn: the on-device flasher and Recover Area (`elf_0678a14`)
 From its strings (`Zburn/Burn/Burn.c`, `Zburn/Burn/SdMmc/SdMmc.c`) — not yet imported into
@@ -300,8 +302,9 @@ Ghidra, so this is the architecture, not the byte-level protocol:
   `start sector`, `burn size` and `total size`; it refuses if `code+partitions > flash size`.
 - A **Recover Area** holds a backup boot header. The upgrader can enable/disable/upgrade it or
   keep the old configuration. On a bad boot header it can "Restore boot header from recover area"
-  and "Reset ROM Boot header" — this is the on-device unbrick path.
-- So flashing and recovery do **not** require the on-SoC mask ROM; they live in this image.
+  and "Reset ROM Boot header". **This doesn't help on the F01:** its Recover Area is almost
+  certainly off, and this code only runs once the main image has started (see "Conclusion for
+  flashing" below).
 - The burn descriptor is parsed by `Burn::FUN_807E7DF0` (`Zburn/Burn/Burn.c`) into a 0x12F8-byte
   state object: a target type at +0x08 (0/1 NOR, NAND, SD), a section start/size, flags, and a
   `0x55AA` marker at +0x3E guarding an extra u32.
@@ -400,9 +403,9 @@ mask ROM at `0xBFC00000` loads; the mask ROM itself isn't in the update image. T
    descriptor table (`PTR_DAT_810010A4/A8/AC`), then control transfers to the main image.
 5. **Panic** (`FUN_81001B7C`): a bare infinite loop — where a fatal boot error ends up.
 
-So the earliest externally-visible stage is understood end to end. Flashing and unbrick do not
-need the mask ROM after all: they are handled by the Zburn image and its Recover Area (above).
-Only the very first reset stage lives in on-chip ROM this image doesn't contain.
+So the earliest externally-visible stage is understood end to end. It has no way to recover from
+a broken main image (above). Only the very first reset stage lives in on-chip ROM this image
+doesn't contain, and whether that has a recovery mode is unknown.
 
 ## 5. Storage layout (drives as the firmware names them)
 | Drive | Holds | Write? |
@@ -422,7 +425,7 @@ SSID. `STATE.TXT` holds the calibration-done flags. The `Manual*` keys drive sta
 ## 6. Coverage numbers
 | | Count | Mapped |
 |---|---|---|
-| Functions (main ELF) | 9,386 | 947 named (10.1%), 1,943 tied to a source file |
+| Functions (main ELF) | 9,386 | 857 named (9.1%), 1,943 tied to a source file |
 | Monitor commands | 486 | 100% handler + help text |
 | Wire protocol classes/subs | 7 classes, ~45 subs | 100% classified (this doc) |
 | Lua | 115 lib fns + 26 `rfi.*` bindings | 100% of the registration tables |
@@ -440,10 +443,10 @@ SSID. `STATE.TXT` holds the calibration-done flags. The `Manual*` keys drive sta
 
 ## 8. What's still missing, ranked by payoff
 1. **Try the Wi-Fi file upload on hardware.** It's fully mapped and in the client (`camfiles.put_file_native`). Test with a small file in `I:\XLYTRO`, then read it back. If it works, it replaces the ≤400-char Lua `put_file` and makes ExtraStudio's "deploy script to camera" fast.
-2. **Event socket 5677 + second command port 5679.** The event framing is now mapped and in the client (`client.iter_events`). Listen on hardware while pressing the shutter to confirm it. Port 5679 might allow parallel transfers. Note that battery and capacity events are never sent, so the app still has to poll for those.
+2. **Event socket 5677 + second command port 5679.** The event framing is now mapped and in the client (`client.iter_events`). Listen on hardware while pressing PLAY to confirm it. Port 5679 might allow parallel transfers. Note that battery and capacity events are never sent, so the app still has to poll for those.
 3. **Try station ("sync") mode.** Set `ManualESSID`, `ManualAuthType=WPA2` and `ManualAuthToken`, then `rfiwifimode sync`. Have the button UI or a reboot ready as the way back.
 4. **Check the compressed-RAW decoder on a real transfer.** `craw.py` implements the tile layout and code lookup. Download one with `capture.download_raw_compressed` and compare it with the full RAW of the same picture. Lossy, but much smaller to transfer.
-5. **Unnamed 90%.** Most of it is ThreadX/NetX/FileX (now open source as Eclipse ThreadX) and the Zoran SDK.
+5. **Unnamed 91%.** Most of it is ThreadX/NetX/FileX (now open source as Eclipse ThreadX) and the Zoran SDK.
    **2026-12-09:** the ThreadX services are named without needing the sources.
    - The port asserts with `__FILE__` in 8.3 names (`tx_qc.c` = queue create), and each
      service prints its own name in its "TX_SERVICE_CHECK" message.
@@ -456,6 +459,6 @@ SSID. `STATE.TXT` holds the calibration-done flags. The `Manual*` keys drive sta
    - NetX has no name strings, so naming those is the part where matching against the Eclipse
      sources would still pay.
 6. **Peripheral map → register-level.** Confirm the bases in section 4 with `rl` reads on the camera (read-only), starting with the UART and I²C.
-7. **COP kernels** are identified (masking, numeric loop, JPEG quant, transform — imaging, not audio). Reversing their MIPS code is open. No separate ARC image appears in the package.
+7. **COP kernels** are identified: an audio codec, so low value. Reversing their MIPS code is open. No separate ARC image appears in the package.
 8. **Flashing / unbrick.** The update-file checks, the payload format and the burner's paths are known (`extralytro/fwfile.py`: `check`, `describe_payload`, `risks`; section 4). Answer to the boot fallback: there isn't one. The F01 almost certainly has no Recover Area enabled, and the bootloader has no alternate image. Still open: the on-chip mask ROM (a USB/SD recovery mode?), which isn't in the update image. Treat any flash as unrecoverable. Run `scripts/hwcheck.py` (items 1-4) first; it's safe.
 9. **Small unknowns:** the two dir-list fields. Solved: QUERY 0x05 (count of monitor commands finished), photo-record 0x2C (`lastLambda`, f32), QUERY 0x01 (firmware-flash progress) and the CTRL 0x05 24-byte DCF key.

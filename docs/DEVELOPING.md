@@ -16,10 +16,19 @@ how the camera works, see [FINDINGS.md](../FINDINGS.md).
   - `depth.py`: light-field disparity, and affine fusion with a mono depth model
   - `monodepth.py`: Depth Anything v2 wrapper (lazy torch) + an offline stub
   - `lfp_meta.py`: parse a capture's `.TXT` into grid + colour calibration
-  - `calib_refine.py`: lock the grid origin to the lenslet lattice (FFT phase)
+  - `calib_refine.py`: lock the grid origin to the lenslet lattice (FFT phase; ExtraStudio
+    has a more accurate replacement, not ported here yet)
   - `color.py`: the camera's colour pipeline (black/WB/CCM/gamma)
   - `pipeline.py`: one call: raw + metadata -> calibrated colour light field
-- `scripts/backup.py`: resumable full-camera backup (photos, logs, calibration)
+  - `craw.py`: decode the camera's compressed RAW (not yet tried on a real transfer)
+  - `camfiles.py`: write files to `I:` and clean up after ourselves
+  - `luatools.py` + `lua/`: the on-camera Lua tools, packed and checked
+  - `ramload.py`: load native modules from `cfw/` into the camera's RAM
+  - `station.py`: guarded helper for station mode (see [STATION_MODE.md](../STATION_MODE.md))
+  - `fwfile.py`: check a firmware update file offline
+- `scripts/hwcheck.py`: tries the untested features on a real camera, safest first
+- `scripts/backup.py`: resumable backup of the photo folders you name with `--folders`
+  (default 100PHOTO and 101PHOTO only) and the logs; `--system` adds the calibration
 - `scripts/probe.py`: safe first-contact probe for the real camera
 - `scripts/capture_decode.py`: capture (or decode a `.raw`) → center + refocus PNGs
 - `scripts/depth.py`: raw → disparity/depth map, optional fuse with a mono depth
@@ -113,7 +122,7 @@ hexgrid=True, row_pitch=)`; feed it measured calibration once pulled from the ca
 ## Safety
 
 The first-gen Lytro has **no known recovery that does not need JTAG**. The client
-refuses known destructive monitor commands unless you pass `allow_dangerous=True`, and
+refuses the destructive monitor commands on its list (`safety.py`) unless you pass `allow_dangerous=True`, and
 logs commands to `extralytro.log`. It can't check what a Lua script or native module does
 on the camera. Do not flash firmware before the backup +
 re-flash-stock checks in FINDINGS.md.

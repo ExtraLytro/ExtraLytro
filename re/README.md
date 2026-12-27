@@ -25,20 +25,22 @@ $PY -I re/cmddoc.py                                                  # -> re/MON
 After changing a labelling script, `./re/ghidra/rename_only.sh` re-applies labels
 and names to the saved project without re-running auto-analysis.
 
-## What the map contains so far (2026-12-06)
-- **9,386 functions** in the main program (Ghidra auto-analysis), **906 named (9.7%)**.
-  `functions.tsv` column `name_source` says which pass named each one:
+## What the map contains so far (counted 2026-12-26)
+- **9,386 functions** in the main program (Ghidra auto-analysis). The committed
+  `functions.tsv` has **857 named (9.1%)**; its `name_source` column says which pass named
+  each one:
   | Source | Count | How |
   |---|---|---|
-  | `command` | 467 | monitor-command handlers `cmd_<name>`, help text as comment (486 commands; see `MONITOR_COMMANDS.md`) |
+  | `command` | 470 | monitor-command handlers `cmd_<name>`, help text as comment (486 commands; see `MONITOR_COMMANDS.md`) |
   | `name_table` | 115 | Lua 5.1.4 library functions (`luaB_print`, `str_format`, …) from their `luaL_Reg` tables |
   | `lua_api` | 69 | Lua C API / lauxlib (`lua_setfield`, `luaL_checkinteger`, …) by `luainfer.py`: callee-order templates from the Lua 5.1.4 libs, voting, a source-order (LIS) check, then gap fill. Each checked against its own callees |
   | `calls` | 58 | `NameFromCalls.java`: the call just before a `"Foo failed"` log whose return value (v0, delay-slot aware) feeds the branch, by majority vote; plus ThreadX/NetX services that carry their own name string (`_tx_queue_send`, `nx_tcp_socket_delete`, …) |
   | `lua_binding` | 26 | `rfi.*` Lua bindings `rfi_<name>` from `___<name>` registrations (`___monitor` etc. still unresolved) |
   | `func_string` / `log_prefix` | 24 / 10 | `NameFromStrings.java`: `__func__` strings and `RfiFoo():` log prefixes, filtered by a function-name shape check |
-  | `curated` | 16 | `curated_labels.tsv`, hand-checked with evidence: `LogPrintf` (634 format strings), `RfiAssertFailed` (793 sites), `SdkAssertFailed` (332), `strlen`, `strcmp`, Lua internals (`luaS_newlstr`, `luaG_runerror`, `luaH_new`, `luaC_step`, …) |
+  | `curated` | 57 | `curated_labels.tsv`, hand-checked with evidence: `LogPrintf` (634 format strings), `RfiAssertFailed` (793 sites), `SdkAssertFailed` (332), `strlen`, `strcmp`, Lua internals (`luaS_newlstr`, `luaG_runerror`, `luaH_new`, `luaC_step`, …) |
+  | `rtos_file` | 19 | ThreadX services, from the source file names they assert with (`rtos_names.py`) |
   | `callback_table` / other | 9 | event callback tables |
-- **1,927 functions grouped into per-source-file namespaces** (e.g. `RfiCapture::`,
+- **1,943 functions grouped into per-source-file namespaces** (e.g. `RfiCapture::`,
   `RfiGestures::`, `RfiCF001B::`, the lens driver) from the assert file paths.
   Coverage is biggest in control/modes (297), system/coach (128), metadata (102)
   and widgets (100).

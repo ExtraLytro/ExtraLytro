@@ -87,12 +87,12 @@ Settled offline on 2026-12-09:
 
 The update file is a JSON header + 9 MIPS ELF images + a trailing **unkeyed SHA-1**
 (no signature). Images: main app, USB/camcmd, **Zburn** on-device flasher, calibration/
-manufacturing, the second-stage bootloader, and 4 imaging kernels for the COP processor.
-Zburn burns eMMC/NOR/NAND and keeps a **Recover Area** that restores the boot header.
+manufacturing, the second-stage bootloader, and 4 audio-codec kernels for the COP processor.
+Zburn burns eMMC/NOR/NAND and can keep a **Recover Area**, but the F01 almost certainly has it off.
 `rfifwup`'s file checks are fully decoded (2026-12-09) and repeated offline by
-`extralytro/fwfile.check()`. Model and version are never compared. An update keeps the old
-Recover Area unless the new image's header asks for a rewrite. Still unknown: what makes the
-*boot* fall back to it, so treat any flash as possibly unrecoverable. 947 of ~9,300 functions are named. lytroctrl's opcodes for
+`extralytro/fwfile.check()`. Model and version are never compared. The
+bootloader has no alternate image, so treat any flash as unrecoverable. 857 of 9,386 functions
+are named. lytroctrl's opcodes for
 RAW, crash logs and dir listing are wrong; ours are read from the handlers.
 
 ## How to connect the camera
@@ -103,9 +103,10 @@ RAW, crash logs and dir listing are wrong; ours are read from the handlers.
    (camera = `10.100.1.1:5678`, PC gets `10.100.1.x`). Send `rfiidle 0` after unlock,
    or the camera powers Wi-Fi off about a minute after the keep-alive stops.
 
-Common commands (always a venv Python):
+Common commands (always a venv Python). `backup.py` copies only the photo folders you name
+(100PHOTO and 101PHOTO if you name none), so list every folder in `I:\DCIM`:
 ```
-.venv/Scripts/python scripts/backup.py --out backups/<camera>
+.venv/Scripts/python scripts/backup.py --out backups/<camera> --system --folders 100PHOTO 101PHOTO
 .venv/Scripts/python scripts/capture_decode.py --raw captures/IMG_0024.RAW --out out/
 .venv-dml/Scripts/python scripts/upscale.py --raw captures/<IMG>.RAW --out out/ --prefer directml
 .venv/Scripts/python scripts/hwcheck.py --list
