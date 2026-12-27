@@ -5,6 +5,10 @@ stock firmware, or by writing a replacement. This is grounded in an offline surv
 of `firmware/stock/1.0a208-u.bin`, done 2026-11-20 (data only, nothing run or
 flashed). See also [FINDINGS.md](FINDINGS.md) and [ROADMAP.md](ROADMAP.md).
 
+> **Update, 2026-12-09:** the Recover Area this page hoped for almost certainly isn't enabled on
+> the F01, and the bootloader has no alternate image ([BRAIN_MAP.md](BRAIN_MAP.md) section 4).
+> There is no known way back from a bad flash without JTAG or an external eMMC reader.
+
 **Bottom line:** we can't legally open-source the stock firmware. A full clean-room
 replacement would take several people several years, because the SoC and its image
 pipeline are undocumented. The realistic route is the **Magic Lantern / CHDK
@@ -38,7 +42,7 @@ binary. Most of that work can start now, with no flashing.
 | Part | Evidence | Public docs? |
 |---|---|---|
 | Zoran ZR364246 "COACH" SoC: **3 CPUs**, MIPS main + MIPS "COP" + ARC | `jtag` help: "Main CPU (mips), COP CPU (cop) or ARC CPU (arc)" | **No.** This is the main blocker |
-| Aptina MT9F002 14 MP sensor (I²C) | `rfisenwr` "Send value to Aptina 14MP over I2C" | Datasheet under NDA, but there's an open driver in **Paparazzi UAV** (Parrot Bebop used this sensor) |
+| Aptina MT9F001 14 MP sensor (I²C) | `RfiMt9f001.c`, "Aptina MT9F001 Fuse ID" | Datasheet under NDA. **Paparazzi UAV** has an open driver for the similar MT9F002, which may help |
 | ILI9163C LCD | `drivers/lcd/RfiIli9163C.c` | Yes, public datasheet |
 | ITE IT7260 touch | `drivers/touch/RfiIte7260.c` | A Linux driver exists |
 | Cypress CapSense zoom slider | `RfiFireflyButton.c`, "Cypress cap slider" | Partly |
@@ -46,7 +50,7 @@ binary. Most of that work can start now, with no flashing.
 | Separate power/system **MCU** with its own flash | `RfiMcu.c`, `rfimcuflash`, "MCU version (flash)" | **No.** Its protocol needs RE |
 | Lens (zoom/focus motors) | `src/drivers/lens/*` (9 files) | No. Probably driven through the MCU or GPIO/PWM |
 | Accelerometer | `src/drivers/accel/*` | Unknown part |
-| NAND (8/16 GB) + ECC/FTL | "ECC/CRC error", `nandimg` | Uses the COACH NAND controller, undocumented |
+| Samsung 8 GB eMMC | `C:\DEVICES\EMMC.TXT`, boot from SD/MMC | eMMC is a public standard and does its own ECC; the COACH SD/MMC controller is undocumented |
 
 ---
 
@@ -72,8 +76,8 @@ supplies.
 ## 3. Three routes to open firmware, ranked
 
 ### Route A: Open userland on stock firmware (Lua). Status: works today
-Everything in `rfi.*` (capture, lens, settings, UI layers, buttons, files, monitor
-commands) is scriptable now. An open-source script collection plus the
+Everything in `rfi.*` (capture, lens, settings, buttons, files, monitor
+commands; no drawing) is scriptable now. An open-source script collection plus the
 phone/Studio launcher already counts as "open firmware features". The gaps are
 no boot autorun and no access to anything `rfi.*` doesn't bind.
 **Risk: none. Effort: ongoing.**
@@ -109,8 +113,8 @@ What it takes:
      area, Recover Area). `flashdump` can't write one, because the 8 GB eMMC
      doesn't fit in `I:`'s free space. This needs a USB transport or an external
      eMMC reader.
-   - **Reverse-engineer the Recover Area fallback trigger** in the bootloader
-     (7 KB, quick to read).
+   - ~~Reverse-engineer the Recover Area fallback trigger~~ **Done 2026-12-09: there is
+     no fallback.** Whether the on-chip mask ROM has a recovery mode is still unknown.
    - **Find UART/JTAG pads** on the board (teardown). `jtag` can enable JTAG on all
      three CPUs from software, so a cheap FT2232/J-Link + OpenOCD (MIPS EJTAG)
      becomes a real unbrick path, since EJTAG can rewrite flash.
@@ -120,7 +124,7 @@ What it takes:
 
 Result: boot-to-our-UI, permanent custom modes, new capture features, all open
 source. Lytro's code stays as an unshipped dependency.
-**Risk: low if the gates are passed. Effort: weeks to a first hook, months to a
+**Risk: a bad flash is a brick until JTAG or an external eMMC reader is proven. Effort: weeks to a first hook, months to a
 polished framework.**
 
 ### Route C: Clean-room replacement (no Lytro or Zoran code)
@@ -135,13 +139,13 @@ Possible in principle, but large. What it would take, per layer:
 | MCU protocol (power, buttons, maybe lens) | Medium | RE from `RfiMcu.c` call sites. Getting it wrong could mishandle power or charging |
 | Lens motors | Medium–High | Drive and limit logic need care. A bad move can strain the zoom mechanism |
 | SDIO + 88W8787 Wi-Fi | High | Port Marvell's driver or Linux `mwifiex` logic + the redistributable blob. Also needs the COACH SDIO controller RE'd |
-| NAND + ECC + FTL + FAT | High | Undocumented controller + ECC layout. **A bug here can destroy the filesystem or the calibration** |
+| eMMC + FAT | High | Undocumented SD/MMC controller. **A bug here can destroy the filesystem or the calibration** |
 | USB device (mass storage) | High | Undocumented USB core |
-| Sensor readout → RAM (the light field itself) | **Very high** | MT9F002 setup is doable (Paparazzi), but the COACH sensor interface, DMA and ISP (`Dcu`, `ImageProcessor`, ARC/COP firmware) are undocumented and partly run on the other two CPUs |
+| Sensor readout → RAM (the light field itself) | **Very high** | MT9F001 setup may be doable (Paparazzi has the similar MT9F002), but the COACH sensor interface, DMA and ISP (`Dcu`, `ImageProcessor`, ARC/COP firmware) are undocumented and partly run on the other two CPUs |
 | Light-field processing, UI, modes | Medium | Ours, and we already do the processing on the PC |
 
 Realistic minimum version: boot → init the sensor → dump a 12-bit RAW to storage →
-serve it over Wi-Fi. Even that needs the sensor, NAND and SDIO paths RE'd from
+serve it over Wi-Fi. Even that needs the sensor, eMMC and SDIO paths RE'd from
 scratch, which is roughly a person-year or more, with JTAG as a prerequisite. There
 is also no emulator for COACH. Building a partial QEMU machine, like Magic
 Lantern's DIGIC QEMU, would be a project of its own but would de-risk everything
@@ -158,8 +162,9 @@ Route B will also produce the function and register map that Route C would need.
 - So: ship **patches, loaders, stubs, docs**. The user supplies `1.0a208-u.bin`
   (still mirrored in the Lytro community archive). That's the same model as
   Magic Lantern.
-- Licence for our code: GPLv2 or MIT. Use MIT if we want ThreadX/NetX-based Route C
-  code to combine cleanly. Don't import GPL `mwifiex` code into an MIT tree.
+- Licence for our code: GPL-3.0-or-later, like the rest of this repo. MIT code such as
+  ThreadX/NetX can be combined with it. Linux's `mwifiex` is GPL-2.0, so check each file
+  before importing any: GPL-2.0-only code can't be combined with GPL-3.0.
 
 ---
 
@@ -191,8 +196,8 @@ Route B will also produce the function and register map that Route C would need.
 4. ~~**Finish the backups**~~ **File-level backup done 2026-12-06.** The
    `calibration.bin` command crashes the camera and isn't needed; the raw eMMC
    image is still open (see gates).
-5. **Read the bootloader** (7 KB) for the Recover Area fallback, and find UART/JTAG
-   on the PCB.
+5. ~~Read the bootloader for the Recover Area fallback~~ **done 2026-12-09: there is none.**
+   Still to do: find UART/JTAG on the PCB.
 6. **Stock re-flash test** with a repacked image (version string + SHA-1 only).
 7. **Persistence hook**, which gives an open CFW, Route B.
 8. (Optional, long-term) Route C components, starting with the easiest and

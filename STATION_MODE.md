@@ -15,7 +15,7 @@ point. This review uses the 1.0a208 decompile (`RfiWifi.c FUN_80333bbc`, `cmd_rf
 | A value the firmware mishandles | The firmware uses them as C strings. `check()` limits them to what the connect code handles: SSID 1–32 bytes; WPA2 password 8–63 characters, or 64 hex digits used as a raw PSK; WEP 5/13 characters or 10/26 hex digits; no control characters. | Never sent. |
 | The home password leaks | The camera logs it in clear text to its UART buffer: the setter (`[COMM]: setting Sync mode pass phrase to: <…>`) and the join (`[Wifi] Using WPA2 with passphrase = '…'`). It also keeps it in the settings DB. Any client connected to the camera can read both. | The helper drains the log after setting and redacts the password from what it returns. The camera itself still holds it; `restore()` clears it. |
 | Over Wi-Fi, the switch drops our own link | The switch is immediate, so the result can't be seen. | `join()` refuses Wi-Fi unless `allow_wifi=True`. Use USB. |
-| `rfiwifimode off` | It turns Wi-Fi off and drops the link. | Not used. It's blocked in ExtraCompanion, and risky in Studio and here. |
+| `rfiwifimode off` | It turns Wi-Fi off and drops the link. | Not used. It's blocked in ExtraCompanion and logged as risky here. Studio's Console refuses it. |
 
 Nothing in this path writes flash directly or touches calibration or firmware. The worst case
 found is that Wi-Fi stays off until a restart.

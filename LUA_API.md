@@ -3,13 +3,13 @@
 First-gen Lytro F01, firmware 1.0a208. **Lua 5.1.4**, verified on the real unit
 via `rfilua3 <chunk>`. This is the camera's built-in scripting
 API — enough to write standalone on-camera programs (intervalometer, auto-bracket,
-custom capture modes, on-screen UI) with no flashing and no exploit.
+custom capture modes) with no flashing and no exploit. It can't draw on the screen.
 
 ## Running Lua
 - `rfilua3 <chunk>` — run an inline chunk in the lua thread (what we use remotely).
 - `rfilua2 <path>` — run a script file (e.g. in `I:\lua\`).
 - `rfilua [<path>]` — Lua console, or run a file.
-- `rfiluagui` — runs `menu.lua` (the on-camera menu UI).
+- `rfiluagui` — meant to run `menu.lua`, but no stock screen accepts it (see below).
 - Output from `print()` goes to the UART/monitor stream.
 - `LUA_PATH` = `/?.lua;/usr/local/share/lua/5.1/?.lua;...;.../init.lua`.
 
@@ -22,7 +22,7 @@ custom capture modes, on-screen UI) with no flashing and no exploit.
 ## The `rfi` table (top level)
 | name | kind | notes |
 |---|---|---|
-| `rfi.capture` | table | still/raw capture (below) |
+| `rfi.capture` | table | capture flags; it doesn't take pictures (below) |
 | `rfi.lens` | table | zoom / focus / info / offset |
 | `rfi.settings` | table | setint / setbool / setdouble |
 | `rfi.file` | table | open / read / write / close |
@@ -124,7 +124,7 @@ hook; `rfiluagui` is a monitor command, not bound to a physical button;
 *something* has to send the launch command. Options, honestly:
 
 1. **Companion device on the camera's Wi-Fi (the practical field setup).** The
-   camera is its own AP (`lytro.camera.<nnn>`). A phone (the Studio app), a
+   camera is its own AP (`lytro.camera.<nnn>`). A phone (ExtraCompanion), a
    Raspberry Pi Zero, or an ESP32 joins it and sends `rfilua2 i:/lua/<name>.lua`
    — at power-on or on a timer. No PC, but one tiny always-on controller.
 2. **The launched script then runs standalone and reads the buttons.** Once
@@ -136,8 +136,8 @@ hook; `rfiluagui` is a monitor command, not bound to a physical button;
    auto-run at power-on (or bind `rfiluagui`/a script to a button combo) with
    *nothing* on the network, you'd add a boot hook to the firmware. This is the
    one capability Lua alone can't give — and the clearest reason to consider the
-   custom-firmware path (the Recover Area dual-bank scheme lowers the brick risk;
-   see FINDINGS.md).
+   custom-firmware path. There is no known way back from a bad flash, though
+   (BRAIN_MAP section 4).
 
 So: it does **not** add a UI button today. "In the wild" = camera + a small
 companion that fires the one launch command; the script then runs on-camera and
@@ -153,7 +153,7 @@ can react to the buttons. Boot-autorun = firmware mod.
   "Can be used to disable the idle timeout"). This is the fix for the Wi-Fi keeps
   dropping problem — run it after unlock to hold the connection. `rfiidle 1`
   restores auto-off.
-- **Custom UI is real, in Lua.** The firmware ships an example script using
+- **Custom UI: not on stock firmware.** The firmware holds an example script using
   `rfi.layer.new(a,r,g,b)` / `rfi.layer.fill(screen,a,r,g,b)` / `rfi.layer.size()`
   to draw full-screen colour UI, `rfi.input.mask(btn.PLAY,btn.MENU,btn.POWER,
   btn.SHUTTER)` + an event loop to handle all four buttons. Plus `rfi.inspect`

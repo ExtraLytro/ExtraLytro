@@ -1,8 +1,8 @@
 # ExtraLytro — findings
 
 Target hardware: **first-generation Lytro ("stick"/tube camera), model F01.** Zoran
-ZR364246 "COACH" MIPS32-LE SoC, 1 GB DDR2, Samsung NAND (8/16 GB), Marvell 88W8787
-Wi-Fi. Sensor Aptina MT9F002, firmware crops to 3280x3280 @ 12-bit. Hexagonal
+ZR364246 "COACH" MIPS32-LE SoC, 1 GB DDR2, Samsung eMMC (8 GB on the test camera), Marvell
+88W8787 Wi-Fi. Sensor Aptina MT9F001 (the name in the firmware), firmware crops to 3280x3280 @ 12-bit. Hexagonal
 microlens array ~13.89 um pitch, ~10x10 angular samples per microlens.
 
 Builds on the unlock from https://github.com/ea/lytro_unlock (client:
@@ -54,7 +54,9 @@ The grey-world decode looked flat; the metadata carries the camera's ISP:
 linearize -> demosaic -> WB -> CCM -> auto-exposure -> gamma) matches the camera
 JPG's tone. Order: black-subtract (pre-demosaic) -> demosaic BGGR -> WB -> CCM ->
 exposure -> gamma. The grid origin is refined from the capture by FFT phase
-demodulation (`calib_refine.py`, after Dansereau CVPR 2013).
+demodulation (`calib_refine.py`, after Dansereau CVPR 2013). _ExtraStudio found on
+2026-12-08 that this lands up to ~5 px off on real photos and replaced it with folding onto
+one lattice cell. This repo still has the old method._
 
 ### Capability verdict (room scene IMG_0020 + close-up IMG_0024)
 - **Refocus** is the standout, and it only shines on **close-ups**: on IMG_0024
@@ -72,7 +74,7 @@ demodulation (`calib_refine.py`, after Dansereau CVPR 2013).
 `scripts/backup.py` saved all 45 RAWs + most side-files (~797 MB,
 `backups/<camera>/`). 7 small files (5 .TXT, 2 .JPG) failed on an ANSI-garbled
 dir listing (parser fixed) and the camera-wide calibration/settings
-timed out — all collectable on a resumable re-run (see STATUS.md).
+timed out. A later run completed the backup, including the system files (see STATUS.md).
 
 ## Extension & exploit surface (firmware analysis 2026-11-19)
 
@@ -90,10 +92,10 @@ command from Lua), `rfi.scripts`, `rfi.rtc`, `rfi.clock`, `rfi.sleep`, `rfi.bat`
   DB with create/remove, and Lua helpers `getBuiltinScripts()` /
   `getUserScripts()` over `rfi.scripts(false|true)` -> builtin vs USER scripts.
   The `!script` monitor command creates/removes stored scripts.
-- **UI:** `menu.lua` (run by `rfiluagui`) + `rfi.layer` + `rfi.input` + a UIView
-  system -> custom on-camera menus/screens are feasible.
+- **UI:** not from Lua. `menu.lua` and `rfi.layer` are named, but 1.0a208 has no
+  `rfi.layer` (checked 2026-12-09, see LUA_API), so scripts can't draw on the screen.
 - So standalone on-camera programs (intervalometer, auto-bracket HDR/focus stack,
-  custom capture modes, button-triggered actions, custom UI) are the INTENDED
+  custom capture modes, button-triggered actions) are the INTENDED
   extension path — run via `rfilua2 <path>` / `rfilua3 <chunk>`, store in the
   user script DB for persistence. No flashing, reboot-safe.
 
@@ -114,14 +116,14 @@ command from Lua), `rfi.scripts`, `rfi.rtc`, `rfi.clock`, `rfi.sleep`, `rfi.bat`
   Recover Area, and the bootloader has no alternate image. Not a safety net (BRAIN_MAP
   section 4).
 - Verdict: custom firmware buys little BEYOND the Lua API for the features we'd
-  want (capture/lens/settings/UI/filesystem/monitor are all in Lua already), and
+  want (capture/lens/settings/filesystem/monitor are all in Lua already; drawing isn't), and
   bandwidth (USB2/WiFi) caps streaming gains regardless. Pursue only for deep
   changes (sensor readout modes, protocol-level transfer speed, on-camera
-  pipelines), and only after RE'ing the Recover Area + a stock re-flash test.
+  pipelines), and only once there is a proven way back from a bad flash.
 
 ### Low-hanging, no exploit needed
-- Faster tethered transfer: request bigger chunks per `Read` (not 64 KB) — far
-  fewer round-trips (see `protocol.read_chunk`). Easy, big win.
+- Faster tethered transfer: **done.** 1 MB per `Read` instead of 64 KB is 3x faster over
+  Wi-Fi. Never ask for more than 4 MB: one 16 MB read hung the camera's network.
 - Direct Aptina control via I2C (`rfisenwr`/`rfisenrd`) for custom gain/exposure.
   (Full-sensor readout is outside the microlens area, so no light-field gain.)
 
@@ -145,8 +147,10 @@ Downloaded from the Lytro Meltdown archive for **offline, data-only analysis**
 
 ### Lua (verified from binary strings)
 - Full **Lua 5.1.4 (PUC-Rio, 1994-2008)** interpreter is in the firmware.
-- Standard libs present: io, os, string, table, math, debug, package, coroutine,
+- Standard libs present: io, string, table, math, debug, package, coroutine,
   loadfile, dofile, loadstring, require, collectgarbage. `popen` string appears.
+  The `os` library isn't usable: `type(os)` printed `table` on the camera, but the image
+  has no `os` functions, so scripts can't delete files.
   **`io` means a Lua chunk can write files on the camera.**
 - `LUA_PATH` = `/?.lua;/usr/local/share/lua/5.1/?.lua;...` (POSIX-style paths).
 - Monitor command help (exact args):
@@ -154,7 +158,7 @@ Downloaded from the Lytro Meltdown archive for **offline, data-only analysis**
   - `rfilua2 <scriptPath>` — run a script file in the monitor thread
   - `rfilua3 <chunk>` (empty = start the thread) — **run an inline Lua chunk**
   - `rfiluagui` — runs `menu.lua`
-- `menu.lua` referenced → a Lua script already lives on the camera filesystem.
+- `menu.lua` is referenced, but no such script is on the test camera (`a:/lua/` is empty).
 - The `autorun` hit was just a Windows `autorun.inf` on the USB mass-storage
   volume (opens "Download Lytro Desktop.htm") — **not** a camera-side autorun.
 
@@ -173,8 +177,11 @@ Downloaded from the Lytro Meltdown archive for **offline, data-only analysis**
   optics.miloush.net .../Firefly/ ; final is 1.0a208-u.bin (have it).
 
 ## Dangerous monitor commands — client blocks these by default
-nanderase, format, nandimg, nandwritep, ssfdcwritep, sdwrite, cfwrite, atawrite,
-rfimcuflash, rfibatwf, rfibatwritedfi, rfiprotect, rfifwup, del, delall, ren.
+About 80 commands: the full list, with the reason for each, is `BLOCKED` in
+`extralytro/safety.py`. **Not on it yet, so take care:** `rfilenslambda` and `rfilensconv`
+(overwrite the lens calibration), `rfibat w` (writes the battery gauge), `rfifsck`,
+`rfisetsetting`, `rfiresetsetting`, and the MCU tests (`rfimcutest`, `rfimcutestpin`,
+`rfimcutestalive`, `rfimcudump`).
 
 ## lytroctrl bugs noticed (reimplemented in our client)
 - `utils.keep_alive` builds a `GetCameraInfoTransact` but never calls `.transact()`
