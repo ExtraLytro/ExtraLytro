@@ -15,6 +15,7 @@ how the camera works, see [FINDINGS.md](../FINDINGS.md).
   - `decode.py`: demosaic → sub-aperture views → shift-and-add refocus
   - `depth.py`: light-field disparity, and affine fusion with a mono depth model
   - `monodepth.py`: Depth Anything v2 wrapper (lazy torch) + an offline stub
+  - `modelfiles.py`: checksums and pinned versions of the known AI models
   - `lfp_meta.py`: parse a capture's `.TXT` into grid + colour calibration
   - `calib_refine.py`: lock the grid origin to the lenslet lattice (FFT phase; ExtraStudio
     has a more accurate replacement, not ported here yet)
@@ -62,6 +63,12 @@ your graphics card first), `usb` (Linux), `dev` (firmware tools and tests). Upsc
 needs a clone of BasicLFSR in `vendor/` and its DistgSSR weights in `models/`; see
 `extralytro/superres.py`. ExtraStudio ships its own package named `extralytro`, so give
 each repo its own venv.
+
+The known AI models are checked against their published checksums before they're opened
+(`extralytro/modelfiles.py`). Your own models work too, but can't be checked, and a
+malicious one can run code on your PC, so they need `--allow-custom-model`
+(`allow_custom=True` in Python). Use torch 2.6 or newer for those: older versions can run
+code from a weights file even with `weights_only=True` (CVE-2025-32434).
 
 ## Quick start
 

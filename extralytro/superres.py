@@ -13,12 +13,18 @@ Runs on CUDA (NVIDIA Pascal servers) / DirectML (Radeon 9070XT on Windows) / CPU
 via extralytro.device. Needs: torch, einops, and the DistgSSR model + weights
 (vendor/BasicLFSR, models/DistgSSR_2xSR_5x5.pth.tar). Denoise the light field
 first — these weights are bicubic-degradation-trained and amplify sensor noise.
+
+The published weights are checked before they're opened (see modelfiles.py). To use
+your own: super_resolve_lf(L, weights="my.pth.tar", allow_custom=True). Only use
+files you trust.
 """
 from __future__ import annotations
 import os
 import sys
 
 import numpy as np
+
+from . import modelfiles
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _BASICLFSR = os.path.join(_ROOT, "vendor", "BasicLFSR")
@@ -100,22 +106,37 @@ def _lf_integrate(subLF, angRes, pz, stride, h, w):
     return out[:, :, 0:h, 0:w]
 
 
-def _load_net(scale, device):
+def _open_weights(scale, weights=None, allow_custom=False):
+    """The weights to load: the published ones once checked, or your own `weights`."""
+    if weights is not None:
+        modelfiles.allow_custom_model(weights, allow_custom)
+        return weights
+    path = _weights_path(scale)
+    name = os.path.basename(path)
+    if name not in modelfiles.DISTGSSR:
+        raise ValueError(f"no published weights for x{scale}: use 2 or 4, or pass your own")
+    return modelfiles.read_checked(path, modelfiles.DISTGSSR[name])
+
+
+def _load_net(scale, device, weights=None, allow_custom=False):
     key = (scale, str(device))
-    if key in _net_cache:
+    # only the published weights are cached: your own file may change between calls
+    if weights is None and key in _net_cache:
         return _net_cache[key]
+    src = _open_weights(scale, weights, allow_custom)
     import torch
     if _BASICLFSR not in sys.path:
         sys.path.insert(0, _BASICLFSR)
     import importlib
     mod = importlib.import_module("model.SR.DistgSSR")
     net = mod.get_model(_Args(scale))
-    ckpt = torch.load(_weights_path(scale), map_location="cpu", weights_only=True)
+    ckpt = torch.load(src, map_location="cpu", weights_only=True)
     state = ckpt.get("state_dict", ckpt)
     state = {k.replace("module.", ""): v for k, v in state.items()}
     net.load_state_dict(state)
     net.eval().to(device)
-    _net_cache[key] = net
+    if weights is None:
+        _net_cache[key] = net
     return net
 
 
@@ -129,11 +150,13 @@ def _central_5x5(L):
 
 
 def super_resolve_lf(L, scale=2, device=None, patch=32, stride=16, prefer="auto",
-                     denoise=True):
+                     denoise=True, weights=None, allow_custom=False):
     """Super-resolve a light field x`scale`. Returns L[5,5, H*scale, W*scale, 3].
 
     `denoise` chroma-denoises each view first — the weights are trained on clean
     bicubic downsampling and otherwise amplify the sensor's colour speckle.
+    `weights` is your own DistgSSR checkpoint; it can't be checked, so it also needs
+    `allow_custom=True`.
     """
     import torch
     from einops import rearrange
@@ -142,7 +165,7 @@ def super_resolve_lf(L, scale=2, device=None, patch=32, stride=16, prefer="auto"
 
     if device is None:
         device = get_device(prefer)
-    net = _load_net(scale, device)
+    net = _load_net(scale, device, weights, allow_custom)
 
     L5 = _central_5x5(np.asarray(L, dtype=np.float64))
     if denoise:

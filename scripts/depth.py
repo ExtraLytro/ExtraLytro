@@ -40,10 +40,18 @@ def main():
     ap.add_argument("--samples", type=int, default=9)
     ap.add_argument("--dmax", type=float, default=2.0, help="disparity search +/-")
     ap.add_argument("--dstep", type=float, default=0.2)
-    ap.add_argument("--mono-model", choices=["small", "base", "large"],
-                    help="run Depth Anything v2 and fuse")
+    ap.add_argument("--mono-model",
+                    help="run Depth Anything v2 (small, base or large) and fuse; or your "
+                         "own Hugging Face repo or folder, with --allow-custom-model")
+    ap.add_argument("--allow-custom-model", action="store_true",
+                    help="confirm you trust your own --mono-model: it isn't checked, and a "
+                         "malicious model can run code")
     ap.add_argument("--no-refine", action="store_true")
     args = ap.parse_args()
+    if (args.mono_model and args.mono_model not in ("small", "base", "large")
+            and not args.allow_custom_model):
+        ap.error("--mono-model must be small, base or large; your own model also needs "
+                 "--allow-custom-model: a malicious model can run code")
 
     cap = pipeline.load_light_field(args.raw, samples=args.samples,
                                     refine=not args.no_refine)
@@ -62,8 +70,9 @@ def main():
 
     if args.mono_model:
         from extralytro.monodepth import DepthAnythingV2
-        print(f"running Depth Anything v2 ({args.mono_model})...")
-        mono = DepthAnythingV2(size=args.mono_model).predict(center)
+        print(f"running mono depth ({args.mono_model})...")
+        mono = DepthAnythingV2(size=args.mono_model,
+                               allow_custom=args.allow_custom_model).predict(center)
         if mono.shape != disp.shape:
             mono = np.asarray(Image.fromarray(mono).resize(
                 (disp.shape[1], disp.shape[0])), dtype=np.float64)
