@@ -29,7 +29,12 @@ def main():
     ap.add_argument("--scale", type=int, default=2)
     ap.add_argument("--prefer", default="auto",
                     choices=["auto", "cuda", "directml", "cpu"])
+    ap.add_argument("--weights", help="your own DistgSSR weights file (not checked)")
+    ap.add_argument("--allow-custom-model", action="store_true",
+                    help="confirm you trust --weights: a malicious file can run code")
     args = ap.parse_args()
+    if args.weights and not args.allow_custom_model:
+        ap.error("--weights also needs --allow-custom-model: a malicious file can run code")
     os.makedirs(args.out, exist_ok=True)
 
     dev = get_device(args.prefer)
@@ -45,7 +50,9 @@ def main():
                       for v in range(V)] for u in range(U)])
 
     t = time.time()
-    Lsr = superres.super_resolve_lf(devL, scale=args.scale, device=dev, denoise=True)
+    Lsr = superres.super_resolve_lf(devL, scale=args.scale, device=dev, denoise=True,
+                                    weights=args.weights,
+                                    allow_custom=args.allow_custom_model)
     print(f"super-resolved -> {Lsr.shape} in {time.time()-t:.0f}s")
 
     Image.fromarray(color.to8(decode.center_view(Lsr))).save(

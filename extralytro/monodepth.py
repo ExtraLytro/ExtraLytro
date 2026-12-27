@@ -7,17 +7,23 @@ field's real geometry, so this module just needs to produce that mono depth.
 
 torch/transformers are imported lazily inside the estimator, so importing this
 module (or the stdlib-only parts of the package) never requires them. The model
-weights download from the Hugging Face hub on first use.
+weights download from the Hugging Face hub on first use, at a pinned version, and
+are checked before they're opened (see modelfiles.py).
 
     from extralytro.monodepth import DepthAnythingV2
     est = DepthAnythingV2()          # default: the Small checkpoint (CPU-friendly)
     mono = est.predict(rgb)          # (H, W) float32, larger = nearer
+
+Any other Hugging Face repo or local folder works too, unchecked:
+DepthAnythingV2("me/my-model", allow_custom=True). Only use models you trust.
 
 For tests and offline runs, `StubDepth` implements the same .predict() interface
 without any model.
 """
 from __future__ import annotations
 import numpy as np
+
+from . import modelfiles
 
 # Depth Anything v2 checkpoints on the HF hub (small is enough on CPU).
 MODELS = {
@@ -39,18 +45,29 @@ def _to_uint8_rgb(rgb: np.ndarray) -> np.ndarray:
 class DepthAnythingV2:
     """Lazy Depth Anything v2 wrapper. Caches the loaded pipeline."""
 
-    def __init__(self, size: str = "small", device: str | None = None):
+    def __init__(self, size: str = "small", device: str | None = None,
+                 allow_custom: bool = False):
         self.model_id = MODELS.get(size, size)
+        self.allow_custom = allow_custom
         self.device = device
         self._pipe = None
 
     def _load(self):
         if self._pipe is not None:
             return
+        known = self.model_id in modelfiles.HUB
+        if not known:
+            modelfiles.allow_custom_model(self.model_id, self.allow_custom)
         import torch
         from transformers import pipeline
         dev = self.device or ("cuda" if torch.cuda.is_available() else "cpu")
-        self._pipe = pipeline("depth-estimation", model=self.model_id, device=dev)
+        if known:
+            # the checked folder, and only its safetensors weights
+            self._pipe = pipeline("depth-estimation", device=dev,
+                                  model=modelfiles.hub_model(self.model_id),
+                                  model_kwargs={"use_safetensors": True})
+        else:
+            self._pipe = pipeline("depth-estimation", model=self.model_id, device=dev)
 
     def predict(self, rgb: np.ndarray) -> np.ndarray:
         """Return a dense (H, W) float32 depth for an RGB image (larger=nearer)."""
@@ -97,6 +114,7 @@ class StubDepth:
         return ((yy + xx) / (H + W)).astype(np.float32)
 
 
-def estimate(rgb: np.ndarray, size: str = "small") -> np.ndarray:
+def estimate(rgb: np.ndarray, size: str = "small",
+             allow_custom: bool = False) -> np.ndarray:
     """One-shot convenience: load Depth Anything v2 and predict."""
-    return DepthAnythingV2(size=size).predict(rgb)
+    return DepthAnythingV2(size=size, allow_custom=allow_custom).predict(rgb)
