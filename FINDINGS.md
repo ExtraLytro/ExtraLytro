@@ -180,7 +180,8 @@ Downloaded from the Lytro Meltdown archive for **offline, data-only analysis**
 About 80 commands: the full list, with the reason for each, is `BLOCKED` in
 `extralytro/safety.py`. **Not on it yet, so take care:** `rfilenslambda` and `rfilensconv`
 (overwrite the lens calibration), `rfibat w` (writes the battery gauge), `rfifsck`,
-`rfisetsetting` and `rfiresetsetting`.
+`rfisetsetting`, `rfiresetsetting`, and the MCU tests (`rfimcutest`, `rfimcutestpin`,
+`rfimcutestalive`, `rfimcudump`).
 
 ## lytroctrl bugs noticed (reimplemented in our client)
 - `utils.keep_alive` builds a `GetCameraInfoTransact` but never calls `.transact()`
