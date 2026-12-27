@@ -40,12 +40,7 @@ bringing the cameras back, building on the Wi-Fi unlock from
 
 ## Want to use it?
 
-You probably want one of the apps:
-
-| | |
-|---|---|
-| [**ExtraStudio**](https://github.com/ExtraLytro/ExtraStudio) | Desktop app for Windows, Linux and macOS: get your photos off the camera over USB or Wi-Fi (Wi-Fi only on macOS), refocus, upscale, export |
-| [**ExtraCompanion**](https://github.com/ExtraLytro/ExtraCompanion) | Phone app: remote control and the launcher for on-camera scripts |
+You probably want [**ExtraStudio**](https://github.com/ExtraLytro/ExtraStudio), the desktop app for Windows, Linux and macOS: get your photos off the camera over USB or Wi-Fi (Wi-Fi only on macOS), refocus, upscale and export.
 
 This repo is for the research, the protocol and the firmware work behind them.
 
