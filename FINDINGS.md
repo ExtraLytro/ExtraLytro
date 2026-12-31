@@ -168,6 +168,34 @@ Downloaded from the Lytro Meltdown archive for **offline, data-only analysis**
   protection) — native code from RAM via built-ins, no exploit, wiped on reboot.
 - `dumpf` (dump memory to file) + `wl` — a way to materialise a file on storage.
 
+## Picture quality: detail and colour (2026-12-30)
+
+Worked out from our own photos, public samples and test charts, by comparing pictures.
+Nothing comes from Lytro's code.
+
+### 3x from the sensor pixels (`extralytro/direct.py`)
+- Lytro Desktop exports 1080x1080, but that is an output size, not the detail in the picture.
+- Each sensor pixel saw a spot between the lenslet centres: lens centre + focus x offset from it.
+  Placing every pixel there, then undoing the lenslet blur, gives about 990x990. On test charts it
+  resolves about 430 lines across the picture, against about 250 for one pixel per lenslet.
+- Detail is kept only where opposite halves of the main lens agree on it, and it stands well clear of
+  the noise. A looser noise limit keeps more wood grain but puts dark specks in a cat's fur.
+- There is nothing to gain at focus 0, where all views saw the same spots, or above about 1.1, where
+  the pixels cover the picture unevenly. Lytro Desktop is sharper on such close subjects.
+- **Open:** edges can look slightly dotted up close, and the cause isn't known. Simulated scenes don't
+  show it, with or without a focus error. Gentler sharpening only hides it.
+- **How it is scored:** hide a tenth of the sensor pixels, render, and see how well the picture
+  predicts them.
+
+### Colour (`extralytro/look.py`)
+- The capture metadata holds white balance, a colour matrix, gamma, and black and white levels. Lytro
+  Desktop's contrast (a black point and gain) and corner brightening aren't in it, so they were measured.
+- The camera's white balance often leaves white paper yellow (67 checkerboard photos). The right setting,
+  and Lytro Desktop's, lie on one line from cool to warm light; the point on it is picked from the photo.
+- Colour strength is a compromise at 0.9: Lytro Desktop 5 exports of rooms fit 0.7 to 0.8, older flower
+  and bee photos get worse below 0.9.
+- **Open:** Lytro Desktop makes most ordinary rooms 1.2 to 1.8 times brighter, by no simple rule found.
+
 ## Recovery (important)
 - **No non-JTAG recovery method is known.** No documented power-on button combo,
   USB recovery mode, or backup firmware bank.

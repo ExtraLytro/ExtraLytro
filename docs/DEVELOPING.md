@@ -37,6 +37,14 @@ how the camera works, see [FINDINGS.md](../FINDINGS.md).
   (`extralytro/lffx.py`)
 - `scripts/upscale.py`: x2 light-field super-resolution (`extralytro/superres.py`,
   DistgSSR) on CUDA/DirectML/CPU (`extralytro/device.py`)
+- `scripts/direct_render.py`: a whole photo at 3x from the sensor pixels
+  (`extralytro/direct.py`), with Lytro-like colours (`extralytro/look.py`)
+- `scripts/direct_vs_lytro.py`, `direct_check.py`, `direct_synth.py`, `direct_mtf.py`,
+  `look_check.py`: measure those two against the plain render, a simulated sensor,
+  test charts and Lytro Desktop's own pictures
+- `scripts/lfp_pairs.py`: splits Lytro Desktop `.lfp` + `-stk.lfp` pairs into raw files
+  and Lytro's finished pictures. All of these need [ExtraStudio](https://github.com/ExtraLytro/ExtraStudio)
+  checked out beside this repo (or `EXTRASTUDIO` set to its path)
 - `cfw/`: relocatable native modules loaded into the camera's RAM (no flashing)
 - `re/`: firmware reverse-engineering notes and tooling
 - `tests/`: offline tests + a fake camera (no hardware needed)
