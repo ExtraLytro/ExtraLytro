@@ -73,7 +73,7 @@ READ_READ = 0x00
 
 # CMD_QUERY (0xC6) sub-commands
 QUERY_CONTENT_LENGTH = 0x00
-QUERY_STATUS = 0x01              # 3 x u32, meaning not yet known
+QUERY_STATUS = 0x01              # firmware update status, 3 x 32-bit: progress (float), finished, succeeded
 QUERY_READ_UART = 0x02
 QUERY_CAMERA_TIME = 0x03
 QUERY_CALIB_RECOVER = 0x04       # u32 0/1/2
