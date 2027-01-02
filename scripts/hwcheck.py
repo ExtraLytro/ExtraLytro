@@ -4,7 +4,7 @@ Runs the steps in order, safest first, stops at the first failure, and writes a
 JSON report to out/hwcheck-<time>.json. Over Wi-Fi (join lytro.camera.<nnn>).
 
     .venv/Scripts/python scripts/hwcheck.py --list
-    .venv/Scripts/python scripts/hwcheck.py                 # steps 1-8 and 10, nothing physical
+    .venv/Scripts/python scripts/hwcheck.py                 # the safe steps, nothing physical
     .venv/Scripts/python scripts/hwcheck.py --only 4,5
     .venv/Scripts/python scripts/hwcheck.py --physical      # adds step 9 (lens + shutter)
 
@@ -70,7 +70,7 @@ def step_lists(ctx):
         raise RuntimeError(f"parsers look wrong: ids_ok={ids_ok}, names matched {names_seen}")
     return {"photos": len(ctx.photos), "first": first, "folder": folder,
             "dir_native": native[:12], "dir_monitor": monitor[-1500:],
-            "note": "compare dir_native a/b with the monitor sizes to name the two fields"}
+            "note": "dir_native a = attributes, b = size"}
 
 
 def step_cmd_counter(ctx):
@@ -132,6 +132,13 @@ def step_events(ctx):
     except OSError as e:
         if not seen:
             raise RuntimeError(f"event socket: {e}")
+    finally:
+        # closing the event connection makes the camera drop the command link too
+        ctx.cam.close()
+        time.sleep(1)
+        ctx.cam.connect()
+        ctx.cam.info()
+        ctx.cam.unlock()
     names = sorted({n for _, n, _ in seen})
     if not seen:
         raise RuntimeError("no events at all (not even heartbeats)")
@@ -241,7 +248,7 @@ def main(argv=None):
     os.makedirs(OUT, exist_ok=True)
     report = {"started": time.strftime("%Y-%m-%dT%H:%M:%S"), "steps": []}
     failed = False
-    with LytroClient(host=a.host, keepalive=True) as cam:
+    with LytroClient(host=a.host, keepalive=True, timeout=60) as cam:
         ctx = Ctx(cam, a.host, interactive=not a.yes)
         for n, name, fn, phys in STEPS:
             if want is not None and n not in want:

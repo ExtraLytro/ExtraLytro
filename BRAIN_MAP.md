@@ -87,7 +87,7 @@ Opens a "transfer" that 0xC6/0x00 (length) and 0xC4 (read) then drain.
 | 0x00 | `RfiCommOpenCameraInfo` | camera info block (0x284 B): manufacturer @0, serial @0x100, fw @0x180, sw @0x200, **battery % u32 @0x280** | Confirmed (strings) |
 | 0x01 | (inline) | open file by path. `cdb[3]` bit0 = 0: read. bit0 = 1: **create for write** (see below) | read Confirmed |
 | 0x02 | `RfiCommOpenPhotoList` | binary picture table (layout below) | Confirmed (fetch), layout read from code |
-| 0x03 | `RfiCommOpenDirList` | **directory listing**: `{u32 1; u32 n; n×(u32 a, u32 b, u32 nameOff); names}` (a/b probably attributes and size) | new, not in lytroctrl |
+| 0x03 | `RfiCommOpenDirList` | **directory listing**: `{u32 1; u32 n; n×(u32 a, u32 b, u32 nameOff); names}` (a = attributes: 16 folder, 32 file; b = size; confirmed) | new, not in lytroctrl |
 | 0x05 | `RfiCommOpenSha1Batch` | up to 512 files: each a 45-char id + 1 kind char | ⚠ lytroctrl calls it "PHOTO" |
 | 0x06 | `RfiCommOpenCalibration` | packs `C:\T1CALIB\*` | **crashes our unit**, see STATUS.md |
 | 0x07 | `RfiCommOpenRAW` | **compressed RAW** of one picture by id (container below) | ⚠ lytroctrl: RAW=0x0A, which doesn't exist |
@@ -127,9 +127,10 @@ then 10 `(field, offset)` pairs (0x5C bytes in total), then one 0x80-byte record
 
 The transfer is `u32 metadata_len, u32 image_len`, then the metadata, then the JPEG. It's
 lossy: up to 256 levels plus JPEG error. `extralytro/craw.py` undoes the layout and the code
-lookup. The tile geometry is checked as an exact round trip. Still to confirm on a real
-transfer: which JPEG channel holds the codes, and what's stored when the range is under 512
-(no `codes` are written then).
+lookup. The tile geometry is checked as an exact round trip, and the
+decoder was checked on a real transfer (2027-01-01): 4.6 MB in 8 s against 16.1 MB in 18 s,
+mean error 11 of 4095. Still to confirm: what's stored when the range is under 512 (no
+`codes` are written then).
 
 ### 0xC3 CLR — `RfiCommFreeTransferBuffers` 0x80008D0C
 Frees all transfer buffers for this transport. It also **closes a file** opened by LOAD 0x01
@@ -153,14 +154,16 @@ length comes back `+1`); the client already tolerates this.
 Host→camera data. The `u32` offset sits at frame bytes 14–17, overlapping the sub-command byte.
 In state 1 it copies into the open memory buffer (the firmware buffer after 0xC1).
 In state 3 (a file opened by LOAD 0x01) it calls **`RfiFileWrite`**, seeking first if the
-offset jumps, and the reply length is the number of bytes written.
+offset jumps. On the camera the reply length was 1 for every successful write, not the
+number of bytes written.
 
-**Wi-Fi file upload** (read from code, not yet run): LOAD 0x01 with `cdb[3]=1` goes through
+**Wi-Fi file upload** (confirmed 2027-01-01): LOAD 0x01 with `cdb[3]=1` goes through
 `RfiSystemCreateForWrite`. That creates any missing parent folders (`RfiMkdirParents`),
 deletes an existing file of the same name and creates a new one (`RfiFileCreate`), then opens
 it for writing. Next come 0xC5 chunks, then 0xC3 to close. **A create or write on C: asserts
 and reboots the camera.** `camfiles.put_file_native()` does this flow for `I:\` paths only and
-checks every reply length.
+reads the file back to check it. 77 KB took 1.8 s. A file stays open after it is read
+back, and `del` fails until another 0xC3.
 
 ### 0xC6 QUERY — `RfiCommCdbQuery` 0x8000C7DC
 | Sub | Returns |
@@ -176,8 +179,10 @@ checks every reply length.
 | ≥0x08 | fail. ⚠ lytroctrl's `QUERY_SETTINGS = 0x0A` doesn't exist (removed from our client) |
 
 ### Other network endpoints
-- **TCP 5679** (`NetCommBG`): a second, identical command server. It may allow a download in parallel with control traffic. Untested.
+- **TCP 5679** (`NetCommBG`): a second, identical command server. It answers while
+  5678 is open, and closing it leaves 5678 alone (2027-01-01). Two transfers at once: untested.
 - **TCP 5677** event server (`RfiSocketCallbackTCPServerSocket`). It serves one client at a time.
+  **Closing this connection makes the camera drop the 5678 link too**, within 0.2 s (3 of 3, 2027-01-01).
   Each event goes on the wire as **plain text, `[Name] detail\r`**, built with `"[%s] %s\r\n"` into
   a buffer one byte short, so the `\n` doesn't arrive. There is no binary header. If nothing is
   queued for 100 ms it sends `[HeartbeatTick] tick`, so the stream doubles as a keepalive.
@@ -442,10 +447,10 @@ SSID. `STATE.TXT` holds the calibration-done flags. The `Manual*` keys drive sta
 - `xref.py <va>…`: finds code that builds an address with `lui` + `addiu`/`ori` (string and global cross-references).
 
 ## 8. What's still missing, ranked by payoff
-1. **Try the Wi-Fi file upload on hardware.** It's fully mapped and in the client (`camfiles.put_file_native`). Test with a small file in `I:\XLYTRO`, then read it back. If it works, it replaces the ≤400-char Lua `put_file` and makes ExtraStudio's "deploy script to camera" fast.
-2. **Event socket 5677 + second command port 5679.** The event framing is now mapped and in the client (`client.iter_events`). Listen on hardware while pressing PLAY to confirm it. Port 5679 might allow parallel transfers. Note that battery and capacity events are never sent, so the app still has to poll for those.
+1. **Wi-Fi file upload: done** (2027-01-01, `camfiles.put_file_native`). It can replace the ≤400-char Lua `put_file`.
+2. **Event socket 5677: done** (2027-01-01). `ShutterPressed` arrives first, then `NewPictureAvailable` with the picture id 2.4–3.1 s later (5 of 5), while 5678 stays connected. The second command port, 5679, answers too; whether it allows parallel transfers is untested. Battery and capacity events are never sent, so the app still has to poll for those.
 3. **Try station ("sync") mode.** Set `ManualESSID`, `ManualAuthType=WPA2` and `ManualAuthToken`, then `rfiwifimode sync`. Have the button UI or a reboot ready as the way back.
-4. **Check the compressed-RAW decoder on a real transfer.** `craw.py` implements the tile layout and code lookup. Download one with `capture.download_raw_compressed` and compare it with the full RAW of the same picture. Lossy, but much smaller to transfer.
+4. **Compressed-RAW decoder: done** (2027-01-01), checked against the full RAW of one picture. Good for quick previews; it is lossy.
 5. **Unnamed 91%.** Most of it is ThreadX/NetX/FileX (now open source as Eclipse ThreadX) and the Zoran SDK.
    **2026-12-09:** the ThreadX services are named without needing the sources.
    - The port asserts with `__FILE__` in 8.3 names (`tx_qc.c` = queue create), and each
@@ -461,4 +466,4 @@ SSID. `STATE.TXT` holds the calibration-done flags. The `Manual*` keys drive sta
 6. **Peripheral map → register-level.** Confirm the bases in section 4 with `rl` reads on the camera (read-only), starting with the UART and I²C.
 7. **COP kernels** are identified: an audio codec, so low value. Reversing their MIPS code is open. No separate ARC image appears in the package.
 8. **Flashing / unbrick.** The update-file checks, the payload format and the burner's paths are known (`extralytro/fwfile.py`: `check`, `describe_payload`, `risks`; section 4). Answer to the boot fallback: there isn't one. The F01 almost certainly has no Recover Area enabled, and the bootloader has no alternate image. Still open: the on-chip mask ROM (a USB/SD recovery mode?), which isn't in the update image. Treat any flash as unrecoverable. Run `scripts/hwcheck.py` (items 1-4) first; it's safe.
-9. **Small unknowns:** the two dir-list fields. Solved: QUERY 0x05 (count of monitor commands finished), photo-record 0x2C (`lastLambda`, f32), QUERY 0x01 (firmware-flash progress) and the CTRL 0x05 24-byte DCF key.
+9. **Small unknowns:** all solved: the two dir-list fields (attributes, size), QUERY 0x05 (count of monitor commands finished), photo-record 0x2C (`lastLambda`, f32), QUERY 0x01 (firmware-flash progress) and the CTRL 0x05 24-byte DCF key.

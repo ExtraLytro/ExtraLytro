@@ -15,9 +15,8 @@ Layout read from RfiRawCompress.c in firmware 1.0a208 (BRAIN_MAP.md section 2):
   code; the levels go in metadata compressionDetails.codes. The code frame is
   then JPEG-encoded (lossy).
 
-NEEDS-HW: the tile geometry and code mapping are from the code; how the 8-bit
-code frame sits in the JPEG's channels (and the small-range path, which stores
-no codes) still has to be checked against a real transfer.
+Checked against the full RAW of one picture (2027-01-01): correlation 0.996, mean
+error 11 of 4095, 99% within 37. NEEDS-HW: the small-range path, which stores no codes.
 """
 from __future__ import annotations
 

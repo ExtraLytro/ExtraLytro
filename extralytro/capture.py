@@ -77,7 +77,7 @@ def _open_and_read(cam, msg) -> bytes:
 
 def photo_list(cam) -> list:
     """The camera's own picture table (LOAD 0x02): id, folder/file numbers,
-    which files exist, date, orientation. NEEDS-HW: layout read from code."""
+    which files exist, date, orientation."""
     return P.parse_photo_list(_open_and_read(cam, P.photo_list()))
 
 
@@ -90,8 +90,8 @@ def download_raw_compressed(cam, pid: str, out_path: str) -> int:
     """Pull the camera's k-means compressed RAW for picture `pid` (LOAD 0x07).
 
     The firmware has no plain "RAW by index" command (lytroctrl's 0x0A doesn't
-    exist). Use download_path() for the exact .RAW; this one saves the compressed
-    container as-is until its format is decoded. NEEDS-HW.
+    exist). Use download_path() for the exact .RAW; this one saves the compressed,
+    slightly lossy container (craw.py decodes it). Verified over Wi-Fi.
     """
     data = _open_and_read(cam, P.load_raw_compressed(pid))
     _ensure_parent(out_path)

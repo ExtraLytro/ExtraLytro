@@ -24,13 +24,9 @@ Prepared 2026-12-26 (source only). What's left before going public is in
 [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Next — needs the camera, no flashing
-Run `scripts/hwcheck.py` (it covers 1–4, safest first; 5 has its own steps):
-1. **Wi-Fi file upload** (`camfiles.put_file_native`) into `I:\XLYTRO`, read back,
-   clean up. Unblocks fast "deploy script to camera".
-2. **Push events** on 5677 while pressing PLAY; a parallel read on port 5679.
-3. **Compressed RAW** of one picture vs its full RAW (`craw.py`).
+1–3 (Wi-Fi file upload, push events, compressed RAW) are **done** (2027-01-01, see STATUS.md).
 4. **Lua tools** in `extralytro/lua/`: deploy, then run the dark frame, intervalometer and
-   bracketing scripts with small counts (`--physical`).
+   bracketing scripts with small counts (`scripts/hwcheck.py --only 8,9 --physical`).
 5. **Station mode** (`rfiwifimode sync` with a home network), **over USB**: follow the test in
    [STATION_MODE.md](STATION_MODE.md) with `extralytro/station.py` (journal, verify, restore).
    A failed join turns Wi-Fi off after 300 s; a restart clears the mode.
@@ -49,8 +45,7 @@ Run `scripts/hwcheck.py` (it covers 1–4, safest first; 5 has its own steps):
    **done** in ExtraStudio (2026-12-07: `rfidarkframe` keeps the shutter shut, no lens
    cap; decode uses a smoothed black level + live hot pixels). Its notes say the flat
    field is blocked on a matching white image.
-10. Small unknowns: the two dir-list fields (QUERY 0x05 and photo-record 0x2C are solved);
-    reverse the 4 COP kernels (audio codec, low value).
+10. Small unknowns: reverse the 4 COP kernels (audio codec, low value).
 
 ## Bigger — custom firmware (real risk; only with a proven way back)
 Install path: `I:/FIRMWARE.BIN` + `rfifwup`, checked only by an unkeyed SHA-1. Before
