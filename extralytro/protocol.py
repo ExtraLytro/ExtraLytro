@@ -100,7 +100,7 @@ EVENTS = ("HeartbeatTick", "ShutterPressed", "NewPictureAvailable", "PictureDele
           "IsoSensitivityChanged", "NeutralDensityFilterChanged")
 
 COMMAND_PORT = 5678
-COMMAND_PORT_BG = 5679          # connecting here while 5678 is open dropped both links
+COMMAND_PORT_BG = 5679          # answers while 5678 is open
 EVENT_PORT = 5677
 LIVEVIEW_GROUP = ("224.0.0.100", 10101)
 

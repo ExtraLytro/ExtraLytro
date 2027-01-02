@@ -132,6 +132,13 @@ def step_events(ctx):
     except OSError as e:
         if not seen:
             raise RuntimeError(f"event socket: {e}")
+    finally:
+        # closing the event connection makes the camera drop the command link too
+        ctx.cam.close()
+        time.sleep(1)
+        ctx.cam.connect()
+        ctx.cam.info()
+        ctx.cam.unlock()
     names = sorted({n for _, n, _ in seen})
     if not seen:
         raise RuntimeError("no events at all (not even heartbeats)")
@@ -139,8 +146,7 @@ def step_events(ctx):
 
 
 def step_bg_port(ctx):
-    """Second command server on TCP 5679, used while 5678 stays connected. It dropped
-    both links on 2027-01-01, so it only runs when named with --only."""
+    """Second command server on TCP 5679, used while 5678 stays connected."""
     with LytroClient(host=ctx.host, port=P.COMMAND_PORT_BG, keepalive=False) as bg:
         info = bg.info()
     again = ctx.cam.info()                      # the 5678 link must still answer
@@ -248,8 +254,6 @@ def main(argv=None):
             if want is not None and n not in want:
                 continue
             if phys and not a.physical:
-                continue
-            if fn is step_bg_port and want is None:
                 continue
             print(f"\n== {n}. {name}: {fn.__doc__.strip()}")
             t0 = time.monotonic()

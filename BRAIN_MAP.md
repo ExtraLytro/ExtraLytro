@@ -179,9 +179,10 @@ back, and `del` fails until another 0xC3.
 | ≥0x08 | fail. ⚠ lytroctrl's `QUERY_SETTINGS = 0x0A` doesn't exist (removed from our client) |
 
 ### Other network endpoints
-- **TCP 5679** (`NetCommBG`): a second, identical command server. Connecting to it while 5678
-  was open dropped both links (2027-01-01, one try; the camera kept running), so it is no use for parallel transfers.
+- **TCP 5679** (`NetCommBG`): a second, identical command server. It answers while
+  5678 is open, and closing it leaves 5678 alone (2027-01-01). Two transfers at once: untested.
 - **TCP 5677** event server (`RfiSocketCallbackTCPServerSocket`). It serves one client at a time.
+  **Closing this connection makes the camera drop the 5678 link too**, within 0.2 s (3 of 3, 2027-01-01).
   Each event goes on the wire as **plain text, `[Name] detail\r`**, built with `"[%s] %s\r\n"` into
   a buffer one byte short, so the `\n` doesn't arrive. There is no binary header. If nothing is
   queued for 100 ms it sends `[HeartbeatTick] tick`, so the stream doubles as a keepalive.
@@ -447,7 +448,7 @@ SSID. `STATE.TXT` holds the calibration-done flags. The `Manual*` keys drive sta
 
 ## 8. What's still missing, ranked by payoff
 1. **Wi-Fi file upload: done** (2027-01-01, `camfiles.put_file_native`). It can replace the ≤400-char Lua `put_file`.
-2. **Event socket 5677: done** (2027-01-01). `ShutterPressed` arrives first, then `NewPictureAvailable` with the picture id 2.4–3.1 s later (5 of 5), while 5678 stays connected. The second command port, 5679, is no use (see above). Battery and capacity events are never sent, so the app still has to poll for those.
+2. **Event socket 5677: done** (2027-01-01). `ShutterPressed` arrives first, then `NewPictureAvailable` with the picture id 2.4–3.1 s later (5 of 5), while 5678 stays connected. The second command port, 5679, answers too; whether it allows parallel transfers is untested. Battery and capacity events are never sent, so the app still has to poll for those.
 3. **Try station ("sync") mode.** Set `ManualESSID`, `ManualAuthType=WPA2` and `ManualAuthToken`, then `rfiwifimode sync`. Have the button UI or a reboot ready as the way back.
 4. **Compressed-RAW decoder: done** (2027-01-01), checked against the full RAW of one picture. Good for quick previews; it is lossy.
 5. **Unnamed 91%.** Most of it is ThreadX/NetX/FileX (now open source as Eclipse ThreadX) and the Zoran SDK.

@@ -58,7 +58,8 @@ flashed; every experiment so far is undone by a reboot.
   - **Compressed RAW** (`capture.download_raw_compressed` + `craw.py`): 4.6 MB in 8 s
     against 16.1 MB in 18 s, mean error 11 of 4095. One picture.
   - **Native photo and folder lists** read correctly.
-  - **Second command port 5679: no use.** Connecting to it dropped both links.
+  - **Second command port 5679** answers while 5678 is open. Two transfers at once: untested.
+  - **Closing the event connection drops the command link** within 0.2 s, 3 of 3 tries.
 
 ## Mapped from the firmware, not yet tried on the camera
 
