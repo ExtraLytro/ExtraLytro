@@ -284,7 +284,7 @@ class LytroClient:
 def iter_events(host=DEFAULT_HOST, port=P.EVENT_PORT, timeout=5.0, heartbeats=False):
     """Yield (name, detail) push events from the camera's event socket (TCP 5677).
 
-    NEEDS-HW: framing read from the 1.0a208 code. The camera serves one event
+    Verified 2027-01-01 alongside an open command link. The camera serves one event
     client at a time and sends "[HeartbeatTick] tick" whenever it is idle for
     100 ms; those are dropped unless heartbeats=True. Stops when the camera
     closes the connection or nothing arrives for `timeout` seconds.

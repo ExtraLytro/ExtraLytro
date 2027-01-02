@@ -100,7 +100,7 @@ EVENTS = ("HeartbeatTick", "ShutterPressed", "NewPictureAvailable", "PictureDele
           "IsoSensitivityChanged", "NeutralDensityFilterChanged")
 
 COMMAND_PORT = 5678
-COMMAND_PORT_BG = 5679
+COMMAND_PORT_BG = 5679          # connecting here while 5678 is open dropped both links
 EVENT_PORT = 5677
 LIVEVIEW_GROUP = ("224.0.0.100", 10101)
 
@@ -213,7 +213,7 @@ def sha1_batch(items) -> Message:
 
 def load_raw_compressed(pid: str) -> Message:
     """Open the k-means compressed RAW of one picture (LOAD 0x07). The camera
-    compresses before replying, so allow a long timeout. Container: NEEDS-HW."""
+    compresses before replying: 8 s in all for one picture over Wi-Fi."""
     return Message(CMD_LOAD, LOAD_RAW_COMPRESSED, payload=_check_id(pid).encode("ascii") + b"\x00")
 
 
@@ -316,8 +316,7 @@ def parse_photo_list(data: bytes) -> list[dict]:
 
 def parse_dir_list(data: bytes) -> list[dict]:
     """LOAD 0x03 result: {u32 1, u32 n, n x (u32 a, u32 b, u32 name_offset), names}.
-    a/b come from the FileX find-first/next info block: most likely attributes
-    and size (NEEDS-HW to confirm which is which)."""
+    a = FAT attributes (16 folder, 32 file), b = size in bytes (checked on a camera)."""
     if len(data) < 8:
         return []
     _, n = struct.unpack_from("<II", data, 0)
@@ -348,7 +347,7 @@ def set_time_payload(year, month, day, hour, minute, second) -> bytes:
 
 
 # ---- native file upload (LOAD 0x01 + bit0, then 0xC5 chunks, then 0xC3) ----
-# Read from code, NEEDS-HW: the flagged open runs mkdir -p on the parent, deletes
+# The flagged open runs mkdir -p on the parent, deletes
 # an existing file of that name, creates it and opens it for writing. A create,
 # write or delete on C: hits an assert (crash), so callers must keep to I:.
 

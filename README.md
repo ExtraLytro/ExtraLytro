@@ -77,8 +77,6 @@ Everything else over USB, including taking pictures, is in ExtraStudio.
 Worked out from the firmware or tested against a fake camera, but **not yet run on a
 real one**:
 
-- Wi-Fi file upload, push events, the second command port and the native photo and folder lists
-- compressed RAW download and decoding
 - station mode (joining your home network)
 - the on-camera Lua tools: intervalometer, focus bracketing, dark frames
 

@@ -51,17 +51,20 @@ flashed; every experiment so far is undone by a reboot.
   A reboot undoes all of it.
 - **ExtraStudio on hardware** (2026-12-08): auto-rotate, exposure compensation
   (`rfievcomp`), auto bracketing, delete-from-camera, and the reused-name Library fix.
+- **Wi-Fi checks on the camera** (2027-01-01, fw 1.0a208):
+  - **File upload** (`camfiles.put_file_native`): 77 KB in 1.8 s, read back identical.
+  - **Push events** on TCP 5677 (`client.iter_events`): a shutter press, then the new
+    picture's id 2.4–3.1 s later, 5 of 5, next to an open command link.
+  - **Compressed RAW** (`capture.download_raw_compressed` + `craw.py`): 4.6 MB in 8 s
+    against 16.1 MB in 18 s, mean error 11 of 4095. One picture.
+  - **Native photo and folder lists** read correctly.
+  - **Second command port 5679: no use.** Connecting to it dropped both links.
 
 ## Mapped from the firmware, not yet tried on the camera
 
 All in [BRAIN_MAP.md](BRAIN_MAP.md); code is in the client, waiting for hardware.
 
-- **Wi-Fi file upload** — LOAD 0x01 with `cdb[3]` bit 0 set, then 0xC5 chunks, 0xC3 to
-  close (`camfiles.put_file_native`). Would replace the ≤400-char Lua `put_file`.
-- **Push events** on TCP 5677 (`client.iter_events`), a **second command port** 5679,
-  and UDP live view on 224.0.0.100:10101.
-- **Compressed RAW** download (LOAD 0x07, k-means coded; `capture.download_raw_compressed`
-  + `craw.py`).
+- **UDP live view** on 224.0.0.100:10101: works in ExtraStudio, not run from this client.
 - **Station mode** — `ManualESSID`/`ManualAuthType`/`ManualAuthToken` then
   `rfiwifimode sync` makes the camera join a router. Safety review and guarded helper:
   [STATION_MODE.md](STATION_MODE.md), `extralytro/station.py` (USB only; a failed join turns

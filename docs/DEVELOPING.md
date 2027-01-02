@@ -21,7 +21,7 @@ how the camera works, see [FINDINGS.md](../FINDINGS.md).
     has a more accurate replacement, not ported here yet)
   - `color.py`: the camera's colour pipeline (black/WB/CCM/gamma)
   - `pipeline.py`: one call: raw + metadata -> calibrated colour light field
-  - `craw.py`: decode the camera's compressed RAW (not yet tried on a real transfer)
+  - `craw.py`: decode the camera's compressed RAW (slightly lossy)
   - `camfiles.py`: write files to `I:` and clean up after ourselves
   - `luatools.py` + `lua/`: the on-camera Lua tools, packed and checked
   - `ramload.py`: load native modules from `cfw/` into the camera's RAM

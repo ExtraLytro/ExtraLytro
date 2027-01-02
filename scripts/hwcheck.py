@@ -4,7 +4,7 @@ Runs the steps in order, safest first, stops at the first failure, and writes a
 JSON report to out/hwcheck-<time>.json. Over Wi-Fi (join lytro.camera.<nnn>).
 
     .venv/Scripts/python scripts/hwcheck.py --list
-    .venv/Scripts/python scripts/hwcheck.py                 # steps 1-8 and 10, nothing physical
+    .venv/Scripts/python scripts/hwcheck.py                 # the safe steps, nothing physical
     .venv/Scripts/python scripts/hwcheck.py --only 4,5
     .venv/Scripts/python scripts/hwcheck.py --physical      # adds step 9 (lens + shutter)
 
@@ -70,7 +70,7 @@ def step_lists(ctx):
         raise RuntimeError(f"parsers look wrong: ids_ok={ids_ok}, names matched {names_seen}")
     return {"photos": len(ctx.photos), "first": first, "folder": folder,
             "dir_native": native[:12], "dir_monitor": monitor[-1500:],
-            "note": "compare dir_native a/b with the monitor sizes to name the two fields"}
+            "note": "dir_native a = attributes, b = size"}
 
 
 def step_cmd_counter(ctx):
@@ -139,7 +139,8 @@ def step_events(ctx):
 
 
 def step_bg_port(ctx):
-    """Second command server on TCP 5679, used while 5678 stays connected."""
+    """Second command server on TCP 5679, used while 5678 stays connected. It dropped
+    both links on 2027-01-01, so it only runs when named with --only."""
     with LytroClient(host=ctx.host, port=P.COMMAND_PORT_BG, keepalive=False) as bg:
         info = bg.info()
     again = ctx.cam.info()                      # the 5678 link must still answer
@@ -241,12 +242,14 @@ def main(argv=None):
     os.makedirs(OUT, exist_ok=True)
     report = {"started": time.strftime("%Y-%m-%dT%H:%M:%S"), "steps": []}
     failed = False
-    with LytroClient(host=a.host, keepalive=True) as cam:
+    with LytroClient(host=a.host, keepalive=True, timeout=60) as cam:
         ctx = Ctx(cam, a.host, interactive=not a.yes)
         for n, name, fn, phys in STEPS:
             if want is not None and n not in want:
                 continue
             if phys and not a.physical:
+                continue
+            if fn is step_bg_port and want is None:
                 continue
             print(f"\n== {n}. {name}: {fn.__doc__.strip()}")
             t0 = time.monotonic()
